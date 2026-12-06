@@ -75,7 +75,7 @@ function build(level, L, li, pool) {
   if (T === 'sym' || T === 'tone' || T === 'spell') {
     const parts = L.focus.split(/\s+/);
     add({kind: 'learn', title: '認一認', hint: '點一點，聽聲音', tool: 'hand', render: () => frame('learn', '認一認', `<div class="lr-sym">${
-      parts.map(p => `<button class="symcard" data-act="say:${esc([...p].map(c => SYM[c] || c).join(''))}"><span>${esc(p)}</span>${IC}</button>`).join('<b class="plus">→</b>')}</div>
+      parts.map(p => `<button class="symcard" data-act="say:${esc([...p].map(c => SYM[c] || c).join(''))}"><span style="${[...p].length > 1 ? `font-size:${Math.floor(200 / Math.max(1.4, [...p].length * .8))}px;white-space:nowrap` : ''}">${esc(p)}</span>${IC}</button>`).join('<b class="plus">→</b>')}</div>
       <div class="lr-row">${W.slice(0, 4).map(w => `<button class="mini" data-act="say:${esc(wordSay(w))}">${w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}<span class="mw"><span>${rb(w.t)}</span>${EN(w)}</span>${IC}</button>`).join('')}</div>`, '點一點，聽聲音')});
   } else if (T === 'char') {
     const chars = L.focus.split(/\s+/).join('').split('').filter(isHan).slice(0, 4);
@@ -130,7 +130,7 @@ function build(level, L, li, pool) {
       act: (st, a) => { if (a[0] === 'pick') { if (+a[1] === 0) { st.ok = 1; return {win: 1, speak: L.q.o[0]}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; return {bad: 1}; } }}); }
 
   // 7 句子排列
-  const S0 = L.s.find(s => txt(s.t).replace(/[^㐀-鿿]/g, '').length >= 4);
+  const S0 = L.s.find(s => txt(s.t).replace(/[^㐀-鿿]/g, '').length >= 4 && !/[「」『』：]/.test(txt(s.t))); // 有引號的句子拆開會變怪（例：「打」字→打字），不拿來排
   if (level.key !== 'k' && S0) { const segs = (S0.g && S0.g.length >= 3) ? S0.g : segment(txt(S0.t), W); const mix = shuffle(segs.map((_, i) => i), rng(key + 'build'));
     const htok = S0.t.filter(x => /[\u3400-\u9fff]|[A-Za-z0-9]/.test(x[0])); let pos = 0; const stok = segs.map(g => { const t = htok.slice(pos, pos + g.length); pos += g.length; return t; });
     const TL = i => rb(stok[i]);

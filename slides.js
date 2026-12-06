@@ -1,5 +1,6 @@
 window.FLATMAP={"39-fe0f-20e3": "KEY", "34-fe0f-20e3": "KEY", "32-fe0f-20e3": "KEY", "31-fe0f-20e3": "KEY", "1f9d1-200d-1f91d-200d-1f9d1": "1f91d", "37-fe0f-20e3": "KEY", "38-fe0f-20e3": "KEY", "36-fe0f-20e3": "KEY", "33-fe0f-20e3": "KEY", "23-fe0f-20e3": "KEY", "35-fe0f-20e3": "KEY", "1f468-200d-1f469-200d-1f467-200d-1f466": "1f3e1", "1f468-200d-1f469-200d-1f467": "1f3e1", "1f468-200d-1f469-200d-1f466": "1f3e1", "1f46b": "1f91d"};
-window.IM = k => { if (window.IMGS && window.IMGS[k]) return window.IMGS[k]; const m = window.FLATMAP[k] || k;
+window.XIMG={"X-baozi": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZD0iTTExIDYuNWMtMS0xLjMuOS0yLjIgMC0zLjZNMTYgNmMtMS0xLjMuOS0yLjIgMC0zLjZNMjEgNi41Yy0xLTEuMy45LTIuMiAwLTMuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzlEM0RFIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iMyIgeT0iMjEiIHdpZHRoPSIyNiIgaGVpZ2h0PSI4IiByeD0iMi41IiBmaWxsPSIjRDlBNDVCIi8+PHJlY3QgeD0iMyIgeT0iMjEiIHdpZHRoPSIyNiIgaGVpZ2h0PSIyLjQiIHJ4PSIxLjIiIGZpbGw9IiNFOEJDNzgiLz48cGF0aCBkPSJNNSAyNS42aDIyTTUgMjcuNmgyMiIgc3Ryb2tlPSIjQjk4MzNFIiBzdHJva2Utd2lkdGg9Ii44Ii8+PHBhdGggZD0iTTQuNiAyMi40QzQuNiAxNCA5LjYgOSAxNiA5czExLjQgNSAxMS40IDEzLjRjMCAxLjMtMSAxLjgtMi4zIDEuOEg2LjljLTEuMyAwLTIuMy0uNS0yLjMtMS44eiIgZmlsbD0iI0ZGRjdFQSIvPjxwYXRoIGQ9Ik0yNy40IDIyLjRjMC02LTIuNi0xMC4zLTYuNi0xMi4zIDIuMyAyLjMgMy42IDYuMyAzLjQgMTEuNS0uMSAxLjYtMSAyLjYtMi42IDIuNmgzLjVjMS4zIDAgMi4zLS41IDIuMy0xLjh6IiBmaWxsPSIjRjJFMUM2Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxMS40IiByPSIxLjYiIGZpbGw9IiNFNkNGQTgiLz48cGF0aCBkPSJNMTYgMTEuNGMtMS4yIDEuOC0zLjQgMy01LjYgMy4zTTE2IDExLjRjLS40IDIuMi0xLjYgNC0zLjIgNS4yTTE2IDExLjRjMS4yIDEuOCAzLjQgMyA1LjYgMy4zTTE2IDExLjRjLjQgMi4yIDEuNiA0IDMuMiA1LjJNMTYgMTEuNGMtMi0uMi00IC4zLTUuNSAxLjNNMTYgMTEuNGMyLS4yIDQgLjMgNS41IDEuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRENDMjlBIiBzdHJva2Utd2lkdGg9Ii45IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZWxsaXBzZSBjeD0iMTAiIGN5PSIxNyIgcng9IjIiIHJ5PSIxLjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii44Ii8+PC9zdmc+Cg==", "X-ball": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGVsbGlwc2UgY3g9IjE2IiBjeT0iMjkuMiIgcng9IjkiIHJ5PSIxLjYiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4xMiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTUuNSIgcj0iMTIuNSIgZmlsbD0iI0YyNTU1NSIvPjxwYXRoIGQ9Ik0zLjggMTMuMmM3LjggMi42IDE2LjYgMi42IDI0LjQgMCAuMyAxLjQuNCAyLjguMiA0LjMtOCAyLjYtMTYuOCAyLjYtMjQuOCAwLS4yLTEuNS0uMS0yLjkuMi00LjN6IiBmaWxsPSIjRkZENDNCIi8+PHBhdGggZD0iTTQuNiAyMC42YzcuNCAyLjMgMTUuNCAyLjMgMjIuOCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzRDhCRkQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTUgOS42YzcuMiAyLjIgMTQuOCAyLjIgMjIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM0Q4QkZEIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik0yOC41IDE1LjVBMTIuNSAxMi41IDAgMCAxIDkgMjUuOWM4LjYgMi4yIDE2LjYtMy40IDE3LjQtMTIuNi4xLTEuOC0uMS0zLjYtLjctNS4yIDEuOCAyLjEgMi44IDQuNiAyLjggNy40eiIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjEyIi8+PGVsbGlwc2UgY3g9IjEwLjYiIGN5PSI3LjgiIHJ4PSIzLjIiIHJ5PSIxLjgiIHRyYW5zZm9ybT0icm90YXRlKC0zMCAxMC42IDcuOCkiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii43NSIvPjwvc3ZnPgo=", "X-bounce": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZD0iTTMgMjkuNWgyNiIgc3Ryb2tlPSIjOUJCMEM0IiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjkiIGN5PSIyOS4zIiByeD0iNCIgcnk9Ii45IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMTQiLz48cGF0aCBkPSJNNS41IDI4QzcgMTggMTIgMTAgMTcgOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOUJCMEM0IiBzdHJva2Utd2lkdGg9IjEuMSIgc3Ryb2tlLWRhc2hhcnJheT0iMS42IDEuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTQuNiAyMy44bDEuNi0xLjRNMy42IDI2bDItLjYiIHN0cm9rZT0iIzlCQjBDNCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMyAxKSBzY2FsZSguNTYpIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE1LjUiIHI9IjEyLjUiIGZpbGw9IiNGMjU1NTUiLz48cGF0aCBkPSJNMy44IDEzLjJjNy44IDIuNiAxNi42IDIuNiAyNC40IDAgLjMgMS40LjQgMi44LjIgNC4zLTggMi42LTE2LjggMi42LTI0LjggMC0uMi0xLjUtLjEtMi45LjItNC4zeiIgZmlsbD0iI0ZGRDQzQiIvPjxwYXRoIGQ9Ik00LjYgMjAuNmM3LjQgMi4zIDE1LjQgMi4zIDIyLjggME01IDkuNmM3LjIgMi4yIDE0LjggMi4yIDIyIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNEOEJGRCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZWxsaXBzZSBjeD0iMTAuNiIgY3k9IjcuOCIgcng9IjMuMiIgcnk9IjEuOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTMwIDEwLjYgNy44KSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjc1Ii8+PC9nPjxwYXRoIGQ9Ik0yNyA0LjVsMi0xLjVNMjcuOCA4bDIuMi0uMk0yNiAxLjhsLjgtMS42IiBzdHJva2U9IiNGRkIwMjAiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4K"};
+window.IM = k => { if (window.XIMG[k]) return window.XIMG[k]; if (window.IMGS && window.IMGS[k]) return window.IMGS[k]; const m = window.FLATMAP[k] || k;
   if (m === 'KEY') { const d = String.fromCharCode(parseInt(k.split('-')[0], 16)); return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' rx='8' fill='#3D8BFD'/><text x='16' y='23' font-family='Arial' font-weight='700' font-size='19' text-anchor='middle' fill='#fff'>${d}</text></svg>`); }
   return `https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-flat@1.1.0/assets/${m}.svg`; };
 (function () {
@@ -67,7 +68,7 @@ function build(level, L, li, pool) {
     <div class="cv-tx"><span class="cv-chip">${adult ? esc(level.name) + ' · Lesson ' + (li + 1) : Z(level.name) + '・' + Z('第') + ' ' + (li + 1) + ' ' + Z('課')}</span><h1>${ZT(L.tt, L.title)}</h1>
     <div class="cv-focus" style="font-size:${L.focus.replace(/\s/g,'').length > 3 ? 80 : 110}px">${L.ft.some(x => x[1]) ? rb(L.ft) : esc(L.focus)}</div>
     <p>${adult ? 'Listen · Speak · Read · Write' : Z('認一認・玩一玩・寫一寫・讀一讀')}</p>${!adult && W.some(w => w.en) ? `<p class="cv-en">${esc(W.filter(w => w.en).slice(0, 3).map(w => txt(w.t) + ' ' + w.en).join(' · '))}</p>` : ''}</div>
-    <div class="cv-scene"><img src="${SC(L.sc)}" alt=""></div>${L.icon ? `<img class="cv-img" src="${IMG(L.icon)}" alt="">` : ''}
+    <div class="cv-scene cv-board">${W.filter(w => w.i).slice(0, 3).map((w, k) => `<img class="b${k}" src="${IMG(w.i)}" alt="">`).join('')}</div>
     <svg class="cv-dou" viewBox="0 0 200 200"><use href="#dou"/></svg></div>`});
 
   // 2 認識主角
@@ -109,14 +110,14 @@ function build(level, L, li, pool) {
   // 4 聽音選圖
   const order = shuffle(W.map((_, i) => i), rng(key + 'listen'));
   add({kind: 'game', title: adult ? 'Listen & choose' : '聽音選圖', tool: 'hand', say: st => wordSay(W[order[st.r || 0]]),
-    render: st => { const r = st.r || 0; if (r >= order.length) return doneBox(adult);
+    render: st => { const r = st.r || 0; if (r >= order.length) return doneBox(adult, !st.miss);
       const target = order[r]; const others = shuffle(W.map((_, i) => i).filter(i => i !== target), rng(key + 'l' + r)).slice(0, Math.min(3, W.length - 1));
       const opts = shuffle([target, ...others], rng(key + 'lo' + r));
       return frame('game', adult ? 'Listen & choose' : '聽音選圖', `<div class="gm"><div class="gm-top">${spk(wordSay(W[target]), adult ? ' Listen' : ' 再聽一次')}<span class="prog">${r + 1} / ${order.length}</span></div>
       <div class="opts n${opts.length}">${opts.map(i => { const w = W[i]; const bad = st.bad && st.bad[i]; const good = st.ok === i;
         return `<button class="opt ${bad ? 'bad' : ''} ${good ? 'good' : ''}" data-act="pick:${i}">${hasImg && w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}<span>${hasImg && w.i && !adult ? '' : rb(w.t)}</span>${adult && w.en ? `<small>${esc(w.en)}</small>` : ''}</button>`; }).join('')}</div></div>`, adult ? 'Listen, then tap' : '聽老師或按喇叭，再點出答案'); },
-    act: (st, a) => { if (a[0] === 'pick') { const t = order[st.r || 0]; if (+a[1] === t) { st.ok = t; return {ok: 1, after: 'next'}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; return {bad: 1}; }
-      if (a[0] === 'next') { st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; if (st.r >= order.length) return {win: 1}; return {speakNext: 1}; } }});
+    act: (st, a) => { if (a[0] === 'pick') { const t = order[st.r || 0]; if (+a[1] === t) { st.ok = t; return {ok: 1, after: 'next'}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; st.miss = (st.miss || 0) + 1; return {bad: 1}; }
+      if (a[0] === 'next') { st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; if (st.r >= order.length) return st.miss ? {pop: 1} : {win: 1}; return {speakNext: 1}; } }});
 
   // 5 第二種遊戲
   const g2 = game2(level, L, li, pool, key, hasImg);
@@ -132,7 +133,7 @@ function build(level, L, li, pool) {
   const S0 = L.s.find(s => txt(s.t).replace(/[^㐀-鿿]/g, '').length >= 4);
   if (level.key !== 'k' && S0) { const segs = (S0.g && S0.g.length >= 3) ? S0.g : segment(txt(S0.t), W); const mix = shuffle(segs.map((_, i) => i), rng(key + 'build'));
     const htok = S0.t.filter(x => /[\u3400-\u9fff]|[A-Za-z0-9]/.test(x[0])); let pos = 0; const stok = segs.map(g => { const t = htok.slice(pos, pos + g.length); pos += g.length; return t; });
-    const TL = i => adult ? esc(segs[i]) : rb(stok[i]);
+    const TL = i => rb(stok[i]);
     if (segs.length >= 3) add({kind: 'build', title: adult ? 'Build the sentence' : '排排句子', tool: 'hand', render: st => { const used = st.u || [];
       return frame('build', adult ? 'Build the sentence' : '排排句子', `<div class="bd"><div class="bd-ans ${st.res || ''}">${used.length ? used.map((i, k) => `<button class="tile in" data-act="un:${k}">${TL(i)}</button>`).join('') : `<span class="ph">${adult ? 'Tap the blocks in order' : Z('點下面的字卡，排出正確的句子')}</span>`}</div>
       ${adult && S0.en ? `<div class="bd-en">${esc(S0.en)}</div>` : ''}
@@ -151,7 +152,29 @@ function build(level, L, li, pool) {
   else if (T === 'poem') tc = [...new Set(txt(L.s[0].t).split('').filter(isHan))].slice(0, 4);
   else if (T === 'idiom') tc = [...new Set(txt(W[0].t).split('').filter(isHan))].slice(0, 4);
   else tc = [...new Set((L.focus + W.map(w => txt(w.t)).join('')).split('').filter(isHan))].slice(0, adult ? 3 : 4);
-  if (tc.length) add({kind: 'trace', title: adult ? 'Writing' : '寫一寫', tool: 'pen', render: () => frame('trace', adult ? 'Writing' : '寫一寫', `<div class="tr n${tc.length}">${tc.map(c => `<div class="trc"><div class="tzg big ghost"><span>${esc(c)}</span></div><div class="tzg big"></div><div class="tzg big"></div></div>`).join('')}</div>`, adult ? 'Trace the grey character, then write it yourself' : '先描灰色的字，再自己寫兩次')});
+  if (tc.length) {
+    const tokMap = {}; [...W.flatMap(w => w.t), ...L.s.flatMap(x => x.t), ...(L.ft || [])].forEach(x => { if (x[1] && !tokMap[x[0]]) tokMap[x[0]] = x; });
+    const mkItem = (t, label) => ({t, label, z: [...t].map(c => tokMap[c] ? (adult ? tokMap[c][2] : tokMap[c][1]) : '')});
+    const items = [mkItem(T === 'sym' ? L.focus.replace(/\s/g, '') : tc.join(''), adult ? 'Characters' : (T === 'sym' ? '注音' : '生字'))];
+    W.map(w => txt(w.t)).filter(t => t.length >= 2 && t.length <= 4 && [...t].every(isHan) && (T === 'sym' || [...t].some(c => tc.includes(c))) && t !== items[0].t).slice(0, 2).forEach(t => items.push(mkItem(t, t)));
+    const say = it => [...it.t].map(c => SYM[c] || c).join('');
+    add({kind: 'write', title: adult ? 'Writing' : '寫一寫', tool: 'hand',
+      render: st => { const w = window.Writer ? Writer.S(st) : {item: 0, mode: 'demo'}; const it = items[w.item] || items[0];
+        const M = adult ? [['demo', 'Watch'], ['trace', 'Trace'], ['write', 'Write']] : [['demo', '看筆順'], ['trace', '描寫'], ['write', '自己寫']];
+        return frame('write', adult ? 'Writing' : '寫一寫', `<div class="wr${w.pencil ? ' pencil' : ''}">
+        <div class="wr-top"><div class="wr-tabs">${items.map((x, i) => `<button data-act="wi:${i}" aria-pressed="${i === w.item}">${adult ? esc(x.t) : (i ? rb(W.find(v => txt(v.t) === x.t).t) : Z(x.label))}</button>`).join('')}</div>
+          <div class="wr-modes">${M.map(([k, l], i) => `<button data-act="wm:${k}" aria-pressed="${w.mode === k}"><b>${i + 1}</b>${adult ? l : Z(l)}</button>`).join('')}</div>
+          <div class="wr-tools"><button data-act="wu" title="Undo">↶</button><button data-act="wr" title="Redo">↷</button><button data-act="wc" title="清除（可復原）">${adult ? 'Clear' : Z('清除')}</button><button class="wr-pen" data-act="wp" aria-pressed="${!!w.pencil}" title="只用 Apple Pencil 寫">✏️ ${adult ? 'Pencil only' : Z('只用筆')}</button></div></div>
+        <div class="wr-row"></div>
+        <div class="wr-foot">${spk(say(it), adult ? ' ' + it.t : '')}<span class="wr-st"></span></div></div>`,
+        adult ? 'Watch → trace → write. One character per box.' : '先看筆順，再描寫，最後自己寫'); },
+      act: (st, a) => window.Writer ? Writer.act(st, a, items) : {},
+      mount: (el, st, api) => { if (!window.Writer) return; Writer.mount(el.querySelector('.wr'), st, Object.assign({items, adult, Z, zy: z => adult ? `<span class="wr-py">${esc(z)}</span>` : zyHTML(z)}, api)); },
+      update(el, st, a, fx, mine, api) { if (!window.Writer) return; const root = el.querySelector('.wr');
+        if (fx.full || !root) { el.innerHTML = this.render(st); this.mount(el, st, api); return; }
+        if (fx.pencil) { const w = Writer.S(st); root.classList.toggle('pencil', !!w.pencil); root.querySelector('.wr-pen').setAttribute('aria-pressed', !!w.pencil); }
+        (fx.cells || []).forEach(k => { if (!(fx.fromStroke && mine)) Writer.setCell(root, st, k); }); }});
+  }
 
   // 9 讀句子
   if (T !== 'read') add(readPage(adult ? 'Read aloud' : '讀一讀'));
@@ -166,7 +189,7 @@ function build(level, L, li, pool) {
     const others = (w, n, f) => shuffle(W.filter(x => x !== w).concat(pool2.filter(x => !W.includes(x))), rng(key + txt(w.t) + n)).filter(x => f(x) && f(x) !== f(w)).filter((x, i, a) => a.findIndex(y => f(y) === f(x)) === i).slice(0, 3);
     const lw = shuffle(W, R);
     for (let i = 0; i < 4; i++) { const w = lw[i % lw.length]; const f = x => txt(x.t); const o = shuffle([w, ...others(w, 'L' + i, f)], rng(key + 'tq' + i));
-      qs.push({type: 'listen', say: f(w), q: adult ? 'Listen and choose' : '聽一聽，選出聽到的詞', o: o.map(x => ({h: (x.i && !adult ? `<img src="${IMG(x.i)}" alt="">` : '') + `<em>${adult ? esc(f(x)) : rb(x.t)}</em>`, t: f(x)})), a: o.indexOf(w)}); }
+      qs.push({type: 'listen', say: f(w), q: adult ? 'Listen and choose' : '聽一聽，選出聽到的詞', o: o.map(x => ({h: (x.i && !adult ? `<img src="${IMG(x.i)}" alt="">` : '') + `<em>${rb(x.t)}</em>`, t: f(x)})), a: o.indexOf(w)}); }
     for (let i = 0; i < 4; i++) { const w = lw[(i + 1) % lw.length];
       let f, q;
       if (adult) { f = x => x.en || ''; q = `<span class="han">${esc(txt(w.t))}</span>`; }
@@ -183,7 +206,7 @@ function build(level, L, li, pool) {
         <div class="opts txt n${q.o.length}">${q.o.map((o, k) => `<button class="opt txt ${st.pick === k ? (k === q.a ? 'good' : 'bad') : ''}" data-act="ans:${k}">${o.h}</button>`).join('')}</div></div>`, adult ? 'One try per question' : '每題只能選一次喔'); },
       act: (st, a) => { st.ans = st.ans || [];
         if (a[0] === 'ans' && st.pick == null) { const i = st.i || 0; st.pick = +a[1]; st.ans[i] = +a[1]; return {[+a[1] === qs[i].a ? 'ok' : 'bad']: 1, after: 'tnext'}; }
-        if (a[0] === 'tnext') { st.i = (st.i || 0) + 1; st.pick = null; if (st.i >= qs.length) { const ok = st.ans.filter((x, k) => x === qs[k].a).length; return {win: ok >= 6 ? 1 : 0, test: Math.round(ok / qs.length * 100)}; } return {speakNext: 1}; }
+        if (a[0] === 'tnext') { st.i = (st.i || 0) + 1; st.pick = null; if (st.i >= qs.length) { const ok = st.ans.filter((x, k) => x === qs[k].a).length; return Object.assign(ok === qs.length ? {win: 1} : {pop: 1}, {test: Math.round(ok / qs.length * 100)}); } return {speakNext: 1}; }
         if (a[0] === 'retest') { st.i = 0; st.ans = []; st.pick = null; return {pop: 1}; } }}); }
 
   // 11 完成
@@ -195,19 +218,19 @@ function build(level, L, li, pool) {
     <div class="end-acts"><button class="btn sun" data-act="score">${adult ? 'Teacher feedback' : Z('老師評分')}</button><button class="btn pri" data-act="nextLesson">${adult ? 'Next lesson →' : Z('下一課') + ' →'}</button></div></div>`});
 
   function readPage(title) {
-    return {kind: 'read', title, tool: 'hand', render: () => frame('read', title, `<div class="rdw"><img class="rd-sc" src="${SC(L.sc)}" alt=""><div class="rd ${L.s.length > 2 ? 'many' : ''}">${L.s.map(s => `<button class="rl" data-act="say:${esc(txt(s.t))}"><span class="rl-ic"><svg class="ico"><use href="#i-spk"/></svg></span>${rb(s.t)}${s.en ? `<small>${esc(s.en)}</small>` : ''}</button>`).join('')}</div></div>`, adult ? 'Tap a line to hear it, then repeat' : '點句子聽一聽，再跟著唸')};
+    return {kind: 'read', title, tool: 'hand', render: () => frame('read', title, `<div class="rdw"><div class="rd ${L.s.length > 2 ? 'many' : ''}">${L.s.map(s => `<button class="rl${s.i && s.i.length ? ' haspic' : ''}" data-act="say:${esc(txt(s.t))}">${s.i && s.i.length ? `<span class="rl-pic n${s.i.length}">${s.i.map(c => `<img src="${IM(c)}" alt="">`).join('')}</span>` : ''}<span class="rl-tx"><span class="rl-ic"><svg class="ico"><use href="#i-spk"/></svg></span>${rb(s.t)}${s.en ? `<small>${esc(s.en)}</small>` : ''}</span></button>`).join('')}</div></div>`, adult ? 'Tap a line to hear it, then repeat' : '點句子聽一聽，再跟著唸')};
   }
   return pages;
 }
-function doneBox(adult) { return `<div class="sl"><div class="done"><svg viewBox="0 0 200 200"><use href="#dou"/></svg><h2>${adult ? 'All correct!' : Z('全部答對！')}</h2><p>${adult ? 'Go to the next page' : Z('按下一頁繼續')}</p></div></div>`; }
+function doneBox(adult, perfect) { return `<div class="sl"><div class="done"><svg viewBox="0 0 200 200"><use href="#dou"/></svg><h2>${perfect ? (adult ? 'All correct!' : Z('全部答對！')) : (adult ? 'Finished!' : Z('完成了！'))}</h2><p>${adult ? 'Go to the next page' : Z('按下一頁繼續')}</p></div></div>`; }
 
 function game2(level, L, li, pool, key, hasImg) {
   const W = L.w, T = L.type, adult = level.adult;
-  const choose = (title, hint, items) => ({kind: 'game', title, tool: 'hand', render: st => { const r = st.r || 0; if (r >= items.length) return doneBox(adult); const it = items[r];
+  const choose = (title, hint, items) => ({kind: 'game', title, tool: 'hand', render: st => { const r = st.r || 0; if (r >= items.length) return doneBox(adult, !st.miss); const it = items[r];
       return frame('game', title, `<div class="gm"><div class="gm-q">${it.q}</div><span class="prog">${r + 1} / ${items.length}</span>
       <div class="opts txt n${it.o.length}">${it.o.map((o, i) => `<button class="opt txt ${st.bad && st.bad[i] ? 'bad' : ''} ${st.ok === i ? 'good' : ''}" data-act="pick:${i}"><span>${o}</span></button>`).join('')}</div></div>`, hint); },
-    act: (st, a) => { const it = items[st.r || 0]; if (a[0] === 'pick') { if (+a[1] === it.a) { st.ok = it.a; return {ok: 1, after: 'next', speak: it.say}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; return {bad: 1}; }
-      if (a[0] === 'next') { st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; return st.r >= items.length ? {win: 1} : {}; } }});
+    act: (st, a) => { const it = items[st.r || 0]; if (a[0] === 'pick') { if (+a[1] === it.a) { st.ok = it.a; return {ok: 1, after: 'next', speak: it.say}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; st.miss = (st.miss || 0) + 1; return {bad: 1}; }
+      if (a[0] === 'next') { st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; return st.r >= items.length ? (st.miss ? {pop: 1} : {win: 1}) : {}; } }});
   const mk = (q, right, wrong, say, seed) => { const o = shuffle([right, ...wrong], rng(seed)); return {q, o, a: o.indexOf(right), say}; };
   const r = rng(key + 'g2');
   const pic = w => w.i ? `<img src="${IM(w.i)}" alt="">` : '';
@@ -222,7 +245,7 @@ function game2(level, L, li, pool, key, hasImg) {
     return choose(adult ? 'Match' : '意思配對', '哪一個詞是這個意思？', items);
   }
   if (adult) {
-    const items = W.map((w, i) => mk(`${pic(w)}<span class="han">${txt(w.t)}</span>`, esc(w.en), shuffle(W.filter(x => x !== w), rng(key + 'a' + i)).slice(0, 2).map(x => esc(x.en)), txt(w.t), key + 'am' + i));
+    const items = W.map((w, i) => mk(`${pic(w)}<span class="han hpy">${rb(w.t)}</span>${spk(txt(w.t))}`, esc(w.en), shuffle(W.filter(x => x !== w), rng(key + 'a' + i)).slice(0, 2).map(x => esc(x.en)), txt(w.t), key + 'am' + i));
     return choose('What does it mean?', 'Choose the English meaning', items);
   }
   // 選出正確注音
@@ -231,7 +254,7 @@ function game2(level, L, li, pool, key, hasImg) {
     cand = [...new Set(cand)]; if (cand.length < 2) cand = cand.concat(['ㄅㄚˋ ㄅㄚ˙', 'ㄇㄚ ㄇㄚ˙', 'ㄒㄧㄠˇ ㄇㄠ']);
     return mk(`${pic(w)}<span class="han">${txt(w.t)}</span>`, `<span class="zline">${right}</span>`, shuffle(cand, rng(key + 'z' + i)).slice(0, 2).map(z => `<span class="zline">${z}</span>`), txt(w.t), key + 'zm' + i); });
   return choose('選注音', '這個詞的注音是哪一個？', items);
-  function card(w) { return `${pic(w)}<em>${txt(w.t)}</em>`; }
+  function card(w) { return `${pic(w)}<em>${rb(w.t)}</em>`; }
 }
 
 window.Slides = {build, rb, zyHTML, esc, txt, SYM, Z};

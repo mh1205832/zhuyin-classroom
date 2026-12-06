@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=13">
+<link rel="stylesheet" href="slides.css?v=14">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -122,7 +122,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 .tcard .tt{display:flex;align-items:center;gap:12px}.tcard .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#3a2a00;font:700 24px var(--num)}
 .tcard b{font-size:22px}.tcard small{color:var(--soft)}
 .tcard select{width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff}
-body.is-teacher #hero,body.is-teacher #tabCourse,body.is-teacher #tabRecords,body.is-teacher .nav{display:none!important}
+body.is-teacher #hero,body.is-teacher #tabCourse,body.is-teacher #tabRecords,body.is-teacher #tabHw,body.is-teacher .nav{display:none!important}
 body.is-teacher #teach{display:block!important}
 .rec{display:grid;gap:12px}
 .rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
@@ -137,7 +137,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
 <div id="home" class="hide">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 200 200"><use href="#dou"/></svg>字遊小學堂</div>
-    <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="records">學習紀錄</button></nav>
+    <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="records">學習紀錄</button><button data-tab="hw">功課區</button></nav>
     <div class="sp"></div>
     <button class="btn tonly-home" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button><button class="btn" id="logout">登出</button>
   </header>
@@ -175,11 +175,16 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
     <div id="grid"></div>
     <div id="levelup"></div>
   </section>
+  <section class="band hide" id="tabHw">
+    <div class="sec-h"><h2>功課區・列印練字單</h2><span class="sp"></span><span style="color:var(--soft)">每課一張 A4：生字描紅、詞語、抄寫句子。按「列印」可存成 PDF。</span></div>
+    <div class="hwbar"><select id="hwLv"></select><span style="color:var(--soft)" id="hwHint"></span></div>
+    <div class="hwgrid" id="hwGrid"></div>
+  </section>
   <section class="band hide" id="tabRecords">
     <div class="sec-h"><h2>學習紀錄</h2><span class="sp"></span><span style="color:var(--soft)" id="recWho"></span></div>
     <div class="rec" id="rec"></div>
   </section>
-  <footer>插圖：Microsoft Fluent Emoji 3D（MIT 授權）。注音依教育部標準自動標注，少數多音字請老師留意。</footer>
+  <footer>插圖：Microsoft Fluent Emoji（MIT 授權）、ChatGPT 繪製插畫。筆順：教育部《國字標準字體筆順學習網》。注音依教育部標準自動標注，少數多音字請老師留意。</footer>
 </div>
 
 <!-- ============ DIALOGS ============ -->
@@ -324,6 +329,23 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 @media (orientation:portrait) and (max-width:600px){body:not(.hide-rot) #room:not(.hide) ~ #rotHint{display:flex}}
 #rotHint{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:85;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(34,38,58,.92);color:#fff;font-weight:700;font-size:15px}
 #rotHint button{margin-left:auto;color:#fff;font-size:20px;padding:0 6px}
+
+/* 手機直向：工具列縮成一排，只留常用工具 */
+@media (orientation:portrait) and (max-width:600px){
+  .tbar{flex-wrap:nowrap!important;overflow:hidden!important;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tb{width:38px;height:38px}
+  .tbar [data-tool=move],.tbar [data-tool=hl],.tbar [data-tool=line],.tbar [data-tool=circle],.tbar [data-tool=rect],#fsBtn,#sizeBtn,.tsep,.dots{display:none!important}
+  #swatches .sw:nth-child(n+3){display:none}#swatches .sw{width:24px;height:24px}
+  .pg{margin-left:auto}#pgN{display:inline-block;min-width:40px;font-size:13px}
+  .rmain{padding:6px}
+}
+
+.hwbar{display:flex;gap:12px;align-items:center;margin-bottom:14px}.hwbar select{font:700 16px var(--ui);padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.hwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.hwc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:left}
+.hwc b{font-family:var(--num);color:var(--lv);min-width:28px}.hwc span{flex:1;font-weight:700;font-size:15px;line-height:1.3}.hwc i{font-style:normal;font-size:20px}
+
+@media (orientation:portrait) and (max-width:600px){.tbar [data-tool=text],.tbar [data-tool=stamp],#rPrint{display:none!important}.tb{width:36px}}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -336,6 +358,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
     <button class="rb" id="rZy" aria-pressed="true" title="顯示注音／拼音">ㄅ</button>
     <button class="rb live-only" id="rHand" title="舉手"><svg class="ico"><use href="#i-hand"/></svg></button>
     <button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
+    <button class="rb" id="rPrint" title="列印練字單（PDF）"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg></button>
     <button class="rb" id="rFull" title="全螢幕"><svg class="ico"><use href="#i-full"/></svg></button>
   </div>
   <div class="rmain">
@@ -430,12 +453,13 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
-<script src="lessons.js?v=13"></script>
-<script src="scenes.js?v=13"></script>
+<script src="lessons.js?v=14"></script>
+<script src="scenes.js?v=14"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=13"></script>
-<script src="slides.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="writer.js?v=14"></script>
+<script src="print.js?v=14"></script>
+<script src="slides.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

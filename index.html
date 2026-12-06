@@ -134,7 +134,10 @@ body.is-teacher #teach{display:block!important}
 .rc .cm{font-family:var(--kai);font-size:17px;margin-top:4px}
 .empty{padding:40px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:var(--r)}
 footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{min-height:180px;order:-1}.nav{display:none}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{min-height:180px;order:-1}
+  .nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:60;display:flex;justify-content:space-around;gap:2px;background:#fff;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .nav button{flex:1;font-size:14px;padding:10px 2px}
+  body:has(#room:not(.hide)) .nav,body:has(#gameOv.on) .nav{display:none!important}}
 </style>
 <div id="home" class="hide">
   <header class="top">

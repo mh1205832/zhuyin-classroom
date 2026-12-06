@@ -2872,6 +2872,12 @@ var HanziWriter = (function () {
     const n = chars.length; const size = n <= 2 ? 340 : n === 3 ? 280 : n === 4 ? 220 : 170;
     const status = root.querySelector('.wr-st');
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
+    const foot = root.querySelector('.wr-foot'); const oldAgain = foot && foot.querySelector('.wr-again'); if (oldAgain) oldAgain.remove();
+    const check = sound => { if (mode === 'demo') return; const all = root.__cells; if (!(all.length && all.every(r => !r.free && r.cell.classList.contains('wr-ok')))) return;
+      w.done = w.done || {}; w.done[w.item + ':' + mode] = 1;
+      setStatus(ctx.adult ? (mode === 'trace' ? 'Great tracing! Now try “Write”.' : 'Well done! You wrote it!') : (mode === 'trace' ? '描完了，好棒！接著按「自己寫」試試看！' : '寫完了，太厲害了！'));
+      if (foot && !foot.querySelector('.wr-again')) { const b = document.createElement('button'); b.className = 'btn wr-again'; b.dataset.act = 'wc'; b.innerHTML = ctx.adult ? '🔁 Write again' : (ctx.Z ? ctx.Z('🔁 再寫一次') : '🔁 再寫一次'); foot.appendChild(b); }
+      if (sound) ctx.win && ctx.win(); };
     const demoReady = []; // 看筆順：照字的順序一個一個播（不是誰先載好誰先播）
     chars.forEach((ch, ci) => {
       const key = w.item + ':' + mode + ':' + ci; // 描寫和自己寫分開記，描完的字不會跑到「自己寫」
@@ -2884,7 +2890,7 @@ var HanziWriter = (function () {
       const ref = {ch, key, cell};
       let demoRes; demoReady[ci] = new Promise(r => { demoRes = r; });
       root.__cells.push(ref);
-      const useFree = () => { demoRes(null);
+      const useFree = () => { demoRes(null); const w0 = S(st); w0.freeItems = w0.freeItems || {}; w0.freeItems[w0.item] = 1;
         ref.free = true; t.innerHTML = '';
         if (!Array.isArray(w.cells[key])) w.cells[key] = [];
         const strokes = w.cells[key].map(s => s.slice()); // 畫布自己的暫存，跟正式狀態分開（避免同一筆被加兩次、復原失準）
@@ -2908,12 +2914,12 @@ var HanziWriter = (function () {
         ref.start = k => {
           hw.cancelQuiz();
           ref.miss = 0;
-          if (k >= ref.total) { hw.showCharacter(); cell.classList.add('wr-ok'); ref.guide(k); return; }
-          cell.classList.remove('wr-ok'); ref.guide(k);
+          if (k >= ref.total) { hw.showCharacter(); cell.classList.add('wr-ok'); ref.guide(k); check(false); return; }
+          cell.classList.remove('wr-ok'); ref.guide(k); { const ab = foot && foot.querySelector('.wr-again'); if (ab) ab.remove(); if (w.done) delete w.done[w.item + ':' + mode]; }
           hw.quiz({quizStartStrokeNum: k, showHintAfterMisses: mode === 'write' ? 3 : 1, leniency: mode === 'write' ? 1.3 : 1.6, highlightOnComplete: true,
             onCorrectStroke: d => { ref.miss = 0; ref.guide(d.strokeNum + 1); ctx.act(['wk', key, String(d.strokeNum + 1)]); },
             onMistake: d => { ref.miss++; ref.guide(d.strokeNum); ctx.mistake && ctx.mistake(); },
-            onComplete: () => { cell.classList.add('wr-ok'); const all = root.__cells; if (all.length && all.every(r => !r.free && r.cell.classList.contains('wr-ok'))) ctx.win && ctx.win(); } });
+            onComplete: () => { cell.classList.add('wr-ok'); check(true); } });
         };
         ref.start(+w.cells[key] || 0);
       }).catch(() => { if (root.__gen === gen && cell.isConnected) useFree(); });

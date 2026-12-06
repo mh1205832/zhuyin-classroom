@@ -169,7 +169,7 @@ function build(level, L, li, pool) {
         <div class="wr-foot">${spk(say(it), adult ? ' ' + it.t : '')}<span class="wr-st"></span></div></div>`,
         adult ? 'Watch → trace → write. One character per box.' : '先看筆順，再描寫，最後自己寫'); },
       act: (st, a) => window.Writer ? Writer.act(st, a, items) : {},
-      mount: (el, st, api) => { if (!window.Writer) return; Writer.mount(el.querySelector('.wr'), st, Object.assign({items, adult, Z, zy: z => adult ? `<span class="wr-py">${esc(z)}</span>` : zyHTML(z)}, api)); },
+      mount: (el, st, api) => { if (!window.Writer) { if (!window.__wrLoading) { window.__wrLoading = 1; const sc = document.createElement('script'); sc.src = 'writer.js?v=' + Date.now(); sc.onload = () => { const p = el.querySelector('.wr'); if (p && window.Writer) { el.innerHTML = el.innerHTML; Writer.mount(el.querySelector('.wr'), st, Object.assign({items, adult, Z, zy: z => adult ? `<span class="wr-py">${esc(z)}</span>` : zyHTML(z)}, api)); } }; document.head.appendChild(sc); } return; } Writer.mount(el.querySelector('.wr'), st, Object.assign({items, adult, Z, zy: z => adult ? `<span class="wr-py">${esc(z)}</span>` : zyHTML(z)}, api)); },
       update(el, st, a, fx, mine, api) { if (!window.Writer) return; const root = el.querySelector('.wr');
         if (fx.full || !root) { el.innerHTML = this.render(st); this.mount(el, st, api); return; }
         if (fx.pencil) { const w = Writer.S(st); root.classList.toggle('pencil', !!w.pencil); root.querySelector('.wr-pen').setAttribute('aria-pressed', !!w.pencil); }

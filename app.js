@@ -13,7 +13,16 @@ const sImg = e => `${IM(STK[e])}`;
 const GFB = {}; const aImg = e => { const g = window.GIFS && GIFS.of(e); if (!g) return sImg(e); GFB[g] = sImg(e); return g; }; // 有動態版就用會動的
 const myId = (() => { let v = LS.get('myid', ''); if (!v) { v = Math.random().toString(36).slice(2, 9); LS.set('myid', v); } return v; })(); // 重新整理後還認得自己貼的貼圖
 
-let profiles = LS.get('profiles', [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}]);
+const DEFAULT_PROFILES = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}];
+let profiles = LS.get('profiles', DEFAULT_PROFILES);
+/* Existing families keep their current data; append Evie only once, never overwrite progress. */
+if (!LS.get('evieProfileMigrated', false)) {
+  if (!profiles.some(p => p.name === 'Evie 麻糬')) {
+    profiles.push({name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'});
+    LS.set('profiles', profiles);
+  }
+  LS.set('evieProfileMigrated', true);
+}
 /* 顯示名稱 Daddy → Logan：只改名字，原本的進度、紀錄、作業全部搬過去，不刪資料 */
 (function migrateName(from, to) { let ch = 0;
   profiles.forEach(p => { if (p.name === from) { p.name = to; ch = 1; } });
@@ -46,7 +55,7 @@ function renderHome() {
   const dn = Object.keys(pr).length;
   $('#heroSub').innerHTML = (lv.adult ? esc(`Next: Lesson ${ni + 1} · ${L.title}`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」`) + `<span class="hprog"><span class="hbar"><i style="width:${dn / 40 * 100}%"></i></span><small>${dn} / 40</small></span>`;
   { const art = document.querySelector('#hero .art'); if (art) art.innerHTML = `<div class="hart"><div class="hart-c">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : ''}<b>${esc([...L.focus.replace(/[\s＋+★]/g, '')][0] || '字')}</b></div><span class="hart-n">${lv.adult ? 'Lesson' : '第'} ${ni + 1} ${lv.adult ? '' : '課'}</span></div>`; }
-  $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(lvOf(p.lv).name)}</small></button>`).join('');
+  $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(p.grade ? p.grade + '・課程：' + lvOf(p.lv).name : lvOf(p.lv).name)}</small></button>`).join('');
   $('#levels').innerHTML = C.map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
     return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
@@ -71,7 +80,7 @@ function renderRecords() {
 $('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set('cur', cur); homeLv = profiles[cur].lv; if (ROLE) afterLogin(); else showLogin(); };
 $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
-$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
+$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else if (ROLE === 'evie') LS.set('evielv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
 $$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabLib').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); $('#tabGames') && $('#tabGames').classList.toggle('hide', b.dataset.tab !== 'games'); $('#tabVideos') && $('#tabVideos').classList.toggle('hide', b.dataset.tab !== 'videos'); if (b.dataset.tab === 'videos' && window.Videos) Videos.renderHub($('#vzBox')); if (b.dataset.tab === 'games' && window.Games) Games.renderHub($('#gzBox')); if (b.dataset.tab === 'hw') renderHw(); });
 function renderHw() { const sel = $('#hwLv'); const lk = sel.value || homeLv;
   sel.innerHTML = C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('');
@@ -97,6 +106,7 @@ function copy(t, btn) { const done = () => { if (btn) { const o = btn.innerHTML;
 function linkDialog(name, lv, n, fresh) {
   if (!window.Peer) { dlg(`<h3>這個預覽版不能連線</h3><p>目前開啟的是預覽版，瀏覽器不允許它建立視訊與同步連線。正式網址架好後，按這個按鈕就會產生「老師免登入連結」。</p><p>現在可以先用「在家自己練習」試所有課程、白板、獎勵和評分。</p><div class="acts"><button class="btn pri" data-close>好</button></div>`); return; }
   const room = roomFor(rIdx(name));
+  if (!room) { dlg('<h3>尚未設定教室</h3><p>請先以 Evie 帳號登入，從「開始線上課」複製老師連結；老師也可以使用「輸入教室代碼」加入。請勿使用空白教室代碼。</p><button class="btn pri" data-close>知道了</button>'); return; }
   const base = location.origin + location.pathname;
   const q = r => `${base}?room=${room}&role=${r}&name=${encodeURIComponent(name)}&lv=${lv}&n=${n}`;
   dlg(`<h3>${esc(name)} 的線上教室</h3><p>這是 ${esc(name)} 固定的教室（代碼 <b style="font-family:var(--num);font-size:18px">${room}</b>）。老師用老師帳號登入、選「${esc(ROSTER[rIdx(name)].name)}」就會進來；也可以直接傳下面的老師連結，<b>不用登入</b>。</p>
@@ -589,7 +599,7 @@ function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (
 
 
 /* ================= 固定教室（每位學生一間） ================= */
-const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}];
+const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}];
 const rIdx = name => { const i = ROSTER.findIndex(r => r.name === name); return i >= 0 ? i : Math.min(cur, 2); };
 function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ''; }
 async function unlockRooms(u, p, role) { try {
@@ -598,7 +608,7 @@ async function unlockRooms(u, p, role) { try {
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(AUTH.rooms.s2.match(/../g).map(x => parseInt(x, 16))), iterations: 150000}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12)); LS.set('rooms', JSON.parse(new TextDecoder().decode(pt))); } catch (e) { LS.set('rooms', null); } }
 function renderTeach() {
-  $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>${roomFor(i) ? '教室代碼 ' + roomFor(i) : '新學生：請登出再登入老師帳號'}</small></div></div>
+  $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>${roomFor(i) ? '教室代碼 ' + roomFor(i) : (r.name === 'Evie 麻糬' ? '請用 Evie 帳號分享老師連結，或輸入她的教室代碼' : '新學生：請登出再登入老師帳號')}</small></div></div>
     <select data-lv="${i}">${C.map(l => `<option value="${l.key}" ${l.key === (LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select>
     <select data-n="${i}">${lvOf(LS.get('tlv' + i, r.lv)).lessons.map((L, n) => `<option value="${n}" ${n === LS.get('tn' + i, 0) ? 'selected' : ''}>第 ${n + 1} 課・${esc(L.title)}</option>`).join('')}</select>
     <button class="btn pri" data-go="${i}" ${roomFor(i) ? '' : 'disabled'}>進入教室，等待學生</button></div>`).join('');
@@ -617,8 +627,10 @@ async function pbk(u, p) {
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function showLogin() { $('#home').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(() => $('#lgU').focus(), 50); }
 function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.remove('hide');
-  if (ROLE === 'darnell') { profiles = [{name: 'Darnell', lv: LS.get('dlv', 'a1')}]; cur = 0; homeLv = profiles[0].lv; } // 學生帳號只看到自己
-  document.body.classList.toggle('is-student', ROLE === 'darnell'); document.body.classList.toggle('is-parent', ROLE === 'parent');
+  if (ROLE === 'darnell') { profiles = [{name: 'Darnell', lv: LS.get('dlv', 'a1')}]; cur = 0; homeLv = profiles[0].lv; }
+  else if (ROLE === 'evie') { profiles = [{name: 'Evie 麻糬', lv: LS.get('evielv', 'k'), grade: '幼稚園中班'}]; cur = 0; homeLv = profiles[0].lv; }
+  else { profiles = LS.get('profiles', DEFAULT_PROFILES); cur = Math.max(0, Math.min(LS.get('cur', 0), profiles.length - 1)); homeLv = profiles[cur].lv; }
+  document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie'); document.body.classList.toggle('is-parent', ROLE === 'parent');
   document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher'); renderHome(); if (ROLE === 'teacher') renderTeach(); }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);

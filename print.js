@@ -34,9 +34,11 @@ ruby rt{font-size:8pt;color:#0E7C66}
 .sent{margin-bottom:4mm;break-inside:avoid}.sm{font-size:15pt;margin-bottom:1.5mm}.sm small{font-size:9pt;color:#666}
 .lines{display:flex;flex-wrap:wrap;gap:1mm}.g.s{width:13mm;height:13mm}.g.p{border-color:#eee;background:none}
 .foot{margin-top:6mm;font-size:10pt;color:#666;display:flex;gap:10mm}
+.back{position:fixed;top:10px;left:10px;padding:10px 16px;border-radius:99px;border:0;background:#1F2A44;color:#fff;font-weight:800;font-size:15px;z-index:9}
 .btn{position:fixed;top:10px;right:10px;padding:10px 16px;border-radius:99px;border:0;background:#E8584F;color:#fff;font-weight:800;font-size:15px}
-@media print{.btn{display:none}}
-</style></head><body><button class="btn" onclick="print()">${adult ? 'Print / Save PDF' : '列印／存成 PDF'}</button>
+@media print{.btn,.back{display:none}}
+@media screen{body{padding-top:56px}}
+</style></head><body><button class="back" onclick="try{if(window.opener){window.close();setTimeout(function(){history.back()},300)}else{history.back()}}catch(e){history.back()}">${adult ? '← Back' : '← 返回'}</button><button class="btn" onclick="print()">${adult ? 'Print / Save PDF' : '列印／存成 PDF'}</button>
 <h1>${esc(L.title)}</h1><div class="meta"><span>${esc(level.name)}・${adult ? 'Lesson' : '第'} ${L.__n} ${adult ? '' : '課'}　${adult ? 'Writing practice' : '練字單'}</span><span>${adult ? 'Name' : '姓名'}：＿＿＿＿＿＿　${adult ? 'Date' : '日期'}：＿＿＿＿＿＿</span></div>
 ${chars.map(row).join('')}
 <h2>${adult ? 'Words' : '詞語'}</h2><div class="words">${words}</div>

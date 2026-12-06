@@ -473,7 +473,7 @@ function startNet() {
 function setupConn(c) {
   c.on('open', () => { conns = conns.filter(x => x.open || x === c); if (!conns.includes(c)) conns.push(c);
     setConn(S.role === 'teacher' ? `已連線：${S.name}` : '已連線：老師', true); SFX.ding();
-    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); }
+    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); const RR = recLoad(); if (Object.keys(RR).length) setTimeout(() => { try { c.send({t: 'zyrec', d: RR}); } catch (e) {} }, 500); }
     if (localStream) callPeer(c.peer); });
   c.on('data', onMsg);
   c.on('close', () => { conns = conns.filter(x => x !== c); setConn(S.role === 'teacher' ? '學生離開了，等待中…' : '和老師斷線，重新連線中…', false); $('#remotePh').classList.remove('hide');
@@ -485,6 +485,7 @@ function onMsg(m) {
     case 'state': S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
       $('#starN').textContent = S.stars; S.page = m.page; document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
     case 'go': loadLesson(m.lv, m.n, false, m.page || 0); break;
+    case 'zyrec': if (m.d && S.role !== 'teacher') recSave(m.d); break;
     case 'docH': docIn[m.id] = {name: m.name, n: m.n, pages: [], got: 0}; break;
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
@@ -646,4 +647,26 @@ function pickDoc() { if (!isT()) return; const inp = document.createElement('inp
   inp.click(); }
 $('#rDoc') && ($('#rDoc').onclick = pickDoc);
 window.GAPI = {SFX, speak: t => speak(t), burst: n => burst(n), sImg};
+/* ---- 真人錄音：家長／老師錄 37 個注音，之後都播真人的聲音（上課時傳給學生） ---- */
+function recLoad() { try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
+function recApply(R) { const SM = (window.Slides && Slides.SYM) || {}; const Z = {}; Object.keys(R || {}).forEach(k => { if (SM[k]) Z[SM[k]] = R[k]; }); window.ZYA = Z; window.USE_ZYA = Object.keys(Z).length > 0; }
+function recSave(R) { try { localStorage.setItem('zyxt_rec', JSON.stringify(R)); } catch (e) { popCard(sImg('😵'), '空間不夠，錄短一點'); } recApply(R); }
+recApply(recLoad());
+function recDialog() { const SM = (window.Slides && Slides.SYM) || {}; const syms = Object.keys(SM); let R = recLoad(), mr = null, chunks = [], curS = null, stopT = null;
+  const draw = () => { dlg(`<h3>🎙️ 錄注音發音</h3><p style="color:var(--soft)">按 ● 開始錄，念完再按一次（最多 3 秒）。按 ▶ 聽聽看。錄好的格子會變綠色，網站就改播你的聲音。</p>
+    <div class="rec-grid">${syms.map(k => `<div class="rec-c ${R[k] ? 'ok' : ''} ${curS === k ? 'on' : ''}" data-s="${k}"><b>${k}</b><div class="r"><button class="rec" data-x="rec">●</button><button data-x="play" ${R[k] ? '' : 'disabled'}>▶</button><button data-x="del" ${R[k] ? '' : 'disabled'}>✕</button></div></div>`).join('')}</div>
+    <p style="margin-top:10px">已錄 ${Object.keys(R).length} / ${syms.length}</p><button class="btn" id="recDone">完成</button>`);
+    $('#recDone').onclick = () => { if (mr && mr.state === 'recording') mr.stop(); $('#dlg').classList.add('hide'); if (S.role === 'teacher') net({t: 'zyrec', d: R}); };
+    $('#dlgBox').querySelector('.rec-grid').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const k = b.closest('[data-s]').dataset.s; const x = b.dataset.x;
+      if (x === 'play') { const a = new Audio(R[k]); a.volume = sfxVol; a.play().catch(() => {}); return; }
+      if (x === 'del') { delete R[k]; recSave(R); draw(); return; }
+      if (mr && mr.state === 'recording') { mr.stop(); return; }
+      try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); chunks = []; curS = k; mr = new MediaRecorder(st);
+        mr.ondataavailable = ev => ev.data && ev.data.size && chunks.push(ev.data);
+        mr.onstop = () => { clearTimeout(stopT); st.getTracks().forEach(t => t.stop()); const blob = new Blob(chunks, {type: mr.mimeType || 'audio/mp4'}); const fr = new FileReader();
+          fr.onload = () => { R[curS] = fr.result; curS = null; recSave(R); draw(); const a = new Audio(fr.result); a.volume = sfxVol; a.play().catch(() => {}); }; fr.readAsDataURL(blob); };
+        mr.start(); draw(); stopT = setTimeout(() => { if (mr && mr.state === 'recording') mr.stop(); }, 3000);
+      } catch (err) { popCard(sImg('🎙️'), '需要允許使用麥克風才能錄音'); } }; };
+  draw(); }
+$('#recBtn') && ($('#recBtn').onclick = recDialog);
 }

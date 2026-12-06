@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=35">
+<link rel="stylesheet" href="slides.css?v=37">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -350,6 +350,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .gz-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:22px;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,#fff),0 6px 0 color-mix(in srgb,var(--c) 30%,#fff);transition:transform .15s}
 .gz-card:hover{transform:translateY(-3px) rotate(-1deg)}.gz-card:active{transform:scale(.96)}
 .gz-card .ic{font-size:40px;animation:gzb 2.4s ease-in-out infinite}.gz-card:nth-child(2n) .ic{animation-delay:.6s}.gz-card:nth-child(3n) .ic{animation-delay:1.2s}
+.gz-card{position:relative}.gz-card.gz-done{background:color-mix(in srgb,#21B07A 8%,#fff)}.gz-ok{position:absolute;top:8px;right:8px;padding:2px 9px;border-radius:99px;background:#21B07A;color:#fff;font-size:13px;font-weight:900}
 .gz-card b{font-size:17px}.gz-card small{color:#F5B301;font-size:16px;letter-spacing:2px}
 @keyframes gzb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(6deg)}}
 #gameOv{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--c) 18%,#fff),#FFF8EE 60%);font-family:var(--ui,system-ui)}
@@ -410,6 +411,13 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .go-end{text-align:center}.go-end h2{font-size:30px;margin:10px 0 20px}.go-stars span{font-size:min(18vmin,110px);color:#ddd;display:inline-block}.go-stars span.on{color:#FFC63A;animation:gstar .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes gstar{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
 .go-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.go-b{padding:14px 24px;border-radius:99px;font-size:20px;font-weight:900;background:var(--sun,#FFC63A);box-shadow:0 5px 0 #d79d12}.go-b.alt{background:var(--c);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}.go-b.ghost{background:#fff;box-shadow:0 0 0 3px #EADFCC}
+.go-cd{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vmin,200px);font-weight:900;color:var(--c);text-shadow:0 6px 0 rgba(0,0,0,.12);z-index:5;pointer-events:none}.go-cd.k{animation:gcd .65s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gcd{from{transform:scale(2.2);opacity:0}40%{opacity:1}to{transform:scale(1)}}
+.go-tb{position:absolute;left:20%;right:20%;top:8px;height:12px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;z-index:4}.go-tb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#21B07A,#FFC63A,#F25C54);border-radius:99px}
+.gb-b .wob{display:grid;place-items:center;width:100%;height:100%;animation:gwob 2.2s ease-in-out infinite}@keyframes gwob{0%,100%{transform:translateX(-10px) rotate(-4deg)}50%{transform:translateX(10px) rotate(4deg)}}
+.gb-b.popd::after{content:"";position:absolute;inset:-10%;border-radius:50%;border:4px solid hsl(var(--hue) 80% 60%);animation:gring .35s ease-out forwards}@keyframes gring{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.gw-head b{animation:gpul 1.6s infinite;display:inline-block}
+.gw-hole.up .gw-mole::before{content:"";position:absolute;top:22%;left:24%;width:12%;height:10%;border-radius:50%;background:#222;box-shadow:calc(min(22vmin,150px)*.32) 0 0 #222}
 /* 加到主畫面（App 模式）時避開瀏海與狀態列 */
 @media (display-mode: standalone){.rbar{padding-top:calc(8px + env(safe-area-inset-top))!important}header.top{padding-top:calc(10px + env(safe-area-inset-top))}#rFull{display:none}}
 
@@ -546,14 +554,14 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
-<script src="lessons.js?v=35"></script>
-<script src="scenes.js?v=35"></script>
+<script src="lessons.js?v=37"></script>
+<script src="scenes.js?v=37"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=35"></script>
-<script src="print.js?v=35"></script>
-<script src="slides.js?v=35"></script>
-<script src="games.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="writer.js?v=37"></script>
+<script src="print.js?v=37"></script>
+<script src="slides.js?v=37"></script>
+<script src="games.js?v=37"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

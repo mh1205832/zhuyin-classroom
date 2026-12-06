@@ -39,11 +39,11 @@
     const SY = Games.data(); const d = SY[sym]; if (!d) return;
     const ws = d.words.slice(0, 3); const say = t => G().speak && G().speak(t); const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
     const o = overlay(); const ci = Object.keys(SY).indexOf(sym);
-    o.innerHTML = `<button class="vo-x" aria-label="關閉">✕</button><div class="vo-st" style="--c:${COL[ci % COL.length]}"><div class="vo-bg">${[...'✨⭐🎈🌈💫🎵'].map((x, i) => `<span style="left:${8 + i * 15}%;animation-delay:${i * .7}s">${x}</span>`).join('')}</div><div class="vo-sc"></div><div class="vo-bar"><i></i></div><svg class="vo-dou" viewBox="0 0 200 200"><use href="#dou"/></svg></div>`;
+    o.innerHTML = `<button class="vo-x" aria-label="關閉">✕</button><div class="vo-st" style="--c:${COL[ci % COL.length]}"><div class="vo-bg">${[...'✨⭐🎈🌈💫🎵'].map((x, i) => `<span style="left:${8 + i * 15}%;animation-delay:${i * .7}s">${x}</span>`).join('')}</div><div class="vo-sc"></div><div class="vo-bar"><i></i></div>${window.Dou ? Dou.svg('wave', 'vo-dou') : '<svg class="vo-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div>`;
     o.querySelector('.vo-x').onclick = stop;
     const sc = o.querySelector('.vo-sc'), bar = o.querySelector('.vo-bar i'), dou = o.querySelector('.vo-dou');
     const show = (h, cls) => { sc.innerHTML = `<div class="vo-f ${cls || ''}">${h}</div>`; };
-    const jump = () => { dou.classList.remove('jmp'); void dou.offsetWidth; dou.classList.add('jmp'); };
+    const jump = () => { if (window.Dou) { Dou.play(dou, ['jump', 'clap', 'wave'][Math.floor(Math.random() * 3)], 1500); return; } dou.classList.remove('jmp'); void dou.offsetWidth; dou.classList.add('jmp'); };
     const scenes = [
       [0, () => { show(`<div class="vo-title">今天的主角是</div><div class="vo-big pop">${sym}</div>`); sfx('ding'); jump(); }],
       [1800, () => say(d.say)],

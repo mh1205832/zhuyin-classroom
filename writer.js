@@ -2873,6 +2873,7 @@ var HanziWriter = (function () {
     const status = root.querySelector('.wr-st');
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
     const foot = root.querySelector('.wr-foot'); const oldAgain = foot && foot.querySelector('.wr-again'); if (oldAgain) oldAgain.remove();
+    if (ctx.adult && foot && !foot.querySelector('.wr-skip')) { const sk = document.createElement('button'); sk.className = 'btn wr-skip'; sk.textContent = 'Skip writing ›'; sk.onclick = () => { const n = document.getElementById('nextBtn'); if (n) n.click(); }; foot.appendChild(sk); }
     const check = sound => { if (mode === 'demo') return; const all = root.__cells; if (!(all.length && all.every(r => !r.free && r.cell.classList.contains('wr-ok')))) return;
       w.done = w.done || {}; w.done[w.item + ':' + mode] = 1;
       setStatus(ctx.adult ? (mode === 'trace' ? 'Great tracing! Now try “Write”.' : 'Well done! You wrote it!') : (mode === 'trace' ? '描完了，好棒！接著按「自己寫」試試看！' : '寫完了，太厲害了！'));

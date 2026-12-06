@@ -2872,7 +2872,7 @@ var HanziWriter = (function () {
     const n = chars.length; const size = n <= 2 ? 340 : n === 3 ? 280 : n === 4 ? 220 : 170;
     const status = root.querySelector('.wr-st');
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
-    let demoQueue = Promise.resolve();
+    const demoReady = []; // 看筆順：照字的順序一個一個播（不是誰先載好誰先播）
     chars.forEach((ch, ci) => {
       const key = w.item + ':' + mode + ':' + ci; // 描寫和自己寫分開記，描完的字不會跑到「自己寫」
       const cell = document.createElement('div'); cell.className = 'wr-cell'; cell.dataset.ci = ci;
@@ -2882,8 +2882,9 @@ var HanziWriter = (function () {
       row.appendChild(cell);
       const t = cell.querySelector('.wr-t');
       const ref = {ch, key, cell};
+      let demoRes; demoReady[ci] = new Promise(r => { demoRes = r; });
       root.__cells.push(ref);
-      const useFree = () => {
+      const useFree = () => { demoRes(null);
         ref.free = true; t.innerHTML = '';
         if (!Array.isArray(w.cells[key])) w.cells[key] = [];
         const strokes = w.cells[key].map(s => s.slice()); // 畫布自己的暫存，跟正式狀態分開（避免同一筆被加兩次、復原失準）
@@ -2903,7 +2904,7 @@ var HanziWriter = (function () {
         ref.hw = hw; ref.total = data.strokes.length;
         const gl = document.createElement('div'); gl.className = 'wr-gl'; t.appendChild(gl); ref.miss = 0;
         ref.guide = k => { gl.innerHTML = (mode === 'trace' || (mode === 'write' && ref.miss >= 2)) && k < ref.total ? guideSVG(size, data.medians, k, {}) : ''; };
-        if (mode === 'demo') { demoQueue = demoQueue.then(() => hw.animateCharacter()).then(() => { gl.innerHTML = guideSVG(size, data.medians, 0, {all: true}); }); return; }
+        if (mode === 'demo') { demoRes(() => hw.animateCharacter().then(() => { gl.innerHTML = guideSVG(size, data.medians, 0, {all: true}); })); return; }
         ref.start = k => {
           hw.cancelQuiz();
           ref.miss = 0;
@@ -2919,7 +2920,7 @@ var HanziWriter = (function () {
     });
     if (mode === 'demo') {
       setStatus(ctx.adult ? 'Watch the stroke order.' : '看一看筆順怎麼寫。');
-      demoQueue.then(() => root.__gen === gen && setStatus(ctx.adult ? 'Now tap “Trace”.' : '看完了，按「描寫」試試看！'));
+      demoReady.reduce((p, pr) => p.then(() => pr).then(f => (f && root.__gen === gen) ? f() : null), Promise.resolve()).then(() => root.__gen === gen && setStatus(ctx.adult ? 'Now tap “Trace”.' : '看完了，按「描寫」試試看！'));
     } else setStatus(mode === 'trace' ? (ctx.adult ? 'Trace each stroke on the grey character.' : '照著灰色的字，一筆一筆描。') : (ctx.adult ? 'Write it yourself. Hints appear after 3 misses.' : '自己寫寫看！寫錯三次會有提示。'));
   }
 

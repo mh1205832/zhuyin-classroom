@@ -246,7 +246,7 @@ function enterRoom(o) {
   loadLesson(o.lv, o.n, false, o.page || 0);
   document.body.classList.toggle('is-solo', S.role === 'solo');
   if (S.role !== 'solo') startNet(); else { stopCam(); setConn('自己練習・家長模式', false); }
-  sizeStage();
+  sizeStage(); if (LS.get('big', false) && matchMedia('(orientation:landscape) and (max-height:520px)').matches) setTimeout(() => setFocus(true), 80);
 }
 function okLesson(lv, n) { if (lv === 'doc') return true; try { const L = C.find(l => l.key === lv); return !!(L && L.lessons && L.lessons[+n]); } catch (e) { return false; } }
 function loadLesson(lv, n, send = true, page = 0) {
@@ -464,7 +464,7 @@ new ResizeObserver(sizeStage).observe($('#wrap'));
 /* ---- 上方工具列 ---- */
 $('#rHome').onclick = () => { if (S.role !== 'solo' && !confirmLeave()) return; leave(); };
 function confirmLeave() { return true; }
-function leave() { NETSES++; Object.keys(CALLS).forEach(k => { (CALLS[k] || []).forEach(c => { try { c.close(); } catch (e) {} }); delete CALLS[k]; }); $('#stampPop').classList.add('hide'); S.tool = 'hand'; try { peer && peer.destroy(); } catch (e) {} peer = null; conns = []; stopCam(); $('#room').classList.add('hide'); $('#home').classList.remove('hide'); history.replaceState(null, '', location.pathname); homeLv = profiles[cur].lv; renderHome(); }
+function leave() { NETSES++; if (document.body.classList.contains('focus')) setFocus(false); Object.keys(CALLS).forEach(k => { (CALLS[k] || []).forEach(c => { try { c.close(); } catch (e) {} }); delete CALLS[k]; }); $('#stampPop').classList.add('hide'); S.tool = 'hand'; try { peer && peer.destroy(); } catch (e) {} peer = null; conns = []; stopCam(); $('#room').classList.add('hide'); $('#home').classList.remove('hide'); history.replaceState(null, '', location.pathname); homeLv = profiles[cur].lv; renderHome(); }
 $('#rZy').onclick = () => { const on = !document.body.classList.toggle('nozy'); $('#rZy').setAttribute('aria-pressed', on); net({t: 'zy', on}); };
 $('#rSnd').setAttribute('aria-pressed', sndOn); $('#rSnd').onclick = () => { sndOn = !sndOn; LS.set('snd', sndOn); $('#rSnd').setAttribute('aria-pressed', sndOn); if (!sndOn && window.speechSynthesis) speechSynthesis.cancel(); };
 /* 列印練字單：本課的生字＋詞語＋抄寫句子，A4，可存成 PDF */
@@ -473,7 +473,7 @@ function printSheet(lk, n) { const L = lvOf(lk || S.lv); n = n == null ? S.n : n
 $('#rPrint').onclick = () => { if (S.lv === 'doc') { popCard(aImg('🖨️'), '自訂教材請直接列印原本的 PDF'); return; } printSheet(); };
 /* 全螢幕：支援的瀏覽器用真正全螢幕；iPhone Safari 等不支援時改用「專注模式」（藏起上方列與側欄） */
 function setFocus(on) { document.body.classList.toggle('focus', on); let x = $('#focusX'); if (!x) { document.body.insertAdjacentHTML('beforeend', '<button id="focusX" class="hide">✕ 離開專注模式</button>'); x = $('#focusX'); x.onclick = () => setFocus(false); }
-  x.classList.toggle('hide', !on); setTimeout(sizeStage, 30); }
+  x.classList.toggle('hide', !on); const bb = $('#bigBtn'); if (bb) { bb.setAttribute('aria-pressed', on); bb.querySelector('.bt').textContent = on ? '縮小' : '放大'; } setTimeout(sizeStage, 30); }
 $('#rFull').onclick = async () => { const d = document.documentElement, fe = document.fullscreenElement || document.webkitFullscreenElement;
   if (fe) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
   if (document.body.classList.contains('focus')) return setFocus(false);
@@ -737,11 +737,12 @@ if (P.get('room')) {
 } else if (ROLE && LS.get('rooms', null)) afterLogin(); else { ROLE = ''; showLogin(); }
 /* 手機橫向：把翻頁、復原、清除搬到左邊一列 */
 (function () { const mq = window.matchMedia('(orientation:landscape) and (max-height:520px)'); let L = null;
-  const place = () => { const room = $('#room'), tb = $('#tbar'); if (!room || !tb) return; const ids = ['#undoBtn', '#clearBtn'];
+  const big = () => { let b = $('#bigBtn'); if (!b) { const t = document.createElement('button'); t.className = 'tb'; t.id = 'bigBtn'; t.title = '放大畫布'; t.innerHTML = '<svg class="ico"><use href="#i-full"/></svg><span class="bt">放大</span>'; t.onclick = () => { const on = !document.body.classList.contains('focus'); setFocus(on); LS.set('big', on); }; b = t; } return b; };
+  const place = () => { const room = $('#room'), tb = $('#tbar'); if (!room || !tb) return; const ids = ['#undoBtn', '#clearBtn', big()];
     if (mq.matches) { if (!L) { L = document.createElement('div'); L.id = 'tbarL'; room.insertBefore(L, room.firstChild); }
-      ids.forEach(i => { const e = $(i); if (e && e.parentNode !== L) L.appendChild(e); }); const pg = $('#tbarL .pg'); if (pg) tb.appendChild(pg); // 翻頁留在右下角，比較順手
+      ids.forEach(i => { const e = typeof i === 'string' ? $(i) : i; if (e && e.parentNode !== L) L.appendChild(e); }); const pg = $('#tbarL .pg'); if (pg) tb.appendChild(pg); // 翻頁留在右下角，比較順手
        room.classList.add('has-l'); }
-    else if (L) { const ref = tb.querySelector('.pg'); ids.forEach(i => { const e = $(i); if (e) tb.appendChild(e); }); const pg = L.querySelector('.pg'); if (pg) tb.appendChild(pg); L.remove(); L = null; room.classList.remove('has-l'); }
+    else if (L) { const ref = tb.querySelector('.pg'); ids.forEach(i => { const e = typeof i === 'string' ? $(i) : i; if (e && e.id !== 'bigBtn') tb.appendChild(e); }); const bb = $('#bigBtn'); if (bb) bb.remove(); if (document.body.classList.contains('focus')) setFocus(false); const pg = L.querySelector('.pg'); if (pg) tb.appendChild(pg); L.remove(); L = null; room.classList.remove('has-l'); }
     setTimeout(() => { try { sizeStage(); } catch (e) {} }, 60); };
   (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place)); place(); })();
 /* ---- 老師自己的教材：上傳 PDF 或圖片，當成投影片上課（學生端同步） ---- */

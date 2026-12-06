@@ -636,6 +636,9 @@ function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.
   recApply(ROLE === 'evie' ? {} : recLoad());
   $('#recBtn').classList.toggle('hide', ROLE === 'evie');
   $('#eviePracticeBtn').classList.toggle('hide', ROLE !== 'evie');
+  $('#accountName').textContent = ROLE === 'teacher' ? '老師帳號' : ROLE === 'parent' ? '家長帳號' : (profiles[cur] && profiles[cur].name) || '學生帳號';
+  $('#accountType').textContent = ROLE === 'teacher' ? '教師管理' : ROLE === 'parent' ? '家庭帳號' : '個人學習帳號';
+  closeAccountMenu();
   renderHome(); if (ROLE === 'teacher') renderTeach(); }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);
@@ -645,6 +648,7 @@ $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); 
 let practiceCleanup = null;
 function logoutAccount() {
   if (practiceCleanup) { practiceCleanup(); practiceCleanup = null; }
+  closeAccountMenu();
   if (S.role && !$('#room').classList.contains('hide')) leave();
   closeDlg();
   ROLE = '';
@@ -659,11 +663,27 @@ function logoutAccount() {
   showLogin();
   history.replaceState(null, '', location.pathname);
 }
-$('#logout').onclick = logoutAccount;
-$('#rLogout').onclick = () => {
-  dlg('<h3>要登出目前帳號嗎？</h3><p>會離開正在進行的課程並關閉鏡頭、麥克風。</p><div class="acts"><button class="btn" data-close>繼續上課</button><button class="btn pri" id="logoutConfirm">登出</button></div>');
-  $('#logoutConfirm').onclick = logoutAccount;
+function closeAccountMenu() {
+  $('#accountPop').classList.add('hide');
+  $('#accountBtn').setAttribute('aria-expanded', 'false');
+}
+$('#accountBtn').onclick = () => {
+  const open = $('#accountPop').classList.contains('hide');
+  $('#accountPop').classList.toggle('hide', !open);
+  $('#accountBtn').setAttribute('aria-expanded', String(open));
 };
+document.addEventListener('pointerdown', e => { if (!$('#accountMenu').contains(e.target)) closeAccountMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAccountMenu(); });
+$('#accEditProfiles').onclick = () => { closeAccountMenu(); $('#editProfiles').click(); };
+$('#accJoinRoom').onclick = () => { closeAccountMenu(); $('#joinRoom').click(); };
+function confirmLogout(inLesson) {
+  closeAccountMenu();
+  dlg('<h3>確定要登出嗎？</h3><p>' + (inLesson ? '登出後會結束目前的課程，並關閉鏡頭與麥克風。' : '登出後會回到登入畫面，學習進度會保留在目前裝置。') + '</p>' +
+    '<div class="acts"><button class="btn ghost" data-close>取消</button><button class="btn pri" id="logoutConfirm">確認登出</button></div>');
+  $('#logoutConfirm').onclick = logoutAccount;
+}
+$('#logout').onclick = () => confirmLogout(false);
+$('#rLogout').onclick = () => confirmLogout(true);
 $('#joinRoom').onclick = () => { dlg(`<h3>進入教室</h3><p>輸入家長給你的教室代碼，或直接打開家長傳的老師連結。</p><div class="field"><input id="roomIn" placeholder="例如 7K2QX9ABCD" autocomplete="off" style="font-family:var(--num);font-size:20px;letter-spacing:.08em;text-transform:uppercase"></div>
   <div class="field"><select id="roomLv">${C.map(l => `<option value="${l.key}">${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
   <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="roomGo">以老師身分進入</button></div>`);

@@ -6,7 +6,7 @@ const LS = {get(k, d) { try { const v = localStorage.getItem('zyxt_' + k); retur
   set(k, v) { try { localStorage.setItem('zyxt_' + k, JSON.stringify(v)); } catch (e) {} }};
 const RESET_KEYS = ['progress', 'records', 'wip', 'gstars'];
 function resetRecords() { RESET_KEYS.forEach(k => { try { localStorage.removeItem('zyxt_' + k); } catch (e) {} }); try { Object.keys(localStorage).filter(k => k.startsWith('zyxt_gstars_')).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
-if (!LS.get('reset42', 0)) { if (Date.now() < Date.parse('2026-12-07T05:00:00Z')) resetRecords(); LS.set('reset42', 1); } // 只清 12/6 當天的測試紀錄；之後才第一次打開的裝置不會被清
+LS.set('reset42', 1); // 自動清除測試紀錄已移除（小朋友已正式使用）；要清除請用老師的「重置紀錄」按鈕
 const P = new URLSearchParams(location.search);
 const lvOf = k => C.find(l => l.key === (k === 'doc' ? S.prevLv : k)) || C[0]; // doc＝老師上傳的教材，沿用上一個級別的設定
 const sImg = e => `${IM(STK[e])}`;

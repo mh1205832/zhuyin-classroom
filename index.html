@@ -82,6 +82,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 .levels button[aria-pressed=true] small{color:#fff;opacity:.85}
 .levels button[aria-pressed=true] .bar{background:rgba(255,255,255,.35)}.levels button[aria-pressed=true] .bar i{background:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.unit{margin-bottom:26px}.unit .grid{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){.unit .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.uh{display:flex;align-items:center;gap:14px;margin:0 0 12px}.uh img{width:64px;height:64px;border-radius:16px;object-fit:cover;box-shadow:var(--sh)}.uh small{display:block;color:var(--soft);font-size:13px}.uh b{font-size:20px}.uh .ud{margin-left:auto;font-family:var(--num);font-weight:700;color:var(--soft);background:var(--card);padding:4px 12px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--line)}
 .lc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);text-align:left;transition:transform .15s}
 .lc:hover{transform:translateY(-3px)}
 .lc .n{font-family:var(--num);font-weight:700;font-size:13px;color:var(--lv);background:color-mix(in srgb,var(--lv) 12%,#fff);padding:2px 9px;border-radius:99px}
@@ -126,7 +127,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
       <g fill="#fff" opacity=".9"><ellipse cx="120" cy="64" rx="46" ry="16"/><ellipse cx="150" cy="54" rx="30" ry="18"/><ellipse cx="330" cy="40" rx="34" ry="12"/></g>
       <path d="M0 250 Q130 170 260 230 T520 210 V320 H0Z" fill="#000" opacity=".12"/>
       <path d="M0 280 Q160 220 300 270 T520 255 V320 H0Z" fill="#fff" opacity=".22"/>
-      <g transform="translate(250 92) scale(1.08)"><use href="#dou"/></g>
+      <foreignObject x="170" y="40" width="250" height="250"><img xmlns="http://www.w3.org/1999/xhtml" id="heroScene" alt="" style="width:250px;height:250px;object-fit:cover;border-radius:36px;border:8px solid #fff;transform:rotate(-3deg);box-shadow:0 20px 40px -16px rgba(0,0,0,.35)"/></foreignObject><g transform="translate(330 170) scale(.62)"><use href="#dou"/></g>
       <g font-family="LXGW WenKai TC,serif" font-weight="700">
         <g transform="translate(84 150) rotate(-10)"><rect width="74" height="74" rx="16" fill="#fff"/><text x="37" y="54" text-anchor="middle" font-size="48" fill="#22263A" id="artA">ㄅ</text></g>
         <g transform="translate(410 168) rotate(9)"><rect width="66" height="66" rx="15" fill="#FFC63A"/><text x="33" y="48" text-anchor="middle" font-size="42" fill="#22263A" id="artB">ㄆ</text></g>
@@ -137,7 +138,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
   <section class="band" id="tabCourse">
     <div class="sec-h"><h2>課程地圖</h2><span class="sp"></span><span style="color:var(--soft)">每一級 40 課，完成後升級</span></div>
     <div class="levels" id="levels"></div>
-    <div class="grid" id="grid"></div>
+    <div id="grid"></div>
     <div id="levelup"></div>
   </section>
   <section class="band hide" id="tabRecords">
@@ -263,7 +264,7 @@ body.adult .rbar{background:var(--ink)}
           <button class="btn" id="tScore" style="flex:1 1 100%">評分與評語</button>
           <button class="btn" id="tFollow" aria-pressed="true" style="font-size:13px">學生跟隨</button>
           <button class="btn" id="tLock" style="font-size:13px">鎖住畫筆</button>
-          <button class="btn" id="tTimer" style="font-size:13px">計時 3 分</button>
+          <button class="btn" id="tLockC" style="font-size:13px">鎖住點選</button><button class="btn" id="tTimer" style="font-size:13px">計時 3 分</button>
           <button class="btn" id="tLink" style="font-size:13px">分享連結</button>
         </div></div>
       <div class="panel tool"><h4>聊天</h4><div class="chat" id="chat"></div><form class="chatf" id="chatF"><input id="chatI" placeholder="打字…" autocomplete="off"><button class="btn" style="padding:0 12px">送出</button></form></div>
@@ -339,6 +340,7 @@ body.adult .rbar{background:var(--ink)}
 </svg>
 
 <script src="lessons.js"></script>
+<script src="scenes.js"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="slides.js"></script>

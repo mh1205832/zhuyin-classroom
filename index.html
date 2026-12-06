@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=12">
+<link rel="stylesheet" href="slides.css?v=13">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -60,7 +60,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 .lg form{display:grid;gap:10px;text-align:left}.lg label{font-weight:700;font-size:14px}
 .lg input{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff}
 .lg .btn{width:100%;margin-top:6px}.lg .err{color:var(--bad);font-weight:700;min-height:22px;text-align:center}
-.tonly-home{display:none}body.is-teacher .tonly-home{display:inline-flex}body.is-teacher .ponly{display:none!important}
+.tonly-home{display:none}body.is-student #editProfiles{display:none!important}body.is-teacher .tonly-home{display:inline-flex}body.is-teacher .ponly{display:none!important}
 </style>
 <div id="login" class="hide"><div class="lg"><svg viewBox="0 0 200 200"><use href="#dou"/></svg><h1>字遊小學堂</h1><p>請先登入</p>
 <form id="lgForm"><label for="lgU">帳號</label><input id="lgU" autocomplete="username" required><label for="lgP">密碼</label><input id="lgP" type="password" autocomplete="current-password" required>
@@ -249,6 +249,7 @@ body.adult .rbar{background:var(--ink)}
 #slide{position:absolute;inset:0}
 #ink{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:5;touch-action:none}
 #ink.pass{pointer-events:none}
+body.on-write #ink{pointer-events:none}
 .tbar{display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);overflow-x:auto}
 .tb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}
 .tb:hover{background:var(--paper)}
@@ -314,6 +315,15 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 
 /* 加到主畫面（App 模式）時避開瀏海與狀態列 */
 @media (display-mode: standalone){.rbar{padding-top:calc(8px + env(safe-area-inset-top))!important}header.top{padding-top:calc(10px + env(safe-area-inset-top))}#rFull{display:none}}
+
+/* 手機直向：上方標題不要擠成一直條 */
+@media(max-width:700px){.rbar .t{min-width:0;flex:1}.rbar .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.rbar .t small{display:none}#conn{display:none}.rbar .stars{display:none}}
+
+/* 手機直向上課時提示轉橫的（教材是橫的，直的太小寫不了字） */
+#rotHint{display:none}
+@media (orientation:portrait) and (max-width:600px){body:not(.hide-rot) #room:not(.hide) ~ #rotHint{display:flex}}
+#rotHint{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:85;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(34,38,58,.92);color:#fff;font-weight:700;font-size:15px}
+#rotHint button{margin-left:auto;color:#fff;font-size:20px;padding:0 6px}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -369,6 +379,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
     <div class="pg"><button class="tb" id="prevBtn" title="上一頁"><svg class="ico"><use href="#i-prev"/></svg></button><div class="dots" id="dots"></div><span id="pgN"></span><button class="tb" id="nextBtn" title="下一頁"><svg class="ico"><use href="#i-next"/></svg></button></div>
   </div>
 </div>
+<div id="rotHint">📱↻ 把手機轉成橫的，字會變大、比較好寫 <button onclick="document.body.classList.add('hide-rot')" aria-label="關閉">✕</button></div>
 <div class="drawer hide" id="drawer"><div class="hd"><b id="drTitle"></b><button class="tb" id="drClose"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="bd" id="drBody"></div></div>
 <div id="fx" style="position:fixed;inset:0;pointer-events:none;z-index:90"></div>
 
@@ -418,13 +429,13 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </defs>
 </svg>
 
-<script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "pnWI/wXtn607FPUSzbChuJJH0swUpj12CLY6+VDKazMuzppgel4HbiwGgfMDTCk3Puk7al5DTy9qs7qYFTfki3MbGe9WrVxcchDnlg=="}};</script>
-<script src="lessons.js?v=12"></script>
-<script src="scenes.js?v=12"></script>
+<script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
+<script src="lessons.js?v=13"></script>
+<script src="scenes.js?v=13"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=12"></script>
-<script src="slides.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="writer.js?v=13"></script>
+<script src="slides.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

@@ -70,7 +70,7 @@ function build(level, L, li, pool) {
     <div class="cv-focus" style="font-size:${L.focus.replace(/\s/g,'').length > 3 ? 80 : 110}px">${L.ft.some(x => x[1]) ? rb(L.ft) : esc(L.focus)}</div>
     <p>${adult ? 'Listen · Speak · Read · Write' : Z('認一認・玩一玩・寫一寫・讀一讀')}</p>${!adult && W.some(w => w.en) ? `<p class="cv-en">${esc(W.filter(w => w.en).slice(0, 3).map(w => txt(w.t) + ' ' + w.en).join(' · '))}</p>` : ''}</div>
     <div class="cv-scene cv-board">${W.filter(w => w.i).slice(0, 3).map((w, k) => `<img class="b${k}" src="${IMG(w.i)}" alt="">`).join('')}</div>
-    <svg class="cv-dou" viewBox="0 0 200 200"><use href="#dou"/></svg></div>`});
+    ${window.Dou ? Dou.svg('wave', 'cv-dou') : '<svg class="cv-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div>`});
 
   // 2 認識主角
   if (T === 'sym' || T === 'tone' || T === 'spell') {
@@ -212,7 +212,7 @@ function build(level, L, li, pool) {
         if (a[0] === 'retest') { st.i = 0; st.ans = []; st.pick = null; return {pop: 1}; } }}); }
 
   // 11 完成
-  add({kind: 'end', tool: 'hand', render: st => `<div class="sl sl-end"><svg class="end-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>
+  add({kind: 'end', tool: 'hand', render: st => `<div class="sl sl-end">${window.Dou ? Dou.svg('cheer', 'end-dou') : '<svg class="end-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>'}
     <h1>${adult ? 'Lesson complete!' : Z('太棒了，完成這一課！')}</h1><p>${adult ? 'Today you learned' : Z('今天學會了')}</p>
     <div class="end-w">${W.map(w => `<button data-act="say:${esc(txt(w.t))}">${w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}${adult ? esc(txt(w.t)) : rb(w.t)}${w.en && !adult ? `<small>${esc(w.en)}</small>` : ''}</button>`).join('')}</div>
     <div class="end-fb" id="endFb"></div>
@@ -224,7 +224,7 @@ function build(level, L, li, pool) {
   }
   return pages;
 }
-function doneBox(adult, perfect) { return `<div class="sl"><div class="done"><svg viewBox="0 0 200 200"><use href="#dou"/></svg><h2>${perfect ? (adult ? 'All correct!' : Z('全部答對！')) : (adult ? 'Finished!' : Z('完成了！'))}</h2><p>${adult ? 'Go to the next page' : Z('按下一頁繼續')}</p></div></div>`; }
+function doneBox(adult, perfect) { return `<div class="sl"><div class="done">${window.Dou ? Dou.svg(perfect ? 'cheer' : 'clap') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}<h2>${perfect ? (adult ? 'All correct!' : Z('全部答對！')) : (adult ? 'Finished!' : Z('完成了！'))}</h2><p>${adult ? 'Go to the next page' : Z('按下一頁繼續')}</p></div></div>`; }
 
 function game2(level, L, li, pool, key, hasImg) {
   const W = L.w, T = L.type, adult = level.adult;

@@ -5,7 +5,7 @@ const esc = Sl.esc;
 const LS = {get(k, d) { try { const v = localStorage.getItem('zyxt_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('zyxt_' + k, JSON.stringify(v)); } catch (e) {} }};
 const P = new URLSearchParams(location.search);
-const lvOf = k => C.find(l => l.key === k) || C[0];
+const lvOf = k => C.find(l => l.key === (k === 'doc' ? S.prevLv : k)) || C[0]; // doc＝老師上傳的教材，沿用上一個級別的設定
 const sImg = e => `${IM(STK[e])}`;
 const myId = (() => { let v = LS.get('myid', ''); if (!v) { v = Math.random().toString(36).slice(2, 9); LS.set('myid', v); } return v; })(); // 重新整理後還認得自己貼的貼圖
 
@@ -121,14 +121,28 @@ function clap() { if (!sndOn) return; try { const a = A(); const len = a.sampleR
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
   for (let k = 0; k < 22; k++) { const s = a.createBufferSource(); s.buffer = buf; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 1400; const g = a.createGain(); g.gain.value = .5 * sfxVol;
     s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + k * .055 + Math.random() * .04); } } catch (e) {} }
+let bus = null;
+function out() { const a = A(); if (!bus) { const m = a.createGain(); m.gain.value = 1; const dl = a.createDelay(); dl.delayTime.value = .13; const fb = a.createGain(); fb.gain.value = .22; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; const wet = a.createGain(); wet.gain.value = .35;
+  m.connect(a.destination); m.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(a.destination); bus = m; } return bus; } // 一點點回音，聽起來比較飽滿
+function tn(f, t0, d, type = 'sine', g = .16, f2) { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .8); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * sfxVol, t + .012); v.gain.exponentialRampToValueAtTime(.0008, t + d);
+  o.connect(v).connect(out()); o.start(t); o.stop(t + d + .05); } catch (e) {} }
+function nz(t0, d, f1, f2, g = .12, q = 1.2) { if (!sndOn) return; try { const a = A(), len = Math.floor(a.sampleRate * d), b = a.createBuffer(1, len, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; const t = a.currentTime + t0; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + d);
+  const v = a.createGain(); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * sfxVol, t + d * .3); v.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(v).connect(out()); s.start(t); s.stop(t + d + .05); } catch (e) {} }
+function sparkle(t0 = 0, n = 6) { const P = [2093, 2349, 2637, 3136, 3520, 4186]; for (let k = 0; k < n; k++) tn(P[Math.floor(Math.random() * P.length)], t0 + k * .045 + Math.random() * .03, .22, 'sine', .05); }
+const OKS = [[784, 988, 1175, 1568], [659, 880, 1047, 1319], [880, 1109, 1319, 1760], [698, 880, 1047, 1397]];
 const SFX = {
-  ok() { [784, 988, 1319].forEach((f, i) => tone(f, i * .07, .28, 'triangle')); },
-  bad() { tone(240, 0, .18, 'square', .06); tone(190, .14, .26, 'square', .06); },
-  pop() { tone(1100, 0, .07, 'sine', .12); tone(1600, .03, .05, 'sine', .06); },
-  win() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .085, .4, 'triangle', .16)); setTimeout(clap, 450); },
-  star() { [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * .06, .35, 'sine', .1)); },
-  ding() { tone(1320, 0, .9, 'sine', .18); tone(1980, .02, .6, 'sine', .07); },
-  boing() { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(900, t + .15); o.frequency.exponentialRampToValueAtTime(500, t + .3); v.gain.setValueAtTime(.15 * sfxVol + .0001, t); v.gain.exponentialRampToValueAtTime(.0001, t + .35); o.connect(v).connect(a.destination); o.start(t); o.stop(t + .4); } catch (e) {} }
+  ok() { const p = OKS[Math.floor(Math.random() * OKS.length)]; p.forEach((f, i) => { tn(f, i * .065, .32, 'triangle', .13); tn(f * 2, i * .065, .18, 'sine', .03); }); sparkle(.26, 5); },
+  bad() { tn(392, 0, .22, 'sine', .13, 349); tn(311, .2, .36, 'sine', .13, 247); tn(196, .2, .36, 'triangle', .05); }, // 溫和的「喔喔」
+  pop() { tn(520, 0, .09, 'sine', .14, 1400); nz(0, .05, 3000, 6000, .025, 2); },
+  flip() { nz(0, .2, 500, 3800, .07, .8); tn(1200, .1, .06, 'sine', .03); }, // 翻頁沙沙聲
+  win() { nz(0, .55, 300, 1200, .05, .6); for (let k = 0; k < 10; k++) nz(k * .05, .05, 180, 140, .09, 1.5); // 小鼓滾奏
+    const m = [523, 659, 784, 1047, 784, 1047, 1319]; m.forEach((f, i) => tn(f, .55 + i * .09, .34, 'triangle', .15));
+    [523, 659, 784, 1047].forEach(f => { tn(f, 1.2, 1.1, 'triangle', .07); tn(f / 2, 1.2, 1.1, 'sine', .05); }); sparkle(1.2, 10); setTimeout(clap, 1250); },
+  star() { [1568, 2093, 2637, 3136, 4186].forEach((f, i) => tn(f, i * .055, .4, 'sine', .09)); sparkle(.3, 4); },
+  ding() { tn(1320, 0, 1, 'sine', .16); tn(1980, .02, .7, 'sine', .06); tn(2640, .04, .4, 'sine', .03); },
+  boing() { tn(300, 0, .16, 'sine', .14, 900); tn(900, .15, .22, 'sine', .1, 520); },
 };
 let voice = null;
 function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices();
@@ -182,6 +196,7 @@ function enterRoom(o) {
   sizeStage();
 }
 function loadLesson(lv, n, send = true, page = 0) {
+  if (lv === 'doc') return loadDocPages(n, send, page);
   S.lv = lv; S.n = n; const L = lvOf(lv); theme(L); window.ANN = L.adult ? 'py' : 'zy'; window.ADULT = !!L.adult;
   const pool = L.lessons.flatMap(x => x.w).filter(w => w.t.some(t => t[1]));
   S.pages = Sl.build(L, L.lessons[n], n, pool); S.ps = {}; S.ink = {}; S.test = null; S.hw = ''; S.page = Math.min(page, S.pages.length - 1);
@@ -195,6 +210,7 @@ function renderPage() {
   if (pg.kind === 'end') fillEnd();
   $('#dots').innerHTML = S.pages.map((p, i) => `<button aria-current="${i === S.page}" data-i="${i}" title="${esc(p.title || p.kind)}"></button>`).join('');
   $('#pgN').textContent = `${S.page + 1} / ${S.pages.length}`; $('#prevBtn').disabled = S.page === 0; $('#nextBtn').disabled = S.page === S.pages.length - 1;
+  if ($('#rDoc')) $('#rDoc').style.display = isT() ? '' : 'none';
   selItem = null; if ($('#selDel')) $('#selDel').style.display = 'none'; setTool(pg.tool); drawInk();
 }
 function fillEnd() {
@@ -203,7 +219,7 @@ function fillEnd() {
     `<div>⭐ × ${S.stars}${S.test != null ? `　小考 ${S.test} 分` : ''}</div>` + (r ? `<div class="s">${'★'.repeat(Math.round(avg(r.sc)))}</div>${r.cm ? `<div>老師說：「${esc(r.cm)}」</div>` : ''}` : '');
 }
 const avg = sc => { const v = Object.values(sc || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
-function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(sImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.pop();
+function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(sImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
   if (S.pages[i].kind === 'end' && S.role !== 'teacher') markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
   if (send && S.follow) net({t: 'pg', page: i}); }
 $('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);
@@ -381,7 +397,7 @@ $('#rSnd').setAttribute('aria-pressed', sndOn); $('#rSnd').onclick = () => { snd
 /* 列印練字單：本課的生字＋詞語＋抄寫句子，A4，可存成 PDF */
 function printSheet(lk, n) { const L = lvOf(lk || S.lv); n = n == null ? S.n : n; const pool = L.lessons.flatMap(x => x.w).filter(w => w.t.some(t => t[1])); window.ADULT = L.adult;
   const wp = Sl.build(L, L.lessons[n], n, pool).find(p => p.kind === 'write'); window.Worksheet && Worksheet.open(L, L.lessons[n], n, wp ? wp.items : [{t: L.lessons[n].focus.replace(/\s/g, '')}]); }
-$('#rPrint').onclick = () => printSheet();
+$('#rPrint').onclick = () => { if (S.lv === 'doc') { popCard(sImg('🖨️'), '自訂教材請直接列印原本的 PDF'); return; } printSheet(); };
 /* 全螢幕：支援的瀏覽器用真正全螢幕；iPhone Safari 等不支援時改用「專注模式」（藏起上方列與側欄） */
 function setFocus(on) { document.body.classList.toggle('focus', on); let x = $('#focusX'); if (!x) { document.body.insertAdjacentHTML('beforeend', '<button id="focusX" class="hide">✕ 離開專注模式</button>'); x = $('#focusX'); x.onclick = () => setFocus(false); }
   x.classList.toggle('hide', !on); setTimeout(sizeStage, 30); }
@@ -405,12 +421,13 @@ $('#tTimer').onclick = () => { S.timerEnd = S.timerEnd ? 0 : Date.now() + 180000
 $('#tLink').onclick = () => linkDialog(S.name, S.lv, S.n, S.role === 'solo');
 function tick() { const el = $('#timer'); if (!S.timerEnd) { el.classList.add('hide'); return; } const left = Math.max(0, S.timerEnd - Date.now()); el.classList.remove('hide');
   el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`; if (!left) { S.timerEnd = 0; SFX.ding(); popCard(sImg('⭐'), '時間到！'); setTimeout(() => el.classList.add('hide'), 2000); return; } setTimeout(tick, 500); }
-$('#rLessons').onclick = () => { if (S.role === 'student' && S.follow) { popCard(sImg('🙌'), '老師會幫你選課喔'); return; } lessonDrawer(S.lv); };
+$('#rLessons').onclick = () => { if (S.role === 'student' && S.follow) { popCard(sImg('🙌'), '老師會幫你選課喔'); return; } lessonDrawer(S.lv === 'doc' ? (S.prevLv || 'k') : S.lv); };
 function lessonDrawer(lk) { const L = lvOf(lk);
   $('#drTitle').textContent = '選擇課程'; $('#drawer').classList.remove('hide');
-  $('#drBody').innerHTML = `<div class="field"><select id="drLv">${C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
+  $('#drBody').innerHTML = (isT() ? `<button class="btn" id="drDoc" style="width:100%;margin-bottom:10px">📄 上傳自己的教材（PDF／圖片）</button>` : '') + `<div class="field"><select id="drLv">${C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
   <div class="lp">${L.lessons.map((x, i) => `<button data-n="${i}" class="${prog(S.name, lk)[i] ? 'done' : ''}" aria-current="${lk === S.lv && i === S.n}"><span class="n">${i + 1}</span>${x.icon ? `<img src="${IM(x.icon)}" alt="">` : ''}<span><b>${esc(x.title)}</b><br><small style="color:var(--soft)">${esc(x.focus)}</small></span>${prog(S.name, lk)[i] ? `<span class="okb">✓ ${L.adult ? 'Done' : '上過了'}</span>` : ''}</button>`).join('')}</div>`;
   $('#drLv').onchange = e => lessonDrawer(e.target.value);
+  if ($('#drDoc')) $('#drDoc').onclick = () => { $('#drawer').classList.add('hide'); pickDoc(); };
   $('#drBody').querySelector('.lp').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('#drawer').classList.add('hide'); loadLesson(lk, +b.dataset.n); };
 }
 $('#drClose').onclick = () => $('#drawer').classList.add('hide');
@@ -448,7 +465,7 @@ function startNet() {
 function setupConn(c) {
   c.on('open', () => { conns = conns.filter(x => x.open || x === c); if (!conns.includes(c)) conns.push(c);
     setConn(S.role === 'teacher' ? `已連線：${S.name}` : '已連線：老師', true); SFX.ding();
-    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') c.send(snapshot());
+    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); }
     if (localStream) callPeer(c.peer); });
   c.on('data', onMsg);
   c.on('close', () => { conns = conns.filter(x => x !== c); setConn(S.role === 'teacher' ? '學生離開了，等待中…' : '和老師斷線，重新連線中…', false); $('#remotePh').classList.remove('hide');
@@ -460,6 +477,9 @@ function onMsg(m) {
     case 'state': S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
       $('#starN').textContent = S.stars; S.page = m.page; document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
     case 'go': loadLesson(m.lv, m.n, false, m.page || 0); break;
+    case 'docH': docIn[m.id] = {name: m.name, n: m.n, pages: [], got: 0}; break;
+    case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
+      if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
     case 'act': applyAct(m.page, m.a, false); break;
     case 'say': speak(m.x); break;
@@ -588,4 +608,33 @@ if (P.get('room')) {
     else if (L) { const ref = tb.querySelector('.pg'); ids.forEach(i => { const e = $(i); if (e) tb.appendChild(e); }); const pg = L.querySelector('.pg'); if (pg) tb.appendChild(pg); L.remove(); L = null; room.classList.remove('has-l'); }
     setTimeout(() => { try { sizeStage(); } catch (e) {} }, 60); };
   (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place)); place(); })();
+/* ---- 老師自己的教材：上傳 PDF 或圖片，當成投影片上課（學生端同步） ---- */
+let DOC = null; const docIn = {};
+function docPagesOf(d) { return d.pages.map((src, i) => ({kind: 'doc', title: `第 ${i + 1} 頁`, tool: 'pen', render: () => `<div class="docpg"><img src="${src}" alt="第 ${i + 1} 頁"></div>`})); }
+function loadDocPages(n, send, page) {
+  if (S.lv !== 'doc') { S.prevLv = S.lv; S.prevN = S.n; } S.lv = 'doc'; S.n = n || 0;
+  S.pages = DOC ? docPagesOf(DOC) : [{kind: 'doc', title: '教材', tool: 'hand', render: () => `<div class="docpg wait"><b>老師正在傳教材…</b></div>`}];
+  S.ps = {}; S.ink = {}; S.test = null; S.page = Math.min(page || 0, S.pages.length - 1);
+  $('#rTitle').textContent = DOC ? DOC.name : '老師的教材'; $('#rSub').textContent = DOC ? `自訂教材・${DOC.pages.length} 頁` : '自訂教材';
+  renderPage(); if (send) net({t: 'go', lv: 'doc', n: S.n, page: S.page});
+}
+function sendDoc(list) { if (!DOC) return; (list || conns).forEach(c => { try { c.send({t: 'docH', id: DOC.id, name: DOC.name, n: DOC.pages.length}); DOC.pages.forEach((d, i) => c.send({t: 'docP', id: DOC.id, i, d})); } catch (e) {} }); }
+function loadPdfJs() { return window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); }; sc.onerror = no; document.head.appendChild(sc); }); }
+function pageToURL(draw, w, h) { const sc = Math.min(1600 / w, 1000 / h, 2.5); const cv = document.createElement('canvas'); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); return Promise.resolve(draw(cx, sc, cv)).then(() => cv.toDataURL('image/jpeg', .8)); }
+async function pdfToURLs(f, note) { const lib = await loadPdfJs(); const pdf = await lib.getDocument({data: await f.arrayBuffer()}).promise; const N = Math.min(pdf.numPages, 80), outp = [];
+  for (let i = 1; i <= N; i++) { const p = await pdf.getPage(i); const v0 = p.getViewport({scale: 1}); outp.push(await pageToURL((cx, sc) => p.render({canvasContext: cx, viewport: p.getViewport({scale: sc})}).promise, v0.width, v0.height)); note(`${i} / ${N}`); }
+  return outp; }
+async function imgToURL(f) { const u = URL.createObjectURL(f); const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; }); const r = await pageToURL((cx, sc, cv) => cx.drawImage(im, 0, 0, cv.width, cv.height), im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); return r; }
+function pickDoc() { if (!isT()) return; const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.pdf,application/pdf,image/*,.ppt,.pptx,.key';
+  inp.onchange = async () => { const fs = [...inp.files]; if (!fs.length) return;
+    if (fs.some(f => /\.(pptx?|key)$/i.test(f.name))) { dlg(`<h3>PPT 要先轉成 PDF</h3><p>瀏覽器沒辦法直接打開 PowerPoint／Keynote 檔。請先存成 PDF 再上傳：</p><ul style="text-align:left;line-height:1.9"><li>PowerPoint：檔案 → 另存新檔 → 檔案格式選「PDF」</li><li>Keynote：檔案 → 輸出至 → PDF</li><li>Google 簡報：檔案 → 下載 → PDF 文件</li><li>iPad：打開簡報 → 分享 → 列印 → 兩指放大預覽 → 分享 → 存成 PDF</li></ul><button class="btn" onclick="document.getElementById('dlg').classList.add('hide')">知道了</button>`); return; }
+    const tip = document.createElement('div'); tip.className = 'doc-load'; tip.textContent = '讀取教材中…'; document.body.appendChild(tip);
+    try { const pages = []; for (const f of fs) { if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) pages.push(...await pdfToURLs(f, t => { tip.textContent = `讀取教材中… ${t}`; })); else if (/^image\//.test(f.type)) pages.push(await imgToURL(f)); }
+      if (!pages.length) throw new Error('empty');
+      DOC = {id: Date.now().toString(36), name: fs[0].name.replace(/\.[^.]+$/, ''), pages}; loadDocPages(0, true, 0); sendDoc(); SFX.star(); }
+    catch (e) { popCard(sImg('😵'), '讀不到這個檔案，請換成 PDF 或圖片試試'); }
+    tip.remove(); };
+  inp.click(); }
+$('#rDoc') && ($('#rDoc').onclick = pickDoc);
 }

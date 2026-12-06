@@ -13,15 +13,14 @@ const sImg = e => `${IM(STK[e])}`;
 const GFB = {}; const aImg = e => { const g = window.GIFS && GIFS.of(e); if (!g) return sImg(e); GFB[g] = sImg(e); return g; }; // 有動態版就用會動的
 const myId = (() => { let v = LS.get('myid', ''); if (!v) { v = Math.random().toString(36).slice(2, 9); LS.set('myid', v); } return v; })(); // 重新整理後還認得自己貼的貼圖
 
-const DEFAULT_PROFILES = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}];
+/* Household profiles and standalone student logins are intentionally separate. */
+const DEFAULT_PROFILES = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}];
 let profiles = LS.get('profiles', DEFAULT_PROFILES);
-/* Existing families keep their current data; append Evie only once, never overwrite progress. */
-if (!LS.get('evieProfileMigrated', false)) {
-  if (!profiles.some(p => p.name === 'Evie 麻糬')) {
-    profiles.push({name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'});
-    LS.set('profiles', profiles);
-  }
-  LS.set('evieProfileMigrated', true);
+/* v48 migration: remove Evie only from the shared parent profile picker.
+   Preserve all progress/records and Evie's separate login. */
+if (profiles.some(p => p.name === 'Evie 麻糬')) {
+  profiles = profiles.filter(p => p.name !== 'Evie 麻糬');
+  LS.set('profiles', profiles);
 }
 /* 顯示名稱 Daddy → Logan：只改名字，原本的進度、紀錄、作業全部搬過去，不刪資料 */
 (function migrateName(from, to) { let ch = 0;

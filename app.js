@@ -840,6 +840,25 @@ renderLib();
 function resetDialog() { dlg(`<h3>清除學習紀錄？</h3><p>這台裝置上所有人的「上過的課、上到一半、遊戲星星、老師評分」都會清掉，學生名單和錄音會保留。</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" id="rsNo">取消</button><button class="btn" id="rsYes" style="background:#E5484D">清除</button></div>`);
   $('#rsNo').onclick = () => $('#dlg').classList.add('hide'); $('#rsYes').onclick = () => { resetRecords(); location.reload(); }; }
 $$('.resetBtn').forEach(b => b.onclick = resetDialog);
+/* ---- 同步紀錄：iPhone 主畫面 App 和 Safari 的紀錄是分開存的，用檔案搬過去（星星取兩邊最高、紀錄合併，不會互相蓋掉） ---- */
+const SYNC_OK = k => /^zyxt_(progress|records|wip|vseen|gstars(_.+)?)$/.test(k);
+function syncDump() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && SYNC_OK(k)) o[k] = localStorage.getItem(k); } return {app: 'zyxt', v: 1, at: Date.now(), d: o}; }
+function syncMerge(a, b) { if (a == null) return b; if (b == null) return a;
+  if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+  if (Array.isArray(a) && Array.isArray(b)) { const seen = new Set(a.map(x => JSON.stringify(x))); return a.concat(b.filter(x => !seen.has(JSON.stringify(x)))); }
+  if (typeof a === 'object' && typeof b === 'object') { const r = {...a}; Object.keys(b).forEach(k => { r[k] = syncMerge(a[k], b[k]); }); return r; }
+  return a || b; }
+function syncLoad(J) { if (!J || J.app !== 'zyxt' || !J.d) throw new Error('bad'); let n = 0;
+  Object.keys(J.d).forEach(k => { if (!SYNC_OK(k)) return; let mine = null, theirs = null; try { mine = JSON.parse(localStorage.getItem(k)); } catch (e) {} try { theirs = JSON.parse(J.d[k]); } catch (e) { return; }
+    localStorage.setItem(k, JSON.stringify(syncMerge(mine, theirs))); n++; }); return n; }
+function syncDialog() { dlg(`<h3>同步學習紀錄</h3><p style="font-size:15px;line-height:1.6">iPhone「加到主畫面的 App」和「Safari 網頁」是分開存紀錄的。<br>① 在有星星的那邊按「匯出」，存到「檔案」。<br>② 到另一邊按「匯入」，選那個檔案。<br>星星會取兩邊最高的，紀錄會合併，不會被蓋掉。</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn pri" id="syncOut">⬇︎ 匯出紀錄</button><button class="btn" id="syncIn">⬆︎ 匯入紀錄</button><button class="btn ghost" data-close>關閉</button></div><input type="file" id="syncFile" accept="application/json,.json" hidden>`);
+  $('#syncOut').onclick = async () => { const blob = new Blob([JSON.stringify(syncDump())], {type: 'application/json'}); const name = `zhuyin-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    try { const f = new File([blob], name, {type: 'application/json'}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: '注音學習紀錄'}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+  $('#syncIn').onclick = () => $('#syncFile').click();
+  $('#syncFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { try { const n = syncLoad(JSON.parse(fr.result)); $('#dlg').classList.add('hide'); popCard(aImg('⭐'), `同步好了！（${n} 項）`); setTimeout(() => location.reload(), 1200); } catch (x) { popCard(aImg('🤔'), '這個檔案不是學習紀錄'); } }; fr.readAsText(f); }; }
+$('#syncBtn') && ($('#syncBtn').onclick = syncDialog);
 
 /* 開鏡頭／麥克風：連線時自動問一次；之後點自己的視訊格也能打開或關掉（手機上看不到側邊按鈕） */
 function mediaDlg(first) { const ad = lvOf(S.lv).adult; const on = MED.mic || MED.cam;

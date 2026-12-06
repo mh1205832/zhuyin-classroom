@@ -1,5 +1,7 @@
-/* 課件產生器：把一課資料變成一頁頁可互動的投影片（1280×800 設計尺寸） */
-window.IM = k => (window.IMGS && window.IMGS[k]) || `https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/${k}.webp`;
+window.FLATMAP={"39-fe0f-20e3": "KEY", "34-fe0f-20e3": "KEY", "32-fe0f-20e3": "KEY", "31-fe0f-20e3": "KEY", "1f9d1-200d-1f91d-200d-1f9d1": "1f91d", "37-fe0f-20e3": "KEY", "38-fe0f-20e3": "KEY", "36-fe0f-20e3": "KEY", "33-fe0f-20e3": "KEY", "23-fe0f-20e3": "KEY", "35-fe0f-20e3": "KEY", "1f468-200d-1f469-200d-1f467-200d-1f466": "1f3e1", "1f468-200d-1f469-200d-1f467": "1f3e1", "1f468-200d-1f469-200d-1f466": "1f3e1", "1f46b": "1f91d"};
+window.IM = k => { if (window.IMGS && window.IMGS[k]) return window.IMGS[k]; const m = window.FLATMAP[k] || k;
+  if (m === 'KEY') { const d = String.fromCharCode(parseInt(k.split('-')[0], 16)); return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' rx='8' fill='#3D8BFD'/><text x='16' y='23' font-family='Arial' font-weight='700' font-size='19' text-anchor='middle' fill='#fff'>${d}</text></svg>`); }
+  return `https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-flat@1.1.0/assets/${m}.svg`; };
 (function () {
 const SYM = {ㄅ:'玻',ㄆ:'坡',ㄇ:'摸',ㄈ:'佛',ㄉ:'得',ㄊ:'特',ㄋ:'訥',ㄌ:'勒',ㄍ:'哥',ㄎ:'科',ㄏ:'喝',ㄐ:'雞',ㄑ:'七',ㄒ:'西',ㄓ:'知',ㄔ:'吃',ㄕ:'詩',ㄖ:'日',ㄗ:'資',ㄘ:'疵',ㄙ:'思',ㄧ:'衣',ㄨ:'烏',ㄩ:'迂',ㄚ:'啊',ㄛ:'喔',ㄜ:'鵝',ㄝ:'耶',ㄞ:'哀',ㄟ:'欸',ㄠ:'凹',ㄡ:'歐',ㄢ:'安',ㄣ:'恩',ㄤ:'骯',ㄥ:'嗡',ㄦ:'兒'};
 const isHan = c => /[㐀-鿿]/.test(c);
@@ -27,16 +29,18 @@ function rb(t) { // ruby text
     return `<span class="zc"><span class="h">${c}</span>${zyHTML(z)}</span>`;
   }).join('');
 }
+const Z = t => { if (window.ADULT) return esc(t); const k = String(t).trim(); const v = window.UIZY && window.UIZY[k]; return v ? rb(v) : esc(t); };
+const ZT = (tt, raw) => (!window.ADULT && tt) ? rb(tt) : esc(raw);
 function zyOnly(t) { return t.filter(x => x[1]).map(x => x[1]).join(' '); }
 function pyOnly(t) { return t.filter(x => x[2]).map(x => x[2]).join(' '); }
 
 /* -------- 各頁共用外框 -------- */
 function frame(kind, title, body, hint) {
-  return `<div class="sl sl-${kind}"><div class="sl-h"><span class="sl-k">${esc(kind === 'cover' ? '' : title)}</span>${hint ? `<span class="sl-hint">${esc(hint)}</span>` : ''}</div><div class="sl-b">${body}</div></div>`;
+  return `<div class="sl sl-${kind}"><div class="sl-h"><span class="sl-k">${kind === 'cover' ? '' : Z(title)}</span>${hint ? `<span class="sl-hint">${Z(hint)}</span>` : ''}</div><div class="sl-b">${body}</div></div>`;
 }
 const IC = '<span class="spk-ic" aria-hidden="true"><svg class="ico"><use href="#i-spk"/></svg></span>';
 const EN = w => w.en ? `<span class="en">${esc(w.en)}</span>` : '';
-const spk = (say, label = '') => `<button class="say" data-act="say:${esc(say)}" aria-label="唸出來"><svg class="ico"><use href="#i-spk"/></svg>${label}</button>`;
+const spk = (say, label = '') => `<button class="say" data-act="say:${esc(say)}" aria-label="唸出來"><svg class="ico"><use href="#i-spk"/></svg>${label ? ' ' + Z(label) : ''}</button>`;
 
 /* -------- 分詞（造句排列用） -------- */
 function segment(s, words) {
@@ -60,9 +64,9 @@ function build(level, L, li, pool) {
   // 1 封面
   add({kind: 'cover', tool: 'hand', render: () => `<div class="sl sl-cover" style="--c:${level.color}">
     <svg class="cv-bg" viewBox="0 0 1280 800" preserveAspectRatio="none"><path d="M0 610 Q320 520 640 600 T1280 570 V800 H0Z" fill="${level.color}" opacity=".16"/><path d="M0 680 Q360 610 700 670 T1280 650 V800 H0Z" fill="${level.color}" opacity=".24"/><circle cx="1130" cy="120" r="70" fill="#FFE27A"/><g fill="#EEF4FF"><ellipse cx="240" cy="130" rx="90" ry="28"/><ellipse cx="290" cy="112" rx="56" ry="34"/></g></svg>
-    <div class="cv-tx"><span class="cv-chip">${esc(level.name)}・第 ${li + 1} 課</span><h1>${esc(L.title)}</h1>
+    <div class="cv-tx"><span class="cv-chip">${adult ? esc(level.name) + ' · Lesson ' + (li + 1) : Z(level.name) + '・' + Z('第') + ' ' + (li + 1) + ' ' + Z('課')}</span><h1>${ZT(L.tt, L.title)}</h1>
     <div class="cv-focus" style="font-size:${L.focus.replace(/\s/g,'').length > 3 ? 80 : 110}px">${L.ft.some(x => x[1]) ? rb(L.ft) : esc(L.focus)}</div>
-    <p>${adult ? 'Listen · Speak · Read · Write' : '認一認・玩一玩・寫一寫・讀一讀'}</p>${!adult && W.some(w => w.en) ? `<p class="cv-en">${esc(W.filter(w => w.en).slice(0, 3).map(w => txt(w.t) + ' ' + w.en).join(' · '))}</p>` : ''}</div>
+    <p>${adult ? 'Listen · Speak · Read · Write' : Z('認一認・玩一玩・寫一寫・讀一讀')}</p>${!adult && W.some(w => w.en) ? `<p class="cv-en">${esc(W.filter(w => w.en).slice(0, 3).map(w => txt(w.t) + ' ' + w.en).join(' · '))}</p>` : ''}</div>
     <div class="cv-scene"><img src="${SC(L.sc)}" alt=""></div>${L.icon ? `<img class="cv-img" src="${IMG(L.icon)}" alt="">` : ''}
     <svg class="cv-dou" viewBox="0 0 200 200"><use href="#dou"/></svg></div>`});
 
@@ -82,7 +86,7 @@ function build(level, L, li, pool) {
     else add(readPage('認一認'));
   } else if (T === 'idiom') {
     add({kind: 'learn', title: adult ? 'Meaning' : '想一想意思', tool: 'hand', render: st => frame('learn', '想一想意思', `<div class="idl">${W.map((w, i) => `<button class="idc ${st.f && st.f[i] ? 'on' : ''}" data-act="flip:${i}">${IC}
-      <span class="idw">${rb(w.t)}</span><span class="idm">${st.f && st.f[i] ? esc(w.m) : '點我看意思'}</span></button>`).join('')}</div>`, '先猜猜看，再翻開'),
+      <span class="idw">${rb(w.t)}</span><span class="idm">${st.f && st.f[i] ? ZT(w.mt, w.m) : Z('點我看意思')}</span></button>`).join('')}</div>`, '先猜猜看，再翻開'),
       act: (st, a) => { if (a[0] === 'flip') { st.f = st.f || {}; st.f[a[1]] = !st.f[a[1]]; return {pop: 1, speak: st.f[a[1]] ? W[a[1]].m : wordSay(W[a[1]])}; } }});
   } else if (T === 'poem') {
     add({kind: 'learn', title: '古詩朗讀', tool: 'hand', render: () => frame('learn', '古詩朗讀', `<div class="poem"><div class="pt"><b>${esc(L.title.replace(/^古詩\s*/, ''))}</b><span>${esc(L.focus)}</span>${spk(L.s.map(s => txt(s.t)).join(''), ' 全詩朗讀')}</div>
@@ -99,7 +103,7 @@ function build(level, L, li, pool) {
     add({kind: 'words', title: '詞語圖卡', tool: 'hand', render: () => frame('words', '詞語圖卡', `<div class="wc n${W.length}">${W.map(w => `<button class="wcard" data-act="say:${esc(wordSay(w))}">
       ${w.i ? `<img src="${IMG(w.i)}" alt="">` : `<span class="noimg">${esc(txt(w.t)[0])}</span>`}<span class="ww">${rb(w.t)}</span>${EN(w)}${IC}</button>`).join('')}</div>`, '點圖卡或喇叭，聽一聽')});
   } else if (T === 'poem' || T === 'idiom') {
-    if (T === 'poem') add({kind: 'words', title: '詞語解釋', tool: 'hand', render: () => frame('words', '詞語解釋', `<div class="idl">${W.map(w => `<button class="idc on" data-act="say:${esc(wordSay(w) + '，' + w.m)}">${IC}<span class="idw">${rb(w.t)}</span><span class="idm">${esc(w.m)}</span></button>`).join('')}</div>`)});
+    if (T === 'poem') add({kind: 'words', title: '詞語解釋', tool: 'hand', render: () => frame('words', '詞語解釋', `<div class="idl">${W.map(w => `<button class="idc on" data-act="say:${esc(wordSay(w) + '，' + w.m)}">${IC}<span class="idw">${rb(w.t)}</span><span class="idm">${ZT(w.mt, w.m)}</span></button>`).join('')}</div>`)});
   }
 
   // 4 聽音選圖
@@ -120,18 +124,20 @@ function build(level, L, li, pool) {
 
   // 6 小測驗
   if (L.q) { const qo = shuffle(L.q.o.map((o, i) => i), rng(key + 'quiz'));
-    add({kind: 'quiz', title: adult ? 'Quiz' : '動動腦', tool: 'hand', render: st => frame('quiz', adult ? 'Quiz' : '動動腦', `<div class="qz"><div class="qq">${esc(L.q.q)}</div>
-      <div class="qo">${qo.map(i => `<button class="opt txt ${st.bad && st.bad[i] ? 'bad' : ''} ${st.ok && i === 0 ? 'good' : ''}" data-act="pick:${i}"><span>${esc(L.q.o[i])}</span></button>`).join('')}</div></div>`, '選出正確的答案'),
+    add({kind: 'quiz', title: adult ? 'Quiz' : '動動腦', tool: 'hand', render: st => frame('quiz', adult ? 'Quiz' : '動動腦', `<div class="qz"><div class="qq">${ZT(L.q.qt, L.q.q)}</div>
+      <div class="qo">${qo.map(i => `<button class="opt txt ${st.bad && st.bad[i] ? 'bad' : ''} ${st.ok && i === 0 ? 'good' : ''}" data-act="pick:${i}"><span>${ZT(L.q.ot && L.q.ot[i], L.q.o[i])}</span></button>`).join('')}</div></div>`, '選出正確的答案'),
       act: (st, a) => { if (a[0] === 'pick') { if (+a[1] === 0) { st.ok = 1; return {win: 1, speak: L.q.o[0]}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; return {bad: 1}; } }}); }
 
   // 7 句子排列
   const S0 = L.s.find(s => txt(s.t).replace(/[^㐀-鿿]/g, '').length >= 4);
   if (level.key !== 'k' && S0) { const segs = (S0.g && S0.g.length >= 3) ? S0.g : segment(txt(S0.t), W); const mix = shuffle(segs.map((_, i) => i), rng(key + 'build'));
+    const htok = S0.t.filter(x => /[\u3400-\u9fff]|[A-Za-z0-9]/.test(x[0])); let pos = 0; const stok = segs.map(g => { const t = htok.slice(pos, pos + g.length); pos += g.length; return t; });
+    const TL = i => adult ? esc(segs[i]) : rb(stok[i]);
     if (segs.length >= 3) add({kind: 'build', title: adult ? 'Build the sentence' : '排排句子', tool: 'hand', render: st => { const used = st.u || [];
-      return frame('build', adult ? 'Build the sentence' : '排排句子', `<div class="bd"><div class="bd-ans ${st.res || ''}">${used.length ? used.map((i, k) => `<button class="tile in" data-act="un:${k}">${esc(segs[i])}</button>`).join('') : `<span class="ph">${adult ? 'Tap the blocks in order' : '點下面的字卡，排出正確的句子'}</span>`}</div>
+      return frame('build', adult ? 'Build the sentence' : '排排句子', `<div class="bd"><div class="bd-ans ${st.res || ''}">${used.length ? used.map((i, k) => `<button class="tile in" data-act="un:${k}">${TL(i)}</button>`).join('') : `<span class="ph">${adult ? 'Tap the blocks in order' : Z('點下面的字卡，排出正確的句子')}</span>`}</div>
       ${adult && S0.en ? `<div class="bd-en">${esc(S0.en)}</div>` : ''}
-      <div class="bd-pool">${mix.map(i => `<button class="tile ${used.includes(i) ? 'gone' : ''}" data-act="add:${i}">${esc(segs[i])}</button>`).join('')}</div>
-      <div class="bd-ctl"><button class="btn" data-act="reset">${adult ? 'Reset' : '重來'}</button>${spk(txt(S0.t), adult ? ' Hint' : ' 聽提示')}</div></div>`, adult ? 'Put the blocks in order' : '把句子排好'); },
+      <div class="bd-pool">${mix.map(i => `<button class="tile ${used.includes(i) ? 'gone' : ''}" data-act="add:${i}">${TL(i)}</button>`).join('')}</div>
+      <div class="bd-ctl"><button class="btn" data-act="reset">${adult ? 'Reset' : Z('重來')}</button>${spk(txt(S0.t), adult ? ' Hint' : ' 聽提示')}</div></div>`, adult ? 'Put the blocks in order' : '把句子排好'); },
       act: (st, a) => { st.u = st.u || [];
         if (a[0] === 'add' && !st.u.includes(+a[1])) { st.u.push(+a[1]); st.res = '';
           if (st.u.length === segs.length) { const ok = st.u.map(i => segs[i]).join('') === segs.join(''); st.res = ok ? 'good' : 'bad'; return ok ? {win: 1, speak: txt(S0.t)} : {bad: 1}; } return {pop: 1}; }
@@ -152,7 +158,7 @@ function build(level, L, li, pool) {
 
   // 10 畫畫
   const dw = W.find(w => w.i) || W[0];
-  add({kind: 'draw', title: adult ? 'Draw & label' : '畫一畫', tool: 'pen', render: () => frame('draw', adult ? 'Draw & label' : '畫一畫', `<div class="dr"><div class="dr-p"><b>${adult ? 'Draw it and label it in Chinese:' : '請畫出：'}</b><span class="dr-w">${rb(dw.t)}</span>${dw.i ? `<img src="${IMG(dw.i)}" alt="">` : ''}<small>${adult ? 'Use the pen, shapes and stickers' : '可以用畫筆、形狀，也可以貼貼紙'}</small></div></div>`, adult ? '' : '畫完給老師看')});
+  add({kind: 'draw', title: adult ? 'Draw & label' : '畫一畫', tool: 'pen', render: () => frame('draw', adult ? 'Draw & label' : '畫一畫', `<div class="dr"><div class="dr-p"><b>${adult ? 'Draw it and label it in Chinese:' : Z('請畫出：')}</b><span class="dr-w">${rb(dw.t)}</span>${dw.i ? `<img src="${IMG(dw.i)}" alt="">` : ''}<small>${adult ? 'Use the pen, shapes and stickers' : Z('可以用畫筆、形狀，也可以貼貼紙')}</small></div></div>`, adult ? '' : '畫完給老師看')});
 
 
   // 10.5 課後小考 8 題
@@ -160,7 +166,7 @@ function build(level, L, li, pool) {
     const others = (w, n, f) => shuffle(W.filter(x => x !== w).concat(pool2.filter(x => !W.includes(x))), rng(key + txt(w.t) + n)).filter(x => f(x) && f(x) !== f(w)).filter((x, i, a) => a.findIndex(y => f(y) === f(x)) === i).slice(0, 3);
     const lw = shuffle(W, R);
     for (let i = 0; i < 4; i++) { const w = lw[i % lw.length]; const f = x => txt(x.t); const o = shuffle([w, ...others(w, 'L' + i, f)], rng(key + 'tq' + i));
-      qs.push({type: 'listen', say: f(w), q: adult ? 'Listen and choose' : '聽一聽，選出聽到的詞', o: o.map(x => ({h: (x.i && !adult ? `<img src="${IMG(x.i)}" alt="">` : '') + `<em>${esc(f(x))}</em>`, t: f(x)})), a: o.indexOf(w)}); }
+      qs.push({type: 'listen', say: f(w), q: adult ? 'Listen and choose' : '聽一聽，選出聽到的詞', o: o.map(x => ({h: (x.i && !adult ? `<img src="${IMG(x.i)}" alt="">` : '') + `<em>${adult ? esc(f(x)) : rb(x.t)}</em>`, t: f(x)})), a: o.indexOf(w)}); }
     for (let i = 0; i < 4; i++) { const w = lw[(i + 1) % lw.length];
       let f, q;
       if (adult) { f = x => x.en || ''; q = `<span class="han">${esc(txt(w.t))}</span>`; }
@@ -171,9 +177,9 @@ function build(level, L, li, pool) {
     add({kind: 'test', title: adult ? 'Quiz (8 questions)' : '課後小考', tool: 'hand', say: st => { const q = qs[st.i || 0]; return q && q.type === 'listen' ? q.say : ''; },
       render: st => { const i = st.i || 0; const ans = st.ans || [];
         if (i >= qs.length) { const ok = ans.filter((a, k) => a === qs[k].a).length;
-          return frame('test', adult ? 'Results' : '小考成績', `<div class="ts-r"><div class="ts-score"><b>${ok}</b> / ${qs.length}</div><div class="ts-list">${qs.map((q, k) => `<div class="${ans[k] === q.a ? 'y' : 'n'}"><span>${k + 1}</span>${ans[k] === q.a ? '✓' : '✗'} ${adult ? 'Answer' : '答案'}：${esc(q.o[q.a].t)}${ans[k] !== q.a ? `<small>（${adult ? 'you chose' : '你選'} ${esc(q.o[ans[k]] ? q.o[ans[k]].t : '—')}）</small>` : ''}</div>`).join('')}</div><button class="btn" data-act="retest">${adult ? 'Try again' : '再考一次'}</button></div>`, ''); }
+          return frame('test', adult ? 'Results' : '小考成績', `<div class="ts-r"><div class="ts-score"><b>${ok}</b> / ${qs.length}</div><div class="ts-list">${qs.map((q, k) => `<div class="${ans[k] === q.a ? 'y' : 'n'}"><span>${k + 1}</span>${ans[k] === q.a ? '✓' : '✗'} ${adult ? 'Answer' : Z('答案')}：${esc(q.o[q.a].t)}${ans[k] !== q.a ? `<small>（${adult ? 'you chose' : Z('你選')} ${esc(q.o[ans[k]] ? q.o[ans[k]].t : '—')}）</small>` : ''}</div>`).join('')}</div><button class="btn" data-act="retest">${adult ? 'Try again' : Z('再考一次')}</button></div>`, ''); }
         const q = qs[i];
-        return frame('test', adult ? 'Quiz' : '課後小考', `<div class="gm"><div class="gm-top">${q.type === 'listen' ? spk(q.say, adult ? ' Listen' : ' 聽題目') : ''}<span class="prog">${i + 1} / ${qs.length}</span></div><div class="gm-q">${q.type === 'listen' ? esc(q.q) : q.q}</div>
+        return frame('test', adult ? 'Quiz' : '課後小考', `<div class="gm"><div class="gm-top">${q.type === 'listen' ? spk(q.say, adult ? ' Listen' : ' 聽題目') : ''}<span class="prog">${i + 1} / ${qs.length}</span></div><div class="gm-q">${q.type === 'listen' ? Z(q.q) : q.q}</div>
         <div class="opts txt n${q.o.length}">${q.o.map((o, k) => `<button class="opt txt ${st.pick === k ? (k === q.a ? 'good' : 'bad') : ''}" data-act="ans:${k}">${o.h}</button>`).join('')}</div></div>`, adult ? 'One try per question' : '每題只能選一次喔'); },
       act: (st, a) => { st.ans = st.ans || [];
         if (a[0] === 'ans' && st.pick == null) { const i = st.i || 0; st.pick = +a[1]; st.ans[i] = +a[1]; return {[+a[1] === qs[i].a ? 'ok' : 'bad']: 1, after: 'tnext'}; }
@@ -182,18 +188,18 @@ function build(level, L, li, pool) {
 
   // 11 完成
   add({kind: 'end', tool: 'hand', render: st => `<div class="sl sl-end"><svg class="end-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>
-    <h1>${adult ? 'Lesson complete!' : '太棒了，完成這一課！'}</h1><p>${adult ? 'Today you learned' : '今天學會了'}</p>
-    <div class="end-w">${W.map(w => `<button data-act="say:${esc(txt(w.t))}">${w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}${esc(txt(w.t))}${w.en && !adult ? `<small>${esc(w.en)}</small>` : ''}</button>`).join('')}</div>
+    <h1>${adult ? 'Lesson complete!' : Z('太棒了，完成這一課！')}</h1><p>${adult ? 'Today you learned' : Z('今天學會了')}</p>
+    <div class="end-w">${W.map(w => `<button data-act="say:${esc(txt(w.t))}">${w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}${adult ? esc(txt(w.t)) : rb(w.t)}${w.en && !adult ? `<small>${esc(w.en)}</small>` : ''}</button>`).join('')}</div>
     <div class="end-fb" id="endFb"></div>
-    <div class="hw"><b>${adult ? 'Homework' : '課後作業'}</b><span>${adult ? 'Write 2 sentences using today\'s words.' : '用今天學的詞語，寫兩個句子（或寫下你畫了什麼）。'}</span><textarea id="hwText" rows="2" placeholder="${adult ? 'Type here…' : '在這裡寫…'}"></textarea><button class="btn" data-act="hw">${adult ? 'Send to teacher' : '交給老師'}</button></div>
-    <div class="end-acts"><button class="btn sun" data-act="score">${adult ? 'Teacher feedback' : '老師評分'}</button><button class="btn pri" data-act="nextLesson">${adult ? 'Next lesson →' : '下一課 →'}</button></div></div>`});
+    <div class="hw"><b>${adult ? 'Homework' : Z('課後作業')}</b><span>${adult ? 'Write 2 sentences using today\'s words.' : Z('用今天學的詞語，寫兩個句子（或寫下你畫了什麼）。')}</span><textarea id="hwText" rows="2" placeholder="${adult ? 'Type here…' : '在這裡寫…'}"></textarea><button class="btn" data-act="hw">${adult ? 'Send to teacher' : Z('交給老師')}</button></div>
+    <div class="end-acts"><button class="btn sun" data-act="score">${adult ? 'Teacher feedback' : Z('老師評分')}</button><button class="btn pri" data-act="nextLesson">${adult ? 'Next lesson →' : Z('下一課') + ' →'}</button></div></div>`});
 
   function readPage(title) {
     return {kind: 'read', title, tool: 'hand', render: () => frame('read', title, `<div class="rdw"><img class="rd-sc" src="${SC(L.sc)}" alt=""><div class="rd ${L.s.length > 2 ? 'many' : ''}">${L.s.map(s => `<button class="rl" data-act="say:${esc(txt(s.t))}"><span class="rl-ic"><svg class="ico"><use href="#i-spk"/></svg></span>${rb(s.t)}${s.en ? `<small>${esc(s.en)}</small>` : ''}</button>`).join('')}</div></div>`, adult ? 'Tap a line to hear it, then repeat' : '點句子聽一聽，再跟著唸')};
   }
   return pages;
 }
-function doneBox(adult) { return `<div class="sl"><div class="done"><svg viewBox="0 0 200 200"><use href="#dou"/></svg><h2>${adult ? 'All correct!' : '全部答對！'}</h2><p>${adult ? 'Go to the next page' : '按下一頁繼續'}</p></div></div>`; }
+function doneBox(adult) { return `<div class="sl"><div class="done"><svg viewBox="0 0 200 200"><use href="#dou"/></svg><h2>${adult ? 'All correct!' : Z('全部答對！')}</h2><p>${adult ? 'Go to the next page' : Z('按下一頁繼續')}</p></div></div>`; }
 
 function game2(level, L, li, pool, key, hasImg) {
   const W = L.w, T = L.type, adult = level.adult;
@@ -208,11 +214,11 @@ function game2(level, L, li, pool, key, hasImg) {
   if (T === 'sym') { // 哪個詞有這個注音
     const others = pool.filter(w => !zyOnly(w.t).includes(L.focus));
     const items = W.slice(0, 4).map((w, i) => { const d = shuffle(others, rng(key + 's' + i)).slice(0, 2);
-      return mk(`哪一個有 <b class="big">${L.focus}</b> 的聲音？`, card(w), d.map(card), txt(w.t), key + 'sm' + i); });
+      return mk(`${Z('哪一個有')} <b class="big">${L.focus}</b> ${Z('的聲音？')}`, card(w), d.map(card), txt(w.t), key + 'sm' + i); });
     return choose('找一找', '哪一張圖有這個注音？', items);
   }
   if (T === 'idiom' || T === 'poem') {
-    const items = W.map((w, i) => mk(`<span class="mean">${esc(w.m)}</span>`, rb(w.t), shuffle(W.filter(x => x !== w), rng(key + 'i' + i)).slice(0, 2).map(x => rb(x.t)), txt(w.t), key + 'im' + i));
+    const items = W.map((w, i) => mk(`<span class="mean">${ZT(w.mt, w.m)}</span>`, rb(w.t), shuffle(W.filter(x => x !== w), rng(key + 'i' + i)).slice(0, 2).map(x => rb(x.t)), txt(w.t), key + 'im' + i));
     return choose(adult ? 'Match' : '意思配對', '哪一個詞是這個意思？', items);
   }
   if (adult) {
@@ -228,5 +234,5 @@ function game2(level, L, li, pool, key, hasImg) {
   function card(w) { return `${pic(w)}<em>${txt(w.t)}</em>`; }
 }
 
-window.Slides = {build, rb, zyHTML, esc, txt, SYM};
+window.Slides = {build, rb, zyHTML, esc, txt, SYM, Z};
 })();

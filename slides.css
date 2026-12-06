@@ -189,3 +189,44 @@ body.adult .flc .fe{color:#0E7C66}
 .pt .zy{font-size:24px;color:#8A8FA3;margin-left:4px}
 .pp{font-size:50px;font-weight:900}
 .tile .zy{font-size:.38em}
+
+/* 一句一圖 */
+.rdw .rd{width:100%;max-width:1120px}
+.rl.haspic{display:flex;align-items:center;gap:26px;text-align:left}
+.rl-pic{flex:none;display:flex;gap:6px;align-items:center;justify-content:center;width:230px;height:150px;border-radius:28px;background:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.28);border:4px solid color-mix(in srgb,var(--c) 18%,#fff)}
+.rl-pic img{width:120px;height:120px;object-fit:contain}
+.rl-pic.n2 img{width:96px;height:96px}.rl-pic.n3 img{width:68px;height:68px}
+.rd.many .rl-pic{width:180px;height:112px}.rd.many .rl-pic img{width:90px;height:90px}.rd.many .rl-pic.n2 img{width:76px;height:76px}.rd.many .rl-pic.n3 img{width:54px;height:54px}
+.rl-tx{display:block}
+/* 封面：用本課詞語圖組成，不再用通用情境圖 */
+.cv-board{background:linear-gradient(160deg,#fff, color-mix(in srgb,var(--c) 10%,#fff))}
+.cv-board img{position:absolute;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,.15))}
+.cv-board .b0{left:70px;top:60px;width:300px;height:300px}
+.cv-board .b1{right:26px;bottom:26px;width:150px;height:150px;transform:rotate(-3deg)}
+.cv-board .b2{left:22px;bottom:20px;width:120px;height:120px;transform:rotate(-3deg)}
+.gm-q .hpy{display:inline-block;margin:0 10px}
+.gm-q .say{vertical-align:middle;margin-left:10px}
+
+/* 田字格書寫元件 */
+.wr{display:flex;flex-direction:column;height:100%;gap:14px}
+.wr-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wr-tabs,.wr-modes,.wr-tools{display:flex;gap:8px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 4px 14px -8px rgba(0,0,0,.25)}
+.wr-top button{min-height:54px;padding:4px 16px;border-radius:13px;font:800 22px/1.15 var(--ui);color:#3b4250;display:inline-flex;align-items:center;gap:6px}
+.wr-top button[aria-pressed=true]{background:var(--c,#3D8BFD);color:#fff}
+.wr-modes b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.08);font-size:16px}
+.wr-modes [aria-pressed=true] b{background:rgba(255,255,255,.3)}
+.wr-tools button{font-size:26px}.wr-tools .wr-pen{font-size:20px}
+.wr-tabs .zc .h{font-size:24px}.wr-top .zy{font-size:.5em}
+.wr-row{flex:1;display:flex;align-items:center;justify-content:center;gap:34px}
+.wr-cell{position:relative;display:flex;align-items:center;gap:6px}
+.wr-grid{position:relative;background:#fff;border-radius:6px;touch-action:none;-webkit-user-select:none;user-select:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.3)}
+.wr-bg{position:absolute;inset:0;width:100%;height:100%}
+.wr-bg rect{fill:none;stroke:#E8584F;stroke-width:1.6}.wr-bg path{stroke:#F2A9A4;stroke-width:.8;stroke-dasharray:3 3}
+.wr-t{position:absolute;inset:0;touch-action:none}.wr-t svg,.wr-free{display:block;touch-action:none}
+.wr-cell.done .wr-grid{box-shadow:0 0 0 6px #3CC27A55,0 10px 24px -14px rgba(0,0,0,.3)}
+.wr-zy{align-self:center}.wr-zy .zy{font-size:30px!important}
+.wr-py{position:absolute;top:-44px;left:0;right:46px;text-align:center;font:700 30px var(--ui);color:var(--c)}
+.wr-say{position:absolute;right:-22px;bottom:-22px;width:52px;height:52px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 3px 0 #d79d12}
+.wr-say .ico{width:26px;height:26px}
+.wr-foot{display:flex;align-items:center;gap:18px;justify-content:center;min-height:64px}
+.wr-st{font:700 24px var(--ui);color:var(--soft)}

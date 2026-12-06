@@ -39,13 +39,14 @@ function renderHome() {
   $('#heroChip').innerHTML = lv.adult ? esc(`${lv.name} · ${lv.sub}`) : `${Z(lv.name)}・${Z(lv.sub)}`;
   const foc = L.focus.length < 6 && !/[\u3400-\u9fff]/.test(L.focus) ? esc(L.focus) : (L.tt ? Sl.rb(L.tt) : esc(L.title));
   $('#heroTitle').innerHTML = lv.adult ? esc(`${pf.name}, ready for lesson ${ni + 1}?`) : `${Z(pf.name)}${Z('，今天學')}「${foc}」！`;
-  $('#heroSub').innerHTML = lv.adult ? esc(`Next: ${L.title}. Each lesson takes about 25 minutes — listen, speak, read, write, then get feedback from your teacher.`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」<br>${Z('認一認、玩一玩、寫一寫、讀一讀，最後老師打分數。')}`;
-  const glyphs = [...L.focus.replace(/[\s＋+★]/g, '')]; $('#artA').textContent = glyphs[0] || '字'; $('#artB').textContent = glyphs[1] || (lv.adult ? '好' : 'ㄆ');
+  const dn = Object.keys(pr).length;
+  $('#heroSub').innerHTML = (lv.adult ? esc(`Next: Lesson ${ni + 1} · ${L.title}`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」`) + `<span class="hprog"><span class="hbar"><i style="width:${dn / 40 * 100}%"></i></span><small>${dn} / 40</small></span>`;
+  { const art = document.querySelector('#hero .art'); if (art) art.innerHTML = `<div class="hart"><div class="hart-c">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : ''}<b>${esc([...L.focus.replace(/[\s＋+★]/g, '')][0] || '字')}</b></div><span class="hart-n">${lv.adult ? 'Lesson' : '第'} ${ni + 1} ${lv.adult ? '' : '課'}</span></div>`; }
   $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(lvOf(p.lv).name)}</small></button>`).join('');
   $('#levels').innerHTML = C.map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
     return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
-  $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
+  if ($('#heroScene')) $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
   const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : ''} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb" title="上過了">✓</span>` : ''}</button>`;
   $('#grid').innerHTML = (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
@@ -70,8 +71,12 @@ $$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x =
 function renderHw() { const sel = $('#hwLv'); const lk = sel.value || homeLv;
   sel.innerHTML = C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('');
   const L = lvOf(lk); const pr = prog(profiles[cur].name, lk);
+  { const pf = profiles[cur], hl = lvOf(pf.lv || homeLv), hp = prog(pf.name, hl.key); const done = Object.keys(hp).map(Number).sort((a, b) => a - b); const last = done.length ? done[done.length - 1] : -1; const nx = hl.lessons.findIndex((_, i) => !hp[i]);
+    const recs = [last >= 0 ? [last, '剛上完，複習一下'] : null, nx >= 0 ? [nx, '下一課，先預習'] : null].filter(Boolean);
+    $('#hwRec').innerHTML = recs.length ? `<div class="rec-h">⭐ 推薦給${esc(pf.name)}</div><div class="rec-row">${recs.map(([n, why]) => `<button class="rec-card" data-lv="${hl.key}" data-n="${n}"><span class="rec-tag">${why}</span><b>${esc(hl.name)} 第 ${n + 1} 課</b><span>${esc(hl.lessons[n].title)}</span><i>🖨️ 列印練字單</i></button>`).join('')}</div>` : ''; }
   $('#hwGrid').innerHTML = L.lessons.map((x, n) => `<button class="hwc" data-n="${n}"><b>${n + 1}</b><span>${esc(x.title)}</span>${pr[n] ? '✅' : ''}<i>🖨️</i></button>`).join(''); }
 $('#hwLv').onchange = renderHw;
+$('#hwRec') && ($('#hwRec').onclick = e => { const b = e.target.closest('.rec-card'); if (b) printSheet(b.dataset.lv, +b.dataset.n); });
 $('#hwGrid').onclick = e => { const b = e.target.closest('.hwc'); if (b) printSheet($('#hwLv').value, +b.dataset.n); };
 const nextOf = () => { const pr = prog(profiles[cur].name, homeLv); const n = lvOf(homeLv).lessons.findIndex((_, i) => !pr[i]); return n < 0 ? 0 : n; };
 $('#goSolo').onclick = () => enterRoom({role: 'solo', lv: homeLv, n: nextOf()});
@@ -646,7 +651,7 @@ function pickDoc() { if (!isT()) return; const inp = document.createElement('inp
     tip.remove(); };
   inp.click(); }
 $('#rDoc') && ($('#rDoc').onclick = pickDoc);
-window.GAPI = {SFX, speak: t => speak(t), burst: n => burst(n), sImg};
+window.GAPI = {SFX, speak: t => speak(t), burst: n => burst(n), sImg, who: () => { const pf = profiles[cur] || {name: '', lv: 'k'}; const lv = lvOf(pf.lv || 'k'); const pr = prog(pf.name, lv.key); const nx = lv.lessons.findIndex((_, i) => !pr[i]); const done = Object.keys(pr).map(Number); return {name: pf.name, lv: lv.key, next: nx < 0 ? null : lv.lessons[nx], doneFocus: done.map(n => lv.lessons[n] && lv.lessons[n].focus)}; }};
 /* ---- 真人錄音：家長／老師錄 37 個注音，之後都播真人的聲音（上課時傳給學生） ---- */
 function recLoad() { try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
 function recApply(R) { const SM = (window.Slides && Slides.SYM) || {}; const Z = {}; Object.keys(R || {}).forEach(k => { if (SM[k]) Z[SM[k]] = R[k]; }); window.ZYA = Z; window.USE_ZYA = Object.keys(Z).length > 0; }

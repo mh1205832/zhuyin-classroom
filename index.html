@@ -240,23 +240,36 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
   .nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:60;display:flex;justify-content:space-around;gap:2px;background:#fff;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
   .nav button{flex:1;font-size:14px;padding:10px 2px}
   body:has(#room:not(.hide)) .nav,body:has(#gameOv.on) .nav{display:none!important}}
-/* Responsive account controls: logout must remain visible on tablets and phones. */
+/* Account dropdown: responsive and unobtrusive on mobile/tablet */
+#home .top .acct{position:relative;flex:0 0 auto;z-index:65}
+#accountBtn{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);transition:background .15s,border-color .15s}
+#accountBtn:hover,#accountBtn[aria-expanded=true]{background:var(--paper);border-color:var(--soft)}
+#accountBtn .ico{width:22px;height:22px}
+#accountPop{position:absolute;top:calc(100% + 10px);right:0;width:min(262px,calc(100vw - 24px));padding:10px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 32px rgba(22,29,52,.17);z-index:80}
+#accountPop .acct-head{padding:10px 11px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#accountPop .acct-head b{display:block;font-size:15px}
+#accountPop .acct-head small{display:block;font-size:12px;color:var(--soft);margin-top:3px}
+#accountPop .acct-item{display:flex;align-items:center;gap:9px;width:100%;height:44px;border-radius:11px;padding:0 11px;text-align:left;font-size:14px;font-weight:700;color:var(--ink);background:transparent;box-shadow:none}
+#accountPop .acct-item:hover,#accountPop .acct-item:focus-visible{background:var(--paper)}
+#accountPop .acct-item .ico{width:18px;height:18px}
+#accountPop .acct-signout{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+body.is-student #accEditProfiles{display:none!important}
 @media(max-width:1100px){
-  #home .top{flex-wrap:wrap;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 8px max(12px,env(safe-area-inset-right))}
-  #home .top .brand{font-size:17px;margin-right:auto}
-  #home .top .sp{display:none}
-  #home .top #logout{order:1;flex:none;margin-left:auto;min-width:84px;min-height:44px;padding:0 12px;white-space:nowrap;position:relative;z-index:61}
-  #home .top #editProfiles,#home .top #joinRoom{order:2;flex:none}
-  #home .top .nav{order:3;flex:1 1 100%;margin:0;min-width:0;overflow-x:auto;scrollbar-width:thin}
+  #home .top{flex-wrap:nowrap;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+  #home .top .brand,#home .top .sp{display:none}
+  #home .top #editProfiles,#home .top #joinRoom{display:none!important}
+  #home .top .nav{position:static;order:1;flex:1 1 auto;margin:0;min-width:0;overflow-x:auto;scrollbar-width:thin;justify-content:flex-start}
   #home .top .nav button{flex:none;white-space:nowrap}
+  #home .top .acct{order:2;margin-left:auto}
 }
 @media(max-width:760px){
-  #home .top{padding-top:calc(8px + env(safe-area-inset-top))}
   #home{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-  #home .top .nav{position:fixed;left:0;right:0;bottom:0;width:100%;padding-bottom:calc(6px + env(safe-area-inset-bottom));overflow-x:auto}
+  #home .top{padding-top:calc(8px + env(safe-area-inset-top))}
+  #home .top .brand{display:flex;flex:1 1 auto;font-size:17px;white-space:nowrap}
+  #home .top .brand svg{width:34px;height:34px}
+  #home .top .nav{position:fixed;left:0;right:0;bottom:0;width:100%;display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--card);overflow-x:auto}
   #home .top .nav button{flex:1 0 auto;min-width:68px}
-  #home .top #editProfiles,#home .top #joinRoom{font-size:13px;padding:0 10px}
-  #home .top #logout{margin-left:auto}
+  #home .top .acct{margin-left:auto}
 }
 .practice-head h3{margin:0 0 8px}
 .practice-head p{font-size:14px;color:var(--soft);margin:0 0 10px}
@@ -279,7 +292,16 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
     <div class="brand"><svg viewBox="0 0 200 200"><use href="#dou"/></svg>字遊小學堂</div>
     <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="games"><svg class="ico"><use href="#i-game"/></svg>遊戲區</button><button data-tab="videos"><svg class="ico"><use href="#i-film"/></svg>影片區</button><button data-tab="hw">功課區</button><button data-tab="records">學習紀錄</button></nav>
     <div class="sp"></div>
-    <button class="btn tonly-home" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button><button class="btn" id="logout" type="button" aria-label="登出目前帳號"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>登出</button>
+    <button class="btn tonly-home" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button>
+    <div class="acct" id="accountMenu">
+      <button id="accountBtn" type="button" aria-label="帳號選單" aria-haspopup="true" aria-controls="accountPop" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg></button>
+      <div id="accountPop" class="hide">
+        <div class="acct-head"><b id="accountName">我的帳號</b><small id="accountType">帳號設定</small></div>
+        <button type="button" class="acct-item ponly" id="accEditProfiles"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>編輯學生</button>
+        <button type="button" class="acct-item tonly-home" id="accJoinRoom"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>輸入教室代碼</button>
+        <div class="acct-signout"><button type="button" class="acct-item" id="logout"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>登出帳號</button></div>
+      </div>
+    </div>
   </header>
   <section class="hero" id="hero">
     <div class="tx">
@@ -722,7 +744,8 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
- <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 7l5 5-5 5M20 12H9"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 7l5 5-5 5M20 12H9"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
  <symbol id="i-game" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></symbol><symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></symbol>
 </defs>
@@ -743,6 +766,6 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 <script src="games.js?v=51"></script>
 <script src="videos.js?v=51"></script>
 <script src="evie-practice.js?v=51"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>

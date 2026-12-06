@@ -577,13 +577,18 @@ const MED = {mic: false, cam: false};
 function mediaUI() { const v = localStream && localStream.getVideoTracks().length;
   $('#localV').srcObject = v ? localStream : null; $('#localPh').classList.toggle('hide', !!v);
   $('#camBtn').innerHTML = `<svg class="ico"><use href="#i-cam"/></svg>${MED.cam ? '關鏡頭' : '開鏡頭'}`; $('#camBtn').setAttribute('aria-pressed', MED.cam);
+  if ($('#rCam')) $('#rCam').setAttribute('aria-pressed', MED.cam || MED.mic);
   $('#micBtn').innerHTML = `<svg class="ico"><use href="#i-mic"/></svg>${MED.mic ? '關麥克風' : '開麥克風'}`; $('#micBtn').setAttribute('aria-pressed', MED.mic);
   $('#micOff').classList.toggle('hide', MED.mic); }
 async function setMedia(mic, cam) { if (S.role === 'solo') return; // 自學模式絕不要求鏡頭／麥克風
   const old = localStream; let ns = null;
   if (mic || cam) {
     try { ns = await navigator.mediaDevices.getUserMedia({video: cam ? {width: 640, height: 480} : false, audio: mic ? {echoCancellation: true, noiseSuppression: true} : false}); }
-    catch (e) { popCard(aImg('❓'), cam ? '無法開啟鏡頭，請允許相機權限' : '無法開啟麥克風，請允許麥克風權限'); mediaUI(); return; }
+    catch (e) { const n = (e && e.name) || ''; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const msg = n === 'NotAllowedError' || n === 'SecurityError' ? (ios ? '鏡頭／麥克風被拒絕了：請到 iPhone「設定 → Safari（或 Chrome）→ 相機、麥克風」改成「允許」，再重新整理' : '鏡頭／麥克風被拒絕了：請點網址列左邊的鎖頭，把相機和麥克風改成「允許」，再重新整理')
+        : n === 'NotFoundError' || n === 'OverconstrainedError' ? '找不到鏡頭或麥克風' : n === 'NotReadableError' ? '鏡頭正被其他 App（例如 FaceTime、LINE）使用中，請先關掉那個 App' : '沒辦法打開鏡頭（' + (n || '未知原因') + '）';
+      if (cam && mic && n !== 'NotAllowedError') { try { ns = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); popCard(aImg('🎤'), '鏡頭打不開，先只開麥克風'); cam = false; } catch (e2) { ns = null; } }
+      if (!ns) { dlg(`<h3>鏡頭／麥克風打不開</h3><p>${msg}</p><button class="btn pri" data-close>知道了</button>`); mediaUI(); return; } }
   }
   if (old) old.getTracks().forEach(t => t.stop());
   localStream = ns; MED.mic = !!mic; MED.cam = !!cam; mediaUI();
@@ -807,4 +812,5 @@ function mediaDlg(first) { const ad = lvOf(S.lv).adult; const on = MED.mic || ME
     <button class="btn pri" id="medOn" style="font-size:22px;padding:14px 26px">🎤📷 ${ad ? 'Mic + camera' : '打開麥克風和鏡頭'}</button><button class="btn" id="medMic">🎤 ${ad ? 'Mic only' : '只開麥克風'}</button>${on ? `<button class="btn" id="medOff">🔇 ${ad ? 'Turn off' : '全部關掉'}</button>` : ''}<button class="btn ghost" data-close>${ad ? 'Not now' : '先不要'}</button></div>`);
   $('#medOn').onclick = () => { closeDlg(); setMedia(true, true); }; $('#medMic').onclick = () => { closeDlg(); setMedia(true, false); }; if ($('#medOff')) $('#medOff').onclick = () => { closeDlg(); setMedia(false, false); }; }
 $('#vLocal').addEventListener('click', () => { if (S.role !== 'solo') mediaDlg(false); });
+if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(false); };
 }

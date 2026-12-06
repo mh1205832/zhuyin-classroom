@@ -47,7 +47,8 @@ function renderHome() {
     return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
   if ($('#heroScene')) $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
-  const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : ''} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb" title="上過了">✓</span>` : ''}</button>`;
+  let wip = {}; try { wip = ((JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[pf.name] || {})[lv.key]) || {}; } catch (e) {}
+  const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : (wip[i] ? 'wip' : '')} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb" title="上過了">✓</span>` : (wip[i] ? `<span class="wipb">${lv.adult ? 'Finish me' : '上到一半'}</span>` : '')}</button>`;
   $('#grid').innerHTML = (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
   const done = Object.keys(pr).length; const li = C.indexOf(lv);
@@ -218,6 +219,7 @@ function loadLesson(lv, n, send = true, page = 0) {
   renderPage(); if (send) net({t: 'go', lv, n, page: S.page});
 }
 function renderPage() {
+  if (S.role !== 'teacher' && S.lv !== 'doc' && S.name) { try { const W = JSON.parse(localStorage.getItem('zyxt_wip') || '{}'); const a = W[S.name] = W[S.name] || {}; const b = a[S.lv] = a[S.lv] || {}; b[S.n] = Math.max(b[S.n] || 0, S.page + 1); localStorage.setItem('zyxt_wip', JSON.stringify(W)); } catch (e) {} }
   const pg = S.pages[S.page]; const st = S.ps[S.page] = S.ps[S.page] || {};
   $('#slide').innerHTML = pg.render(st); document.body.classList.toggle('on-write', pg.kind === 'write'); if (pg.mount) pg.mount($('#slide'), st, WR);
   if (pg.kind === 'end') fillEnd();
@@ -232,7 +234,7 @@ function fillEnd() {
     `<div>⭐ × ${S.stars}${S.test != null ? `　小考 ${S.test} 分` : ''}</div>` + (r ? `<div class="s">${'★'.repeat(Math.round(avg(r.sc)))}</div>${r.cm ? `<div>老師說：「${esc(r.cm)}」</div>` : ''}` : '');
 }
 const avg = sc => { const v = Object.values(sc || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
-function writeDoneOK() { const pg = S.pages[S.page]; if (!pg || pg.kind !== 'write' || !pg.items) return true; const w = (S.ps[S.page] || {}).wr || {}; const d = w.done || {}, fr = w.freeItems || {};
+function writeDoneOK() { const pg = S.pages[S.page]; if (!pg || pg.kind !== 'write' || !pg.items || lvOf(S.lv).adult) return true; const w = (S.ps[S.page] || {}).wr || {}; const d = w.done || {}, fr = w.freeItems || {};
   const left = pg.items.map((x, k) => k).filter(k => !d[k + ':trace'] && !d[k + ':write'] && !fr[k]); if (!left.length) return true;
   const ad = lvOf(S.lv).adult; popCard(sImg('✏️'), ad ? `“${pg.items[left[0]].t}” isn't finished yet — write it first!` : `「${pg.items[left[0]].t}」還沒寫完喔，寫完才能翻頁！`); SFX.boing(); return false; }
 function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(sImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();

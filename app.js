@@ -235,8 +235,8 @@ function fillEnd() {
 }
 const avg = sc => { const v = Object.values(sc || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
 function writeDoneOK() { const pg = S.pages[S.page]; if (!pg || pg.kind !== 'write' || !pg.items || lvOf(S.lv).adult) return true; const w = (S.ps[S.page] || {}).wr || {}; const d = w.done || {}, fr = w.freeItems || {};
-  const left = pg.items.map((x, k) => k).filter(k => !d[k + ':trace'] && !d[k + ':write'] && !fr[k]); if (!left.length) return true;
-  const ad = lvOf(S.lv).adult; popCard(sImg('✏️'), ad ? `“${pg.items[left[0]].t}” isn't finished yet — write it first!` : `「${pg.items[left[0]].t}」還沒寫完喔，寫完才能翻頁！`); SFX.boing(); return false; }
+  const left = pg.items.map((x, k) => k).filter(k => !d[k + ':write'] && !fr[k]); if (!left.length) return true; const k0 = left[0], step = d[k0 + ':trace'] ? '自己寫' : '描寫';
+  const ad = lvOf(S.lv).adult; popCard(sImg('✏️'), ad ? `“${pg.items[k0].t}” isn't finished yet!` : `「${pg.items[k0].t}」還要「${step}」喔，自己寫完才能翻頁！`); SFX.boing(); return false; }
 function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(sImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
   if (S.pages[i].kind === 'end' && S.role !== 'teacher') markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
   if (send && S.follow) net({t: 'pg', page: i}); }
@@ -333,6 +333,7 @@ $('#stampPop').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) 
 const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1280), Math.round((e.clientY - r.top) / r.height * 800)]; };
 let drawing = null, lastSend = 0;
 cv.addEventListener('pointerdown', e => {
+  { const u = document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest('[data-pass]')).find(Boolean); if (u) { e.preventDefault(); u.click(); return; } } // 畫筆模式也能按「畫好了」
   if (S.tool === 'hand') return; if (!canDraw()) { popCard(sImg('✏️'), '老師暫時鎖住畫筆'); return; }
   e.preventDefault(); const p = pt(e);
   const hitIt = (S.tool === 'text' || S.tool === 'stamp' || S.tool === 'move') ? hitItem(p) : null;

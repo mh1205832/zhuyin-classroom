@@ -65,14 +65,14 @@
   function ov() {
     let o = $('#gameOv'); if (o) return o;
     o = document.createElement('div'); o.id = 'gameOv'; o.innerHTML = `<div class="go-bg" aria-hidden="true">${['☁️', '⭐', '🎈', '☁️', '🌈', '✨', '🫧', '⭐'].map((e, i) => `<i style="--i:${i}">${e}</i>`).join('')}</div><div class="go-bar"><button class="go-x" aria-label="離開">✕</button><b class="go-t"></b><span class="go-sc"></span></div>
-      <div class="go-stage"></div><div class="go-dou"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><div class="go-tip"></div>`;
+      <div class="go-stage"></div><div class="go-dou">${window.Dou ? Dou.svg('run') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div><div class="go-tip"></div>`;
     document.body.appendChild(o); o.querySelector('.go-x').onclick = close; return o;
   }
   function close() { clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
   function say(t) { try { G().speak && G().speak(t); } catch (e) {} }
   let streak = 0;
   function sfx(n, x) { try { G().SFX && G().SFX[n] && G().SFX[n](x); } catch (e) {} }
-  function dou(kind) { const d = $('#gameOv .go-dou'); if (!d) return; d.classList.remove('jump', 'shake', 'cheer'); void d.offsetWidth; d.classList.add(kind); }
+  function dou(kind) { const d = $('#gameOv .go-dou'); if (!d) return; if (window.Dou) { Dou.play(d, {jump: 'clap', shake: 'comfort', cheer: 'cheer', run: 'run', think: 'think'}[kind] || kind, kind === 'cheer' ? 0 : 1300); return; } d.classList.remove('jump', 'shake', 'cheer'); void d.offsetWidth; d.classList.add(kind); }
   function img(w) { return w && w.i ? (window.IM ? IM(w.i) : '') : ''; }
   function wtxt(w) { return w.t.map(x => x[0]).join(''); }
   function score(txt) { const s = $('#gameOv .go-sc'); if (s) s.textContent = txt; }
@@ -96,7 +96,7 @@
   function open(id) {
     data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c);
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${window.GICON ? GICON(g.t.k) : g.t.ic}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
-    const syms = [...g.g.s].filter(s => SY[s]); tip(g.t.tip);
+    const syms = [...g.g.s].filter(s => SY[s]); tip(g.t.tip); dou('run');
     (ENG[g.t.k] || ENG.listen)(stg, syms);
   }
 

@@ -118,6 +118,9 @@ $('#editProfiles').onclick = () => {
 /* ================= 音效與朗讀 ================= */
 let ac;
 document.addEventListener('pointerdown', () => { try { if (ac && ac.state !== 'running') ac.resume(); } catch (e) {} }, true); // iPhone 播過語音後音效會被暫停，點一下就叫醒
+/* iPhone 靜音鍵打開時，網頁音效（Web Audio）會沒聲音：改成「播放」模式，再用一段無聲音檔解鎖 */
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+let unlocked = false; document.addEventListener('pointerdown', () => { if (unlocked) return; unlocked = true; try { const a = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAADgAABm0ALCwsLCwsLDw8PDw8PDxNTU1NTU1NXV1dXV1dXW1tbW1tbW19fX19fX19jo6Ojo6Ojp6enp6enp6erq6urq6urr6+vr6+vr7Pz8/Pz8/P39/f39/f3+/v7+/v7+//////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDaQAAAAAAAAZtL+ircQAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='); a.volume = 0.01; a.play().catch(() => {}); } catch (e) {} }, true);
 function A() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} } return ac; }
 function tone(f, t0, d, type = 'sine', g = .18) { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
   o.type = type; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * sfxVol, t + .015); v.gain.exponentialRampToValueAtTime(.0008, t + d);
@@ -617,8 +620,8 @@ if (P.get('room')) {
 (function () { const mq = window.matchMedia('(orientation:landscape) and (max-height:520px)'); let L = null;
   const place = () => { const room = $('#room'), tb = $('#tbar'); if (!room || !tb) return; const ids = ['#undoBtn', '#clearBtn'];
     if (mq.matches) { if (!L) { L = document.createElement('div'); L.id = 'tbarL'; room.insertBefore(L, room.firstChild); }
-      ids.forEach(i => { const e = $(i); if (e && e.parentNode !== L) L.appendChild(e); }); const pg = tb.querySelector('.pg') || $('#tbarL .pg'); if (pg && pg.parentNode !== L) L.appendChild(pg);
-      const sp = L.querySelector('.sp') || Object.assign(document.createElement('div'), {className: 'sp'}); L.insertBefore(sp, L.querySelector('.pg')); room.classList.add('has-l'); }
+      ids.forEach(i => { const e = $(i); if (e && e.parentNode !== L) L.appendChild(e); }); const pg = $('#tbarL .pg'); if (pg) tb.appendChild(pg); // 翻頁留在右下角，比較順手
+       room.classList.add('has-l'); }
     else if (L) { const ref = tb.querySelector('.pg'); ids.forEach(i => { const e = $(i); if (e) tb.appendChild(e); }); const pg = L.querySelector('.pg'); if (pg) tb.appendChild(pg); L.remove(); L = null; room.classList.remove('has-l'); }
     setTimeout(() => { try { sizeStage(); } catch (e) {} }, 60); };
   (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place)); place(); })();
@@ -674,4 +677,8 @@ function recDialog() { const SM = (window.Slides && Slides.SYM) || {}; const sym
       } catch (err) { popCard(sImg('🎙️'), '需要允許使用麥克風才能錄音'); } }; };
   draw(); }
 $('#recBtn') && ($('#recBtn').onclick = recDialog);
+/* 自動更新：發現網站有新版就重新載入（避免手機一直用舊版） */
+(function () { const me = document.querySelector('script[src*="app.js?v="]'); const cur = me ? +(me.getAttribute('src').match(/v=(\d+)/) || [])[1] : 0; if (!cur) return;
+  const chk = () => fetch('index.html?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).then(t => { const m = t.match(/app\.js\?v=(\d+)/); if (m && +m[1] > cur && $('#room').classList.contains('hide') && !$('#gameOv.on')) { const u = new URL(location.href); u.searchParams.set('up', m[1]); location.replace(u.toString()); } }).catch(() => {});
+  setTimeout(chk, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); }); })();
 }

@@ -53,7 +53,7 @@ function renderRecords() {
     <div class="sc">${Object.entries(r.sc || {}).map(([k, v]) => `<span>${esc(k)} ${'★'.repeat(v)}${'☆'.repeat(5 - v)}</span>`).join('')}</div>${r.test != null ? `<div class="m">小考 ${r.test} 分</div>` : ''}${r.hw ? `<div class="m">作業：${esc(r.hw)}</div>` : ''}${r.cm ? `<div class="cm">「${esc(r.cm)}」</div>` : ''}</div><span></span></div>`; }).join('')
     : `<div class="empty">還沒有紀錄。上完課請老師按「評分與評語」，紀錄就會出現在這裡。</div>`;
 }
-$('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set('cur', cur); homeLv = profiles[cur].lv; renderHome(); };
+$('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set('cur', cur); homeLv = profiles[cur].lv; if (ROLE) afterLogin(); else showLogin(); };
 $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
 $('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
@@ -71,7 +71,7 @@ function copy(t, btn) { const done = () => { if (btn) { const o = btn.innerHTML;
   function fallback() { const i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); done(); } catch (e) {} i.remove(); } }
 function linkDialog(name, lv, n, fresh) {
   if (!window.Peer) { dlg(`<h3>這個預覽版不能連線</h3><p>目前開啟的是預覽版，瀏覽器不允許它建立視訊與同步連線。正式網址架好後，按這個按鈕就會產生「老師免登入連結」。</p><p>現在可以先用「在家自己練習」試所有課程、白板、獎勵和評分。</p><div class="acts"><button class="btn pri" data-close>好</button></div>`); return; }
-  const room = (fresh || !S.room) ? Math.random().toString(36).slice(2, 8).toUpperCase() : S.room;
+  const room = (fresh || !S.room) ? Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('') : S.room;
   const base = location.origin + location.pathname;
   const q = r => `${base}?room=${room}&role=${r}&name=${encodeURIComponent(name)}&lv=${lv}&n=${n}`;
   dlg(`<h3>線上教室已建立</h3><p>教室代碼 <b style="font-family:var(--num);font-size:20px">${room}</b>。老師打開連結就能上課，<b>不用登入、不用註冊</b>。</p>
@@ -405,12 +405,34 @@ function callPeer(id) { if (!peer || !localStream) return; try { const call = pe
 function answerCall(call) { call.answer(localStream || undefined); bindCall(call); }
 function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (s.getVideoTracks().length || s.getAudioTracks().length) { v.srcObject = s; v.play && v.play().catch(() => {}); $('#remotePh').classList.add('hide'); } }); }
 
+
+/* ================= 登入 ================= */
+let ROLE = LS.get('role', '');
+async function pbk(u, p) {
+  const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(u.trim().toLowerCase() + '\n' + p), 'PBKDF2', false, ['deriveBits']);
+  const salt = new Uint8Array(AUTH.salt.match(/../g).map(x => parseInt(x, 16)));
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: AUTH.iter}, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+function showLogin() { $('#home').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(() => $('#lgU').focus(), 50); }
+function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.remove('hide');
+  document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher'); renderHome(); }
+$('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中…'; $('#lgErr').textContent = '';
+  try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);
+    if (m) { ROLE = m.r; LS.set('role', ROLE); $('#lgP').value = ''; afterLogin(); } else $('#lgErr').textContent = '帳號或密碼不正確'; }
+  catch (err) { $('#lgErr').textContent = '這個瀏覽器無法登入（需要 https 網址）'; }
+  b.disabled = false; b.textContent = '登入'; };
+$('#logout').onclick = () => { ROLE = ''; LS.set('role', ''); showLogin(); };
+$('#joinRoom').onclick = () => { dlg(`<h3>進入教室</h3><p>輸入家長給你的教室代碼，或直接打開家長傳的老師連結。</p><div class="field"><input id="roomIn" placeholder="例如 7K2QX9ABCD" autocomplete="off" style="font-family:var(--num);font-size:20px;letter-spacing:.08em;text-transform:uppercase"></div>
+  <div class="field"><select id="roomLv">${C.map(l => `<option value="${l.key}">${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
+  <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="roomGo">以老師身分進入</button></div>`);
+  $('#dlgBox').onclick = e => { if (e.target.id !== 'roomGo') return; const code = $('#roomIn').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(); if (code.length < 6) return;
+    closeDlg(); history.replaceState(null, '', `${location.pathname}?room=${code}&role=teacher`); enterRoom({role: 'teacher', room: code, name: '學生', lv: $('#roomLv').value, n: 0}); }; };
+
 /* ================= 啟動 ================= */
-renderHome();
 if (P.get('room')) {
   const role = P.get('role') === 'teacher' ? 'teacher' : 'student';
   const lv = C.some(l => l.key === P.get('lv')) ? P.get('lv') : 'k';
   enterRoom({role, room: P.get('room').replace(/[^A-Za-z0-9]/g, '').slice(0, 12), name: (P.get('name') || '學生').slice(0, 20), lv, n: Math.min(39, Math.max(0, +P.get('n') || 0))});
   if (role === 'teacher') $('#tLink').textContent = '學生連結';
-}
+} else if (ROLE) afterLogin(); else showLogin();
 }

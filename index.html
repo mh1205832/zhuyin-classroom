@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=60">
+<link rel="stylesheet" href="slides.css?v=61">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -664,6 +664,43 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
   body.focus:not(.is-solo) #vRemote{height:68px!important;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:auto}
 }
 #bigBtn{display:none}#tbarL #bigBtn{display:inline-flex}
+
+/* ---- v61 遊戲場景主題（配色：GPT 設計） ---- */
+#gameOv{--a:#FFF8EE;--b:#FFF1DE;--d:#FDE7F0;--acc:var(--c);background:linear-gradient(160deg,var(--a),var(--b) 55%,var(--d))}
+#gameOv[data-game=listen]{--a:#EAF4FF;--b:#D6E7FF;--d:#F2E7FF;--acc:#355CC9}
+#gameOv[data-game=pic]{--a:#F1FCE7;--b:#D8F1DF;--d:#DDF3FC;--acc:#317B62}
+#gameOv[data-game=flash]{--a:#FFF8D9;--b:#FFE3BA;--d:#FFDDE4;--acc:#A83E45}
+#gameOv[data-game=match]{--a:#FFF0E5;--b:#F9DFCF;--d:#F3E0F6;--acc:#B45A2E}
+#gameOv[data-game=spot]{--a:#EAF8DF;--b:#CFEAC3;--d:#FFF0CC;--acc:#5B7A2E}
+#gameOv[data-game=simon]{--a:#EEE9FF;--b:#D8E3FF;--d:#C8F4EF;--acc:#5B4BC4}
+#gameOv[data-game=order]{--a:#FFF1DA;--b:#FFE0BD;--d:#D9ECFC;--acc:#C0612B}
+#gameOv[data-game=bubble]{--a:#E0F9FF;--b:#B8E9FA;--d:#B7D8F4;--acc:#1F6FA8}
+#gameOv[data-game=catch]{--a:#F2FCE1;--b:#D7EDC1;--d:#FFE7D4;--acc:#4F8A2B}
+#gameOv[data-game=mole]{--a:#E9F9D9;--b:#C9E9B5;--d:#FFE6BA;--acc:#5E8F34}
+.go-bar{background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#fff));box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 30%,transparent)}
+.go-bg::before,.go-bg::after{content:"";position:absolute;pointer-events:none}
+/* 背景小裝飾：每個遊戲一種 */
+#gameOv[data-game=listen] .go-bg::before,#gameOv[data-game=simon] .go-bg::before{inset:0;background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/90px 90px,radial-gradient(circle,#fff8 0 1.5px,transparent 2.5px) 45px 45px/90px 90px;animation:zyTw 4s ease-in-out infinite alternate}
+#gameOv[data-game=bubble] .go-bg::before{inset:0;background:radial-gradient(circle at 50% 50%,#fff9 0 6px,#fff3 7px 9px,transparent 10px) 0 0/120px 140px,radial-gradient(circle,#fff7 0 4px,transparent 5px) 60px 70px/120px 140px;animation:zyRise 9s linear infinite}
+#gameOv[data-game=mole] .go-bg::after,#gameOv[data-game=spot] .go-bg::after,#gameOv[data-game=catch] .go-bg::after{left:0;right:0;bottom:0;height:22%;background:radial-gradient(60% 120% at 20% 100%,#8FCB6A 60%,transparent 61%),radial-gradient(60% 120% at 80% 100%,#7FBF5B 60%,transparent 61%),linear-gradient(transparent 40%,#9ED37A 41%)}
+#gameOv[data-game=catch] .go-bg::before,#gameOv[data-game=flash] .go-bg::before{right:6%;top:9%;width:min(22vmin,140px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FFE27A 0 55%,#FFE27A66 56% 70%,transparent 71%);animation:zyTw 3s ease-in-out infinite alternate}
+#gameOv[data-game=order] .go-bg::after{left:0;right:0;bottom:7%;height:14px;background:repeating-linear-gradient(90deg,#B98A5E 0 10px,transparent 10px 30px),linear-gradient(transparent 5px,#8C6239 5px 7px,transparent 7px 9px,#8C6239 9px 11px,transparent 11px)}
+#gameOv[data-game=pic] .go-bg::before,#gameOv[data-game=match] .go-bg::before{inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 10%,transparent) 0 40px,transparent 41px) 0 0/220px 200px;opacity:.8}
+@keyframes zyTw{to{opacity:.45;transform:scale(1.04)}}@keyframes zyRise{to{background-position:0 -280px,60px -210px}}
+/* 選項按鈕：更立體、有主題色邊 */
+.gq-o{min-width:64px;min-height:64px;border-radius:30px;background:linear-gradient(#fff,#FFFBF5);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 28%,#fff),0 9px 0 color-mix(in srgb,var(--acc) 35%,#E8DCC8),0 14px 22px rgba(0,0,0,.10);color:#2b2f45;transition:transform .12s}
+.gq-o:active{transform:translateY(5px);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 28%,#fff),0 4px 0 color-mix(in srgb,var(--acc) 35%,#E8DCC8)}
+#gameOv[data-game=listen] .gq-o,#gameOv[data-game=simon] .gq-o{border-radius:50%}
+#gameOv[data-game=pic] .gq-o,#gameOv[data-game=match] .gm-card{border-radius:18px}
+.gq-o.ggood{animation:zyOk .7s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 0 6px #4CC38A,0 0 0 14px #4CC38A44,0 9px 0 #2E9E68}
+@keyframes zyOk{30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(.96) rotate(3deg)}}
+.gq-spk{box-shadow:0 6px 0 #d79d12,0 0 0 10px #FFC63A33}
+/* 開場與結束 */
+.go-stage>*{animation:zyIn .45s cubic-bezier(.3,1.4,.5,1) both}@keyframes zyIn{from{opacity:0;transform:translateY(24px) scale(.92)}}
+.go-end{padding:22px 26px;border-radius:32px;background:#ffffffd9;box-shadow:0 18px 40px rgba(0,0,0,.12),0 0 0 6px color-mix(in srgb,var(--acc) 22%,#fff)}
+.go-end h2{color:var(--acc)}
+.go-stars span.on{text-shadow:0 0 18px #FFC63A,0 4px 0 #D79D12}
+@media (orientation:landscape) and (max-height:520px){.go-end{padding:12px 18px}.go-end h2{font-size:22px;margin:4px 0 10px}}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -774,20 +811,20 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=60"></script>
-<script src="scenes.js?v=60"></script>
+<script src="lessons.js?v=61"></script>
+<script src="scenes.js?v=61"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=60"></script>
-<script src="print.js?v=60"></script>
-<script src="mouth.js?v=60"></script>
-<script src="gifs.js?v=60"></script>
-<script src="slides.js?v=60"></script>
-<script src="dou.js?v=60"></script>
-<script src="gicons.js?v=60"></script>
-<script src="games.js?v=60"></script>
-<script src="videos.js?v=60"></script>
-<script src="evie-practice.js?v=60"></script>
-<script src="app.js?v=60"></script>
+<script src="writer.js?v=61"></script>
+<script src="print.js?v=61"></script>
+<script src="mouth.js?v=61"></script>
+<script src="gifs.js?v=61"></script>
+<script src="slides.js?v=61"></script>
+<script src="dou.js?v=61"></script>
+<script src="gicons.js?v=61"></script>
+<script src="games.js?v=61"></script>
+<script src="videos.js?v=61"></script>
+<script src="evie-practice.js?v=61"></script>
+<script src="app.js?v=61"></script>
 </body>
 </html>

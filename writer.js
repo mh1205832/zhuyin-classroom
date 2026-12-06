@@ -2854,12 +2854,13 @@ var HanziWriter = (function () {
       strokes.forEach(s => { g.beginPath(); s.forEach(([x, y], i) => i ? g.lineTo(x * size, y * size) : g.moveTo(x * size, y * size)); if (s.length === 1) g.lineTo(s[0][0] * size + .1, s[0][1] * size); g.stroke(); }); };
     paint();
     if (mode === 'demo') return {paint};
-    let cur = null; const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    let cur = null, pid = null; const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
     c.addEventListener('pointerdown', e => { if (window.__canWrite && !window.__canWrite()) return; if (e.pointerType === 'touch' && stylusSeenF()) return; if (e.pointerType === 'pen') stylusAt = Date.now();
-      cur = [pt(e)]; strokes.push(cur); try { c.setPointerCapture(e.pointerId); } catch (x) {} paint(); e.preventDefault(); });
-    c.addEventListener('pointermove', e => { if (!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(v => cur.push(pt(v))); paint(); });
-    const end = () => { if (!cur) return; const s = cur.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); strokes[strokes.length - 1] = s; cur = null; onStroke(s); paint(); };
-    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+      if (cur) return; pid = e.pointerId; cur = [pt(e)]; strokes.push(cur); try { c.setPointerCapture(e.pointerId); } catch (x) {} paint(); e.preventDefault(); });
+    c.addEventListener('pointermove', e => { if (!cur || e.pointerId !== pid) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(v => cur.push(pt(v))); paint(); });
+    const cancel = e => { if (!cur || e.pointerId !== pid) return; strokes.pop(); cur = null; paint(); }; // 被系統取消（手掌、來電）就丟掉這一筆
+    const end = e => { if (!cur || (e && e.pointerId !== pid)) return; const s = cur.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); strokes[strokes.length - 1] = s; cur = null; onStroke(s); paint(); };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', cancel);
     return {paint};
   }
 
@@ -2874,11 +2875,12 @@ var HanziWriter = (function () {
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
     const foot = root.querySelector('.wr-foot'); const oldAgain = foot && foot.querySelector('.wr-again'); if (oldAgain) oldAgain.remove();
     if (foot && !foot.querySelector('.wr-skip')) { const sk = document.createElement('button'); sk.className = 'btn wr-skip'; sk.textContent = ctx.adult ? 'Skip writing ›' : '先跳過 ›'; sk.onclick = () => { (window.WRSKIP = window.WRSKIP || new WeakSet()).add(items); const n = document.getElementById('nextBtn'); if (n) n.click(); }; foot.appendChild(sk); }
-    const check = sound => { if (mode === 'demo') return; const all = root.__cells; if (!(all.length && all.every(r => !r.free && r.cell.classList.contains('wr-ok')))) return;
+    const check = sound => { if (mode === 'demo') return; const all = root.__cells; if (!(all.length && all.every(r => r.free ? (r.strokes && r.strokes.length) : r.cell.classList.contains('wr-ok')))) return;
       w.done = w.done || {}; w.done[w.item + ':' + mode] = 1; { const WD = window.WRDONE = window.WRDONE || new WeakMap(); if (!WD.has(items)) WD.set(items, {}); WD.get(items)[w.item + ':' + mode] = 1; }
       setStatus(ctx.adult ? (mode === 'trace' ? 'Great tracing! Now try “Write”.' : 'Well done! You wrote it!') : (mode === 'trace' ? '描完了，好棒！接著按「自己寫」試試看！' : '寫完了，太厲害了！'));
       if (foot && !foot.querySelector('.wr-again')) { const b = document.createElement('button'); b.className = 'btn wr-again'; b.dataset.act = 'wc'; b.innerHTML = ctx.adult ? '🔁 Write again' : (ctx.Z ? ctx.Z('🔁 再寫一次') : '🔁 再寫一次'); foot.appendChild(b); }
-      if (sound) ctx.win && ctx.win(); };
+      if (mode === 'trace') nudge('write'); if (sound) ctx.win && ctx.win(); };
+    const nudge = k => { const b = document.querySelector(`.wr-modes [data-act="wm:${k}"]`); if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } };
     const demoReady = []; // 看筆順：照字的順序一個一個播（不是誰先載好誰先播）
     chars.forEach((ch, ci) => {
       const key = w.item + ':' + mode + ':' + ci; // 描寫和自己寫分開記，描完的字不會跑到「自己寫」
@@ -2891,7 +2893,7 @@ var HanziWriter = (function () {
       const ref = {ch, key, cell};
       let demoRes; demoReady[ci] = new Promise(r => { demoRes = r; });
       root.__cells.push(ref);
-      const useFree = () => { demoRes(null); const markFree = () => { const w0 = S(st); w0.freeItems = w0.freeItems || {}; if (mode === 'write') w0.freeItems[w0.item] = 1; };
+      const useFree = () => { demoRes(null); const markFree = () => { if (mode === 'demo') return; const all = root.__cells || []; if (!all.every(r => r.free ? (r.strokes && r.strokes.length) : r.cell.classList.contains('wr-ok'))) return; if (mode === 'write') { const w0 = S(st); w0.freeItems = w0.freeItems || {}; w0.freeItems[w0.item] = 1; } check(false); }; // 每一格都寫過才算完成
         ref.free = true; t.innerHTML = '';
         if (!Array.isArray(w.cells[key])) w.cells[key] = [];
         const strokes = w.cells[key].map(s => s.slice()); // 畫布自己的暫存，跟正式狀態分開（避免同一筆被加兩次、復原失準）
@@ -2927,7 +2929,7 @@ var HanziWriter = (function () {
     });
     if (mode === 'demo') {
       setStatus(ctx.adult ? 'Watch the stroke order.' : '看一看筆順怎麼寫。');
-      demoReady.reduce((p, pr) => p.then(() => pr).then(f => (f && root.__gen === gen) ? f() : null), Promise.resolve()).then(() => root.__gen === gen && setStatus(ctx.adult ? 'Now tap “Trace”.' : '看完了，按「描寫」試試看！'));
+      demoReady.reduce((p, pr) => p.then(() => pr).then(f => (f && root.__gen === gen) ? f() : null), Promise.resolve()).then(() => { if (root.__gen !== gen) return; setStatus(ctx.adult ? 'Now tap “Trace”.' : '看完了，按「描寫」試試看！'); nudge('trace'); if (!ctx.adult) { const sp = ctx.say || (window.GAPI && GAPI.speak); sp && sp('換你描描看！'); } });
     } else setStatus(mode === 'trace' ? (ctx.adult ? 'Trace each stroke on the grey character.' : '照著灰色的字，一筆一筆描。') : (ctx.adult ? 'Write it yourself. Hints appear after 3 misses.' : '自己寫寫看！寫錯三次會有提示。'));
   }
 

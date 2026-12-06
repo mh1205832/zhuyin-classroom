@@ -65,7 +65,7 @@ function renderRecords() {
 $('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set('cur', cur); homeLv = profiles[cur].lv; if (ROLE) afterLogin(); else showLogin(); };
 $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
-$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
+$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
 $$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); });
 const nextOf = () => { const pr = prog(profiles[cur].name, homeLv); const n = lvOf(homeLv).lessons.findIndex((_, i) => !pr[i]); return n < 0 ? 0 : n; };
 $('#goSolo').onclick = () => enterRoom({role: 'solo', lv: homeLv, n: nextOf()});
@@ -80,10 +80,10 @@ function copy(t, btn) { const done = () => { if (btn) { const o = btn.innerHTML;
   function fallback() { const i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); done(); } catch (e) {} i.remove(); } }
 function linkDialog(name, lv, n, fresh) {
   if (!window.Peer) { dlg(`<h3>這個預覽版不能連線</h3><p>目前開啟的是預覽版，瀏覽器不允許它建立視訊與同步連線。正式網址架好後，按這個按鈕就會產生「老師免登入連結」。</p><p>現在可以先用「在家自己練習」試所有課程、白板、獎勵和評分。</p><div class="acts"><button class="btn pri" data-close>好</button></div>`); return; }
-  const room = roomFor(Math.min(cur, 2));
+  const room = roomFor(rIdx(name));
   const base = location.origin + location.pathname;
   const q = r => `${base}?room=${room}&role=${r}&name=${encodeURIComponent(name)}&lv=${lv}&n=${n}`;
-  dlg(`<h3>${esc(name)} 的線上教室</h3><p>這是 ${esc(name)} 固定的教室（代碼 <b style="font-family:var(--num);font-size:18px">${room}</b>）。老師用老師帳號登入、選「${esc(ROSTER[Math.min(cur, 2)].name)}」就會進來；也可以直接傳下面的老師連結，<b>不用登入</b>。</p>
+  dlg(`<h3>${esc(name)} 的線上教室</h3><p>這是 ${esc(name)} 固定的教室（代碼 <b style="font-family:var(--num);font-size:18px">${room}</b>）。老師用老師帳號登入、選「${esc(ROSTER[rIdx(name)].name)}」就會進來；也可以直接傳下面的老師連結，<b>不用登入</b>。</p>
   <div class="lnk"><b>👩‍🏫 老師連結（傳給家教）</b><input readonly value="${esc(q('teacher'))}"><div class="row"><button class="btn" data-copy="${esc(q('teacher'))}"><svg class="ico"><use href="#i-copy"/></svg>複製</button><a class="btn" href="${esc(q('teacher'))}" target="_blank" rel="noopener">我是老師，進教室</a></div></div>
   <div class="lnk"><b>🧒 學生連結（${esc(name)} 用）</b><input readonly value="${esc(q('student'))}"><div class="row"><button class="btn" data-copy="${esc(q('student'))}"><svg class="ico"><use href="#i-copy"/></svg>複製</button><button class="btn pri" id="asStudent">學生進入教室</button></div></div>
   <p style="font-size:14px">老師和學生各用自己的電腦或平板打開。上課時記得按「開鏡頭」。</p>
@@ -182,7 +182,7 @@ function loadLesson(lv, n, send = true, page = 0) {
 }
 function renderPage() {
   const pg = S.pages[S.page]; const st = S.ps[S.page] = S.ps[S.page] || {};
-  $('#slide').innerHTML = pg.render(st); if (pg.mount) pg.mount($('#slide'), st, WR);
+  $('#slide').innerHTML = pg.render(st); document.body.classList.toggle('on-write', pg.kind === 'write'); if (pg.mount) pg.mount($('#slide'), st, WR);
   if (pg.kind === 'end') fillEnd();
   $('#dots').innerHTML = S.pages.map((p, i) => `<button aria-current="${i === S.page}" data-i="${i}" title="${esc(p.title || p.kind)}"></button>`).join('');
   $('#pgN').textContent = `${S.page + 1} / ${S.pages.length}`; $('#prevBtn').disabled = S.page === 0; $('#nextBtn').disabled = S.page === S.pages.length - 1;
@@ -354,8 +354,8 @@ function textAt(p) { const d = document.createElement('div'); d.className = 'ink
   $('#stage').appendChild(d); setTimeout(() => d.focus(), 0);
   const fin = () => { const t = d.innerText.trim(); d.remove(); if (t) addItem({id: myId + Date.now(), by: myId, k: 'text', x: p[0], y: p[1], t, c: S.color, sz: fs}, true); };
   d.addEventListener('blur', fin, {once: true}); d.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); d.blur(); } }); }
-$('#undoBtn').onclick = () => { const mine = items().filter(it => it.by === myId).pop(); if (mine) { delItems(S.page, [mine.id]); net({t: 'del', page: S.page, ids: [mine.id]}); } };
-$('#clearBtn').onclick = () => { if (isT()) { S.ink[S.page] = []; drawInk(); net({t: 'clr', page: S.page}); } else { const ids = items().filter(it => it.by === myId).map(it => it.id); delItems(S.page, ids); net({t: 'del', page: S.page, ids}); } };
+$('#undoBtn').onclick = () => { if (S.pages[S.page] && S.pages[S.page].kind === 'write' && !items().some(it => it.by === myId)) return applyAct(S.page, ['wu'], true); const mine = items().filter(it => it.by === myId).pop(); if (mine) { delItems(S.page, [mine.id]); net({t: 'del', page: S.page, ids: [mine.id]}); } };
+$('#clearBtn').onclick = () => { if (S.pages[S.page] && S.pages[S.page].kind === 'write') applyAct(S.page, ['wc'], true); if (isT()) { S.ink[S.page] = []; drawInk(); net({t: 'clr', page: S.page}); } else { const ids = items().filter(it => it.by === myId).map(it => it.id); delItems(S.page, ids); net({t: 'del', page: S.page, ids}); } };
 
 /* ---- 版面縮放 ---- */
 function sizeStage() { const w = $('#wrap'); const W = w.clientWidth, H = w.clientHeight; if (!W) return; const s = Math.min(W / 1280, H / 800);
@@ -514,7 +514,8 @@ function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (
 
 
 /* ================= 固定教室（每位學生一間） ================= */
-const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}];
+const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}];
+const rIdx = name => { const i = ROSTER.findIndex(r => r.name === name); return i >= 0 ? i : Math.min(cur, 2); };
 function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ''; }
 async function unlockRooms(u, p, role) { try {
   const enc = new TextEncoder(); const raw = Uint8Array.from(atob(AUTH.rooms[role]), c => c.charCodeAt(0));
@@ -522,10 +523,10 @@ async function unlockRooms(u, p, role) { try {
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(AUTH.rooms.s2.match(/../g).map(x => parseInt(x, 16))), iterations: 150000}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12)); LS.set('rooms', JSON.parse(new TextDecoder().decode(pt))); } catch (e) { LS.set('rooms', null); } }
 function renderTeach() {
-  $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>教室代碼 ${roomFor(i)}</small></div></div>
+  $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>${roomFor(i) ? '教室代碼 ' + roomFor(i) : '新學生：請登出再登入老師帳號'}</small></div></div>
     <select data-lv="${i}">${C.map(l => `<option value="${l.key}" ${l.key === (LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select>
     <select data-n="${i}">${lvOf(LS.get('tlv' + i, r.lv)).lessons.map((L, n) => `<option value="${n}" ${n === LS.get('tn' + i, 0) ? 'selected' : ''}>第 ${n + 1} 課・${esc(L.title)}</option>`).join('')}</select>
-    <button class="btn pri" data-go="${i}">進入教室，等待學生</button></div>`).join('');
+    <button class="btn pri" data-go="${i}" ${roomFor(i) ? '' : 'disabled'}>進入教室，等待學生</button></div>`).join('');
 }
 $('#tgrid').addEventListener('change', e => { const t = e.target; if (t.dataset.lv != null) { LS.set('tlv' + t.dataset.lv, t.value); LS.set('tn' + t.dataset.lv, 0); renderTeach(); } if (t.dataset.n != null) LS.set('tn' + t.dataset.n, +t.value); });
 $('#tgrid').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const i = +b.dataset.go; const r = ROSTER[i];
@@ -541,6 +542,8 @@ async function pbk(u, p) {
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function showLogin() { $('#home').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(() => $('#lgU').focus(), 50); }
 function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.remove('hide');
+  if (ROLE === 'darnell') { profiles = [{name: 'Darnell', lv: LS.get('dlv', 'a1')}]; cur = 0; homeLv = profiles[0].lv; } // 學生帳號只看到自己
+  document.body.classList.toggle('is-student', ROLE === 'darnell');
   document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher'); renderHome(); if (ROLE === 'teacher') renderTeach(); }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);

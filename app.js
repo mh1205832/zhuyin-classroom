@@ -66,7 +66,13 @@ $('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
 $('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
-$$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); });
+$$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); if (b.dataset.tab === 'hw') renderHw(); });
+function renderHw() { const sel = $('#hwLv'); const lk = sel.value || homeLv;
+  sel.innerHTML = C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('');
+  const L = lvOf(lk); const pr = prog(profiles[cur].name, lk);
+  $('#hwGrid').innerHTML = L.lessons.map((x, n) => `<button class="hwc" data-n="${n}"><b>${n + 1}</b><span>${esc(x.title)}</span>${pr[n] ? '✅' : ''}<i>🖨️</i></button>`).join(''); }
+$('#hwLv').onchange = renderHw;
+$('#hwGrid').onclick = e => { const b = e.target.closest('.hwc'); if (b) printSheet($('#hwLv').value, +b.dataset.n); };
 const nextOf = () => { const pr = prog(profiles[cur].name, homeLv); const n = lvOf(homeLv).lessons.findIndex((_, i) => !pr[i]); return n < 0 ? 0 : n; };
 $('#goSolo').onclick = () => enterRoom({role: 'solo', lv: homeLv, n: nextOf()});
 $('#goLive').onclick = () => linkDialog(profiles[cur].name, homeLv, nextOf(), true);
@@ -208,6 +214,7 @@ $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-a
   if (S.role === 'student' && S.lockClick) { popCard(sImg('🙌'), '先聽老師說喔'); return; }
   const a = b.dataset.act.split(':'); if (a.length > 2) a[1] = a.slice(1).join(':');
   if (a[0] === 'say') { speak(a[1], b); b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); net({t: 'say', x: a[1]}); return; }
+  if (a[0] === 'print') { printSheet(); return; }
   if (a[0] === 'hw') { const t = ($('#hwText') || {}).value || ''; if (!t.trim()) return; S.hw = t.trim(); net({t: 'hw', x: S.hw, name: S.name}); chatMsg(S.name, '交作業：' + S.hw, true); popCard(sImg('✅'), lvOf(S.lv).adult ? 'Sent!' : '作業交出去囉！'); SFX.star(); return; }
   if (a[0] === 'score') { if (isT()) scoreDlg(); else net({t: 'chat', name: S.name, x: '老師，請幫我評分 🙋'}); return; }
   if (a[0] === 'nextLesson') { const L = lvOf(S.lv); if (S.n < 39) loadLesson(S.lv, S.n + 1); else { const li = C.indexOf(L); if (C[li + 1]) loadLesson(C[li + 1].key, 0); } return; }
@@ -368,6 +375,10 @@ function confirmLeave() { return true; }
 function leave() { $('#stampPop').classList.add('hide'); S.tool = 'hand'; try { peer && peer.destroy(); } catch (e) {} peer = null; conns = []; stopCam(); $('#room').classList.add('hide'); $('#home').classList.remove('hide'); history.replaceState(null, '', location.pathname); homeLv = profiles[cur].lv; renderHome(); }
 $('#rZy').onclick = () => { const on = !document.body.classList.toggle('nozy'); $('#rZy').setAttribute('aria-pressed', on); net({t: 'zy', on}); };
 $('#rSnd').setAttribute('aria-pressed', sndOn); $('#rSnd').onclick = () => { sndOn = !sndOn; LS.set('snd', sndOn); $('#rSnd').setAttribute('aria-pressed', sndOn); if (!sndOn && window.speechSynthesis) speechSynthesis.cancel(); };
+/* 列印練字單：本課的生字＋詞語＋抄寫句子，A4，可存成 PDF */
+function printSheet(lk, n) { const L = lvOf(lk || S.lv); n = n == null ? S.n : n; const pool = L.lessons.flatMap(x => x.w).filter(w => w.t.some(t => t[1])); window.ADULT = L.adult;
+  const wp = Sl.build(L, L.lessons[n], n, pool).find(p => p.kind === 'write'); window.Worksheet && Worksheet.open(L, L.lessons[n], n, wp ? wp.items : [{t: L.lessons[n].focus.replace(/\s/g, '')}]); }
+$('#rPrint').onclick = () => printSheet();
 /* 全螢幕：支援的瀏覽器用真正全螢幕；iPhone Safari 等不支援時改用「專注模式」（藏起上方列與側欄） */
 function setFocus(on) { document.body.classList.toggle('focus', on); let x = $('#focusX'); if (!x) { document.body.insertAdjacentHTML('beforeend', '<button id="focusX" class="hide">✕ 離開專注模式</button>'); x = $('#focusX'); x.onclick = () => setFocus(false); }
   x.classList.toggle('hide', !on); setTimeout(sizeStage, 30); }

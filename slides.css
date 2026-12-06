@@ -162,9 +162,9 @@ body.adult .flc .fe{color:#0E7C66}
 .ts-list div{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:14px;background:#EFFBF5}
 .ts-list div.n{background:#FFF0EF}.ts-list span{font-family:var(--num);color:var(--soft);font-size:18px}
 .ts-list small{font-size:18px;color:var(--soft)}
-.hw{display:flex;align-items:center;gap:12px;margin-top:16px;padding:10px 16px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px var(--line);max-width:1100px}
-.hw b{font-size:22px;white-space:nowrap}.hw span{font-size:16px;color:var(--soft);max-width:220px;text-align:left}
-.hw textarea{flex:1;min-width:320px;font:24px var(--kai);border:2px solid var(--line);border-radius:14px;padding:6px 10px;resize:none}
+.hw{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:16px;padding:10px 16px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px var(--line);max-width:1100px}
+.hw b{font-size:22px;white-space:nowrap}.hw span{font-size:18px;color:var(--soft);flex:1 1 calc(100% - 180px);min-width:0;text-align:left;line-height:2}
+.hw textarea{flex:1 1 300px;min-width:240px;font:24px var(--kai);border:2px solid var(--line);border-radius:14px;padding:6px 10px;resize:none}
 .sl-end .end-dou{width:120px}.sl-end h1{font-size:50px}
 
 .spk-ic{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;box-shadow:0 3px 0 #d79d12}
@@ -235,3 +235,9 @@ body.adult .flc .fe{color:#0E7C66}
 
 .rl-pic.art{width:210px;height:170px;padding:4px;background:#fff}.rl-pic.art img{width:100%;height:100%;object-fit:contain}
 .rd.many .rl-pic.art{width:170px;height:130px}.rd.many .rl-pic.art img{width:100%;height:100%}
+/* 看筆順／描寫／自己寫：做成明顯的大按鈕 */
+.wr-modes{gap:10px}
+.wr-modes button{min-height:64px;padding:6px 20px;font-size:26px;border:2px solid #C9D3E1;background:#F3F6FB;box-shadow:0 3px 0 #C9D3E1}
+.wr-modes button[aria-pressed=true]{border-color:transparent;box-shadow:0 3px 0 #2D6FD0}
+.wr-modes button:active{transform:translateY(2px);box-shadow:none}
+.hw .btn{flex:0 0 auto;white-space:nowrap}

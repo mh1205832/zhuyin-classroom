@@ -136,10 +136,47 @@ body.adult .flc .fe{color:#0E7C66}
 .end-dou{width:180px;animation:flt 2.4s ease-in-out infinite}
 .sl-end h1{font-size:60px;margin:6px 0 0}.sl-end p{font-size:24px;color:var(--soft);margin:6px 0 12px}
 .end-w{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1000px}
-.end-w span{display:flex;align-items:center;gap:6px;padding:6px 16px 6px 8px;border-radius:99px;background:#fff;box-shadow:0 0 0 2px var(--line);font-family:var(--kai);font-size:30px}
+.end-w span.x{display:flex;align-items:center;gap:6px;padding:6px 16px 6px 8px;border-radius:99px;background:#fff;box-shadow:0 0 0 2px var(--line);font-family:var(--kai);font-size:30px}
 .end-w img{width:44px;height:44px}
 .end-fb{margin:16px 0 0;font-family:var(--kai);font-size:30px;max-width:900px}
 .end-fb .s{color:#F5B400;font-size:36px}
 .end-acts{display:flex;gap:16px;margin-top:20px}.end-acts .btn{height:60px;font-size:24px;padding:0 30px}
 /* ink items */
 .ink-txt{position:absolute;z-index:6;font-family:var(--kai);font-size:40px;border:2px dashed var(--lv);background:rgba(255,255,255,.9);padding:4px 8px;min-width:200px;outline:none;border-radius:8px}
+
+.cv-scene{position:absolute;right:70px;top:80px;width:470px;height:470px;border-radius:44px;overflow:hidden;transform:rotate(3deg);box-shadow:0 30px 60px -20px rgba(0,0,0,.35);border:10px solid #fff}
+.cv-scene img{width:100%;height:100%;object-fit:cover}
+.sl-cover .cv-img{right:40px;top:440px;width:200px;height:200px;z-index:2}
+.sl-cover .cv-dou{right:auto;left:640px;bottom:70px;width:150px}
+.cv-tx{width:560px}
+.rdw{display:flex;align-items:center;gap:40px;justify-content:center}
+.rd-sc{width:330px;height:330px;object-fit:cover;border-radius:34px;border:8px solid #fff;box-shadow:0 20px 40px -18px rgba(0,0,0,.3);flex:none}
+.rdw .rd{flex:1;align-items:flex-start}
+.rdw .rl{text-align:left}
+.rdw .rd .rl{font-size:56px}.rdw .rd.many .rl{font-size:42px}
+.gm-q em,.opt em{font-style:normal;font-family:var(--kai);font-size:42px}
+.opt .mline{font-size:30px;font-family:var(--ui);font-weight:700;text-align:center}
+.ts-r{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ts-score{font-family:var(--num);font-size:40px;color:var(--soft)}.ts-score b{font-size:110px;color:var(--lv)}
+.ts-list{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;font-size:24px;font-family:var(--kai)}
+.ts-list div{display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:14px;background:#EFFBF5}
+.ts-list div.n{background:#FFF0EF}.ts-list span{font-family:var(--num);color:var(--soft);font-size:18px}
+.ts-list small{font-size:18px;color:var(--soft)}
+.hw{display:flex;align-items:center;gap:12px;margin-top:16px;padding:10px 16px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px var(--line);max-width:1100px}
+.hw b{font-size:22px;white-space:nowrap}.hw span{font-size:16px;color:var(--soft);max-width:220px;text-align:left}
+.hw textarea{flex:1;min-width:320px;font:24px var(--kai);border:2px solid var(--line);border-radius:14px;padding:6px 10px;resize:none}
+.sl-end .end-dou{width:120px}.sl-end h1{font-size:50px}
+
+.spk-ic{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;box-shadow:0 3px 0 #d79d12}
+.spk-ic .ico{width:24px;height:24px}
+.wcard,.mini,.symcard,.tzg,.idc,.flc{position:relative}
+.mini{padding-right:64px}.mini .spk-ic{top:50%;transform:translateY(-50%);width:38px;height:38px}
+.mw{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.en{display:block;font-family:var(--ui);font-size:20px;font-weight:600;color:#3D8BFD;letter-spacing:.01em}
+.wcard .en{font-size:22px}.cc-w .en{font-size:16px;text-align:center}
+.rl-ic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--sun);color:#3a2a00;vertical-align:middle;margin-right:14px;box-shadow:0 3px 0 #d79d12}
+.rl-ic .ico{width:28px;height:28px}
+.end-w button{display:flex;align-items:center;gap:6px;padding:6px 16px 6px 8px;border-radius:99px;background:#fff;box-shadow:0 0 0 2px var(--line);font-family:var(--kai);font-size:30px}
+.end-w button small{font:600 15px var(--ui);color:#3D8BFD}
+.cv-en{font-family:var(--ui)!important;font-size:22px!important;color:#3D8BFD!important;font-weight:600}
+.mw>span:first-child{white-space:nowrap}.mini{font-size:38px}

@@ -94,7 +94,7 @@
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
   }
   function open(id) {
-    data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c);
+    data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${window.GICON ? GICON(g.t.k) : g.t.ic}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
     const syms = [...g.g.s].filter(s => SY[s]); tip(g.t.tip); dou('run');
     (ENG[g.t.k] || ENG.listen)(stg, syms);

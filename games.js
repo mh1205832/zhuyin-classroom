@@ -25,23 +25,24 @@
     {k: 'g5', name: 'ㄓㄔㄕㄖ', s: 'ㄓㄔㄕㄖ', c: '#8A5CF6'}, {k: 'g6', name: 'ㄗㄘㄙ', s: 'ㄗㄘㄙ', c: '#E0457B'},
     {k: 'g7', name: 'ㄧㄨㄩ', s: 'ㄧㄨㄩ', c: '#0EA5A4'}, {k: 'g8', name: 'ㄚㄛㄜㄝ', s: 'ㄚㄛㄜㄝ', c: '#F59E0B'},
     {k: 'g9', name: 'ㄞㄟㄠㄡ', s: 'ㄞㄟㄠㄡ', c: '#6366F1'}, {k: 'g10', name: 'ㄢㄣㄤㄥㄦ', s: 'ㄢㄣㄤㄥㄦ', c: '#14B8A6'},
-    {k: 'all', name: '全部大挑戰', s: 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ', c: '#22263A'}];
+    {k: 'all', name: '全部大挑戰', en: 'Big Challenge', s: 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ', c: '#22263A'}];
   const TYPES = [
-    {k: 'match', name: '翻翻記憶卡', ic: '🃏', tip: '翻兩張，找出一樣的符號和圖'},
-    {k: 'listen', name: '聽聽選選', ic: '👂', tip: '聽聲音，點出對的符號'},
-    {k: 'mole', name: '打地鼠', ic: '🔨', tip: '只打有目標符號的地鼠'},
-    {k: 'bubble', name: '戳泡泡', ic: '🫧', tip: '戳破有目標符號的泡泡'},
-    {k: 'pic', name: '看圖找開頭', ic: '🖼️', tip: '這個東西是哪個注音開頭？'},
-    {k: 'simon', name: '記憶接龍', ic: '🧠', tip: '記住亮起來的順序，再照著按'},
-    {k: 'order', name: '排排隊', ic: '🚂', tip: '照ㄅㄆㄇㄈ的順序點'},
-    {k: 'flash', name: '對不對快問快答', ic: '⚡', tip: '聽聲音，看符號，對就按⭕'},
-    {k: 'spot', name: '躲貓貓', ic: '🙈', tip: '記住符號躲在哪一格'},
-    {k: 'catch', name: '接星星', ic: '🌟', tip: '接住掉下來的目標符號'}];
+    {k: 'match', en: 'Memory Match', name: '翻翻記憶卡', ic: '🃏', tip: '翻兩張，找出一樣的符號和圖'},
+    {k: 'listen', en: 'Listen & Pick', name: '聽聽選選', ic: '👂', tip: '聽聲音，點出對的符號'},
+    {k: 'mole', en: 'Whack-a-Mole', name: '打地鼠', ic: '🔨', tip: '只打有目標符號的地鼠'},
+    {k: 'bubble', en: 'Pop the Bubbles', name: '戳泡泡', ic: '🫧', tip: '戳破有目標符號的泡泡'},
+    {k: 'pic', en: 'Picture Sounds', name: '看圖找開頭', ic: '🖼️', tip: '這個東西是哪個注音開頭？'},
+    {k: 'simon', en: 'Memory Chain', name: '記憶接龍', ic: '🧠', tip: '記住亮起來的順序，再照著按'},
+    {k: 'order', en: 'Line Up', name: '排排隊', ic: '🚂', tip: '照ㄅㄆㄇㄈ的順序點'},
+    {k: 'flash', en: 'True or False', name: '對不對快問快答', ic: '⚡', tip: '聽聲音，看符號，對就按⭕'},
+    {k: 'spot', en: 'Hide & Seek', name: '躲貓貓', ic: '🙈', tip: '記住符號躲在哪一格'},
+    {k: 'catch', en: 'Catch the Stars', name: '接星星', ic: '🌟', tip: '接住掉下來的目標符號'}];
   const PLAN = {g1: 'match listen mole bubble pic simon order flash spot catch', g2: 'match listen mole bubble pic simon order flash', g3: 'match listen mole bubble pic flash',
     g4: 'match listen mole bubble pic flash', g5: 'match listen mole bubble pic flash', g6: 'match listen mole bubble pic flash', g7: 'match listen bubble pic spot',
     g8: 'match listen bubble pic catch', g9: 'match listen bubble pic catch', g10: 'match listen bubble pic catch', all: 'listen mole bubble pic simon flash spot catch'};
   const GAMES = []; GROUPS.forEach(g => PLAN[g.k].split(' ').forEach(t => GAMES.push({id: g.k + '-' + t, g, t: TYPES.find(x => x.k === t)})));
-  const LSG = {get() { try { return JSON.parse(localStorage.getItem('zyxt_gstars') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('zyxt_gstars', JSON.stringify(v)); } catch (e) {} }};
+  const gKey = () => { let n = ''; try { n = (window.GAPI && GAPI.who && GAPI.who().name) || ''; } catch (e) {} return 'zyxt_gstars' + (n ? '_' + n : ''); }; // 每個學生各自的星星
+  const LSG = {get() { try { return JSON.parse(localStorage.getItem(gKey()) || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(gKey(), JSON.stringify(v)); } catch (e) {} }};
 
   /* ---------- 遊戲區首頁 ---------- */
   function renderHub(box) {
@@ -49,10 +50,10 @@
     let rec = []; try { const w = G().who && G().who(); if (w) { const f = w.next && w.next.focus; const grp = (f && GROUPS.find(g => g.k !== 'all' && g.s.includes(f))) || (w.lv === 'k' ? GROUPS[0] : GROUPS[GROUPS.length - 1]);
       const pool = GAMES.filter(x => x.g === grp); rec = pool.filter(x => (st[x.id] || 0) < 3).slice(0, 3); if (rec.length < 3) rec = rec.concat(pool.filter(x => !rec.includes(x))).slice(0, 3);
       rec.__why = f ? `配合下一課「${f}」` : '配合目前進度'; rec.__name = w.name; } } catch (e) {}
-    const recHTML = rec.length ? `<div class="rec-h">⭐ 推薦給${esc(rec.__name || '你')}・${esc(rec.__why)}</div><div class="gz-row gz-rec">${rec.map(x => `<button class="gz-card big ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${x.g.c}">${st[x.id] ? `<span class="gz-ok">✓ ${st[x.id] === 3 ? '完美' : '完成'}</span>` : '<span class="gz-ok new">推薦</span>'}<span class="ic">${x.t.ic}</span><b>${x.t.name}</b><small>${x.g.name}</small></button>`).join('')}</div>` : '';
-    box.innerHTML = recHTML + `<div class="gz-top"><b>🎮 ${GAMES.length} 款注音小遊戲</b><span>已拿到 ⭐ ${total} / ${GAMES.length * 3}</span></div>` +
-      GROUPS.map(g => `<div class="gz-grp"><h3 style="--c:${g.c}"><span>${g.name}</span></h3><div class="gz-row">${GAMES.filter(x => x.g === g).map(x =>
-        `<button class="gz-card ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${g.c}">${st[x.id] ? `<span class="gz-ok">✓ ${st[x.id] === 3 ? '完美' : '完成'}</span>` : ''}<span class="ic">${x.t.ic}</span><b>${x.t.name}</b><small>${'★'.repeat(st[x.id] || 0)}${'☆'.repeat(3 - (st[x.id] || 0))}</small></button>`).join('')}</div></div>`).join('');
+    const recHTML = rec.length ? `<div class="rec-h">推薦給${esc(rec.__name || '你')}・${esc(rec.__why)}</div><div class="gz-row gz-rec">${rec.map(x => `<button class="gz-card big ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${x.g.c}">${st[x.id] ? `<span class="gz-ok">✓ ${st[x.id] === 3 ? '完美' : '完成'}</span>` : '<span class="gz-ok new">推薦</span>'}<span class="ic">${window.GICON ? GICON(x.t.k) : x.t.ic}</span><b>${x.t.name}</b><em class="gz-en">${x.t.en}</em><small>${x.g.name}</small></button>`).join('')}</div>` : '';
+    box.innerHTML = recHTML + `<div class="gz-top"><b><svg class="ico"><use href="#i-game"/></svg> ${GAMES.length} 款注音小遊戲 <em class="gz-en">${GAMES.length} Zhuyin Games</em></b><span>已拿到 ⭐ ${total} / ${GAMES.length * 3}</span></div>` +
+      GROUPS.map(g => `<div class="gz-grp"><h3 style="--c:${g.c}"><span>${g.name}</span>${g.en ? `<em class="gz-en">${g.en}</em>` : ''}</h3><div class="gz-row">${GAMES.filter(x => x.g === g).map(x =>
+        `<button class="gz-card ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${g.c}">${st[x.id] ? `<span class="gz-ok">✓ ${st[x.id] === 3 ? '完美' : '完成'}</span>` : ''}<span class="ic">${window.GICON ? GICON(x.t.k) : x.t.ic}</span><b>${x.t.name}</b><em class="gz-en">${x.t.en}</em><small>${'★'.repeat(st[x.id] || 0)}${'☆'.repeat(3 - (st[x.id] || 0))}</small></button>`).join('')}</div></div>`).join('');
     box.onclick = e => { const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };
   }
 
@@ -88,13 +89,13 @@
     const g = cur; const stg = $('#gameOv .go-stage');
     stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
       <h2>${stars === 3 ? '太厲害了！全部答對！' : stars === 2 ? '好棒！再玩一次拿三顆星！' : '完成了！多練幾次會更快喔！'}</h2>
-      <div class="go-btns"><button class="go-b" data-x="again">🔁 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">回遊戲區</button></div></div>`;
+      <div class="go-btns"><button class="go-b" data-x="again"><svg class="gi"><use href="#i-undo"/></svg> 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">回遊戲區</button></div></div>`;
     say(stars === 3 ? '太厲害了，全部答對' : '完成了，好棒');
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
   }
   function open(id) {
     data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c);
-    o.querySelector('.go-t').textContent = `${g.t.ic} ${g.t.name}・${g.g.name}`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
+    o.querySelector('.go-t').innerHTML = `<span class="go-ic">${window.GICON ? GICON(g.t.k) : g.t.ic}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
     const syms = [...g.g.s].filter(s => SY[s]); tip(g.t.tip);
     (ENG[g.t.k] || ENG.listen)(stg, syms);
   }
@@ -116,20 +117,20 @@
         if (ca.s === c.s && ca.k !== c.k) { found++; later(() => { good(a); good(b); a.classList.add('done'); b.classList.add('done'); score(`配對 ${found} / ${use.length}`); if (found === use.length) later(() => finish(miss, use.length), 700); }, 350); }
         else { miss++; lock = true; later(() => { bad(b); a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 900); } };
     },
-    listen(stg, syms) { quiz(stg, syms, 8, (s, opts) => ({q: `<button class="gq-spk">🔊</button><p>聽一聽，是哪一個？</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: SY[s].say})); },
+    listen(stg, syms) { quiz(stg, syms, 8, (s, opts) => ({q: `<button class="gq-spk"><svg class="gi"><use href="#i-spk"/></svg></button><p>聽一聽，是哪一個？</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: SY[s].say})); },
     pic(stg, syms) { let w = null; quiz(stg, syms, 8, (s, opts) => ({q: `<img class="gq-img" src="${img(w)}" alt=""><p>${esc(wtxt(w))}　${SY[s].head ? '是哪個注音開頭？' : '裡面有哪個注音？'}</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: wtxt(w)}),
       s => { w = SY[s].words[rnd(SY[s].words.length)]; return SY[s].zs ? SY[s].zs(w) : ''; }); },
     flash(stg, syms) { // 對不對
       let r = 0, miss = 0; const N = 10;
       const next = () => { if (r >= N) return finish(miss, N); const s = syms[rnd(syms.length)]; const yes = Math.random() < .5; const show = yes ? s : pick(syms.filter(x => x !== s).concat(syms.length < 2 ? ['ㄚ'] : []), 1)[0];
-        stg.innerHTML = `<div class="gf"><button class="gq-spk">🔊</button><div class="gf-sym">${show}</div><div class="gf-btns"><button class="gf-y">⭕ 對</button><button class="gf-n">❌ 不對</button></div></div>`; score(`第 ${r + 1} / ${N} 題`); say(SY[s].say);
-        stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(SY[s].say); const y = e.target.closest('.gf-y'), n = e.target.closest('.gf-n'); if (!y && !n) return;
+        stg.innerHTML = `<div class="gf"><button class="gq-spk"><svg class="gi"><use href="#i-spk"/></svg></button><div class="gf-sym">${show}</div><div class="gf-btns"><button class="gf-y"><svg class="gi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/></svg> 對</button><button class="gf-n"><svg class="gi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> 不對</button></div></div>`; score(`第 ${r + 1} / ${N} 題`); say(SY[s].say);
+        stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(SY[s].say); const y = e.target.closest('.gf-y'), n = e.target.closest('.gf-n'); if (!y && !n) return; stg.onclick = e2 => { if (e2.target.closest('.gq-spk')) say(SY[s].say); }; // 一題只算一次
           if ((y && yes) || (n && !yes)) { good(y || n); r++; later(next, 650); } else { miss++; bad(y || n); tip(yes ? `這就是 ${s}！` : `這是 ${show}，不是 ${s}`); r++; later(next, 1300); } }; };
       next();
     },
     mole(stg, syms) { // 打地鼠
       const target = syms[rnd(syms.length)]; let hit = 0, miss = 0, left = 25; const N = 8;
-      stg.innerHTML = `<div class="gw-head">要打 <b>${target}</b>　<button class="gq-spk">🔊</button></div><div class="gw-grid">${Array.from({length: 9}, (_, i) => `<div class="gw-hole" data-i="${i}"><button class="gw-mole"><b></b></button></div>`).join('')}</div>`;
+      stg.innerHTML = `<div class="gw-head">要打 <b>${target}</b>　<button class="gq-spk"><svg class="gi"><use href="#i-spk"/></svg></button></div><div class="gw-grid">${Array.from({length: 9}, (_, i) => `<div class="gw-hole" data-i="${i}"><button class="gw-mole"><b></b></button></div>`).join('')}</div>`;
       say(SY[target].say); score(`打中 0 / ${N}`);
       const holes = [...stg.querySelectorAll('.gw-hole')];
       countdown(stg, () => { timebar(stg, left); every(() => { const free = holes.filter(h => !h.classList.contains('up')); if (!free.length) return; const h = free[rnd(free.length)]; const isT = Math.random() < .45; const s = isT ? target : pick(syms.filter(x => x !== target).concat(['ㄚ', 'ㄧ'].filter(x => x !== target)), 1)[0];
@@ -187,7 +188,7 @@
   }
   function float(stg, syms, dir) {
     const target = syms[rnd(syms.length)]; let hit = 0, miss = 0, left = 30; const N = 8;
-    stg.innerHTML = `<div class="gw-head">${dir === 'up' ? '戳破' : '接住'} <b>${target}</b>　<button class="gq-spk">🔊</button></div><div class="gb-field ${dir}"></div>`;
+    stg.innerHTML = `<div class="gw-head">${dir === 'up' ? '戳破' : '接住'} <b>${target}</b>　<button class="gq-spk"><svg class="gi"><use href="#i-spk"/></svg></button></div><div class="gb-field ${dir}"></div>`;
     const field = stg.querySelector('.gb-field'); say(SY[target].say); score(`${hit} / ${N}`);
     countdown(stg, () => { timebar(stg, left); every(() => { const isT = Math.random() < .45; const s = isT ? target : pick(syms.filter(x => x !== target).concat(['ㄚ', 'ㄨ'].filter(x => x !== target)), 1)[0];
       const b = document.createElement('button'); b.className = 'gb-b'; b.dataset.s = s; b.innerHTML = `<span class="wob"><b>${s}</b></span>`; const size = 90 + rnd(40);

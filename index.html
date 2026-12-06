@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=39">
+<link rel="stylesheet" href="slides.css?v=40">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -142,7 +142,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
 <div id="home" class="hide">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 200 200"><use href="#dou"/></svg>字遊小學堂</div>
-    <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="records">學習紀錄</button><button data-tab="hw">功課區</button><button data-tab="games">🎮 遊戲區</button></nav>
+    <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="games">🎮 遊戲區</button><button data-tab="hw">功課區</button><button data-tab="records">學習紀錄</button></nav>
     <div class="sp"></div>
     <button class="btn tonly-home" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button><button class="btn" id="logout">登出</button>
   </header>
@@ -344,6 +344,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
   #tbarL .sp{flex:1}
   #room.has-l .tbar [data-tool=move],#room.has-l .tbar [data-tool=hl],#room.has-l .tbar [data-tool=line],#room.has-l .tbar [data-tool=circle],#room.has-l .tbar [data-tool=rect]{display:inline-flex!important}
   #room.has-l #swatches .sw:nth-child(n+4){display:block}#room.has-l #swatches .sw:nth-child(n+7){display:none}#room.has-l #swatches{flex-wrap:wrap;justify-content:center;width:76px}
+  #room.has-l .tbar{grid-template-rows:repeat(5,auto) auto 1fr auto;height:100%}#room.has-l .tbar .pg{grid-row:-2;align-self:end;margin-bottom:4px}#room.has-l .tbar .pg #pgN{font-size:13px;font-weight:800}
 }
 
 /* ===== 遊戲區 ===== */
@@ -359,6 +360,10 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 @keyframes gzb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(6deg)}}
 #gameOv{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--c) 18%,#fff),#FFF8EE 60%);font-family:var(--ui,system-ui)}
 #gameOv.on{display:flex}
+.go-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.go-bg i{position:absolute;font-style:normal;font-size:calc(34px + var(--i) * 4px);opacity:.35;left:calc(var(--i) * 12.5%);top:calc(12% + (var(--i) * 37 % 70) * 1%);animation:gbgf calc(14s + var(--i) * 3s) ease-in-out infinite alternate;animation-delay:calc(var(--i) * -2s)}
+@keyframes gbgf{from{transform:translate(-30px,0) rotate(-6deg)}to{transform:translate(60px,-40px) rotate(8deg)}}
+.go-bar,.go-stage,.go-dou,.go-tip{position:relative;z-index:1}.go-dou{position:absolute}.go-tip{position:absolute}
 .go-bar{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--c);color:#fff}
 .go-x{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:22px;font-weight:900}.go-t{font-size:20px;flex:1}.go-sc{font-weight:800;font-size:18px;background:rgba(0,0,0,.18);padding:4px 12px;border-radius:99px}
 .go-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
@@ -402,7 +407,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .gb-b.popd{animation:bpop .3s forwards!important}@keyframes bpop{to{transform:scale(1.6);opacity:0}}
 .gf{display:flex;flex-direction:column;align-items:center;gap:20px}.gf-sym{font-family:var(--kai,serif);font-size:min(30vmin,190px);line-height:1;animation:gin .4s}
 .gf-btns{display:flex;gap:24px}.gf-btns button{padding:16px 34px;border-radius:24px;font-size:30px;font-weight:900;background:#fff;box-shadow:0 0 0 4px #EADFCC,0 8px 0 #EADFCC}
-.gs-msg,.gp-msg{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:24px;font-weight:900}.gp-msg b{font-family:var(--kai,serif);font-size:40px;color:var(--c)}
+.gs-msg{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:24px;font-weight:900}.gp-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}.gp-msg{font-size:24px;font-weight:900;min-height:44px;display:flex;align-items:center;gap:6px}.gp-c.found{box-shadow:0 0 0 4px #21B07A,0 7px 0 #21B07A}.gp-msg b{font-family:var(--kai,serif);font-size:40px;color:var(--c)}
 .gs-pads{display:grid;grid-template-columns:repeat(2,min(28vmin,180px));gap:18px;margin-top:40px}
 .gs-pad{aspect-ratio:1;border-radius:30px;font-family:var(--kai,serif);font-size:min(16vmin,96px);color:#fff;background:hsl(var(--h) 75% 58%);box-shadow:0 8px 0 hsl(var(--h) 60% 42%);opacity:.75;transition:.15s}
 .gs-pad.lit{opacity:1;transform:scale(1.08);filter:brightness(1.25);box-shadow:0 0 30px hsl(var(--h) 90% 60%),0 8px 0 hsl(var(--h) 60% 42%)}
@@ -410,7 +415,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .go-line .slot.on{border:3px solid var(--c);color:#22263A;background:#fff;animation:gin .3s}
 .go-pile{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;max-width:700px;margin-top:60px}
 .go-tile{width:min(20vmin,120px);height:min(20vmin,120px);border-radius:24px;background:#fff;font-family:var(--kai,serif);font-size:min(12vmin,70px);transform:rotate(var(--r));box-shadow:0 0 0 4px #EADFCC,0 7px 0 #EADFCC}.go-tile:disabled{visibility:hidden}
-.gp-grid{display:grid;grid-template-columns:repeat(3,min(22vmin,140px));gap:12px;margin-top:50px}
+.gp-grid{display:grid;grid-template-columns:repeat(3,min(20vmin,130px));gap:12px}
 .gp-c{aspect-ratio:1;border-radius:22px;background:#fff;box-shadow:0 0 0 4px #EADFCC,0 7px 0 #EADFCC}.gp-c b{font-family:var(--kai,serif);font-size:min(12vmin,72px);transition:.3s}.gp-c b.hid{opacity:0;transform:scale(.3)}
 .go-end{text-align:center}.go-end h2{font-size:30px;margin:10px 0 20px}.go-stars span{font-size:min(18vmin,110px);color:#ddd;display:inline-block}.go-stars span.on{color:#FFC63A;animation:gstar .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes gstar{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
@@ -580,14 +585,14 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
-<script src="lessons.js?v=39"></script>
-<script src="scenes.js?v=39"></script>
+<script src="lessons.js?v=40"></script>
+<script src="scenes.js?v=40"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=39"></script>
-<script src="print.js?v=39"></script>
-<script src="slides.js?v=39"></script>
-<script src="games.js?v=39"></script>
-<script src="app.js?v=39"></script>
+<script src="writer.js?v=40"></script>
+<script src="print.js?v=40"></script>
+<script src="slides.js?v=40"></script>
+<script src="games.js?v=40"></script>
+<script src="app.js?v=40"></script>
 </body>
 </html>

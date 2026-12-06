@@ -56,8 +56,8 @@
     ws.forEach((w, k) => { const tx = Games.wtxt(w);
       scenes.push([t, () => { show(`<img class="vo-pic pop" src="${Games.img(w)}" alt=""><div class="vo-word">${esc(tx)}</div><div class="vo-hint">${sym} ～ ${esc(tx)}</div>`, k % 2 ? 'fromL' : 'fromR'); sfx('pop'); jump(); }]);
       scenes.push([t + 500, () => say(tx)]); scenes.push([t + 2300, () => say(tx)]); t += 3800; });
-    scenes.push([t, () => { show(`<div class="vo-title">跟我一起唸！</div><div class="vo-chant">${ws.map(w => `<span>${sym}・${esc(Games.wtxt(w))}</span>`).join('')}</div>`); say(ws.map(w => d.say + '，' + Games.wtxt(w)).join('。')); }]);
-    t += 5200;
+    scenes.push([t, () => { show(`<div class="vo-title">跟我一起唸！</div><div class="vo-chant">${ws.map(w => `<span>${sym}・${esc(Games.wtxt(w))}</span>`).join('')}</div>`); }]); ws.forEach((w, k) => { scenes.push([t + 300 + k * 1700, () => say(d.say)]); scenes.push([t + 1000 + k * 1700, () => say(Games.wtxt(w))]); }); // 注音用錄音、詞語用語音，分開唸才準
+    t += Math.max(5200, 600 + ws.length * 1700);
     scenes.push([t, () => { show(`<div class="vo-big pop">${sym}</div><div class="vo-title">你學會了！🎉</div><button class="btn vo-again">🔁 再看一次</button>`); sfx('win'); G().burst && G().burst(40); jump();
       const s = seen(); s[sym] = 1; try { localStorage.setItem('zyxt_vseen', JSON.stringify(s)); } catch (e) {}
       const a = sc.querySelector('.vo-again'); if (a) a.onclick = () => { stop(); play(sym); }; }]);

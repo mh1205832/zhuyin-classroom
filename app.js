@@ -136,6 +136,14 @@ let ac;
 document.addEventListener('pointerdown', () => { try { if (ac && ac.state !== 'running') ac.resume(); } catch (e) {} }, true); // iPhone 播過語音後音效會被暫停，點一下就叫醒
 /* iPhone 靜音鍵打開時，網頁音效（Web Audio）會沒聲音：改成「播放」模式，再用一段無聲音檔解鎖 */
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+// iPhone：audioSession 設成 playback（為了靜音鍵也有聲音）時，開鏡頭／麥克風會出現 InvalidStateError。
+// 所以每次要開鏡頭、麥克風或錄音之前先切成 play-and-record，全部關掉後再切回 playback。
+try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !navigator.mediaDevices.__zyWrap) {
+  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = async c => { try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    try { return await gum(c); } catch (e) { if (e && e.name === 'InvalidStateError') { try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (x) {} await new Promise(r => setTimeout(r, 300)); return await gum(c); } throw e; } };
+  navigator.mediaDevices.__zyWrap = 1; } } catch (e) {}
+window.zyAudioIdle = () => { try { if (navigator.audioSession && !(window.localStream && localStream.active)) navigator.audioSession.type = 'playback'; } catch (e) {} };
 let unlocked = false; document.addEventListener('pointerdown', () => { if (unlocked) return; unlocked = true; try { const a = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAADgAABm0ALCwsLCwsLDw8PDw8PDxNTU1NTU1NXV1dXV1dXW1tbW1tbW19fX19fX19jo6Ojo6Ojp6enp6enp6erq6urq6urr6+vr6+vr7Pz8/Pz8/P39/f39/f3+/v7+/v7+//////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDaQAAAAAAAAZtL+ircQAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='); a.volume = 0.01; a.play().catch(() => {}); } catch (e) {} }, true);
 function A() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} } return ac; }
 function tone(f, t0, d, type = 'sine', g = .18) { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
@@ -191,9 +199,9 @@ function burst(n = 70) { const fx = $('#fx'); const cols = ['#FF5B4A', '#FFC63A'
     fx.appendChild(d); const dx = (Math.random() - .5) * 300;
     d.animate([{transform: 'translate(0,0) rotate(0)'}, {transform: `translate(${dx}px,${innerHeight + 40}px) rotate(${Math.random() * 900}deg)`}], {duration: 1600 + Math.random() * 1400, easing: 'cubic-bezier(.2,.6,.4,1)'}).onfinish = () => d.remove(); } }
 function popCard(img, text) { const fx = $('#fx'); const c = document.createElement('div');
-  c.style.cssText = 'position:absolute;left:50%;top:44%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 40px;border-radius:32px;background:#fff;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);font:900 44px/1.25 var(--ui);color:var(--ink);max-width:1000px;width:max-content;text-align:center;white-space:normal';
+  c.style.cssText = 'position:absolute;left:50%;top:44%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:clamp(14px,3vw,26px) clamp(18px,4vw,40px);border-radius:clamp(20px,4vw,32px);background:#fff;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);font:900 clamp(20px,5.2vw,44px)/1.25 var(--ui);color:var(--ink);max-width:min(1000px,92vw);width:max-content;text-align:center;white-space:normal';
   const zt = !window.ADULT && window.UIZY && window.UIZY[text];
-  c.innerHTML = `<img src="${img}" style="width:150px;height:150px" alt=""${GFB[img] ? ` onerror="this.onerror=null;this.src='${GFB[img]}'"` : ''}>` + (zt ? `<span class="ptiles">${zt.map(([ch, z]) => z ? `<span class="pt"><span class="pc">${ch}</span>${Sl.zyHTML(z)}</span>` : `<span class="pp">${esc(ch)}</span>`).join('')}</span>` : `<span>${esc(text)}</span>`); fx.appendChild(c);
+  c.innerHTML = `<img src="${img}" style="width:clamp(72px,22vw,150px);height:clamp(72px,22vw,150px)" alt="" onerror="${GFB[img] && !/undefined/.test(GFB[img]) ? `this.onerror=function(){this.style.display='none'};this.src='${GFB[img]}'` : `this.style.display='none'`}">` + (zt ? `<span class="ptiles">${zt.map(([ch, z]) => z ? `<span class="pt"><span class="pc">${ch}</span>${Sl.zyHTML(z)}</span>` : `<span class="pp">${esc(ch)}</span>`).join('')}</span>` : `<span>${esc(text)}</span>`); fx.appendChild(c);
   c.animate([{transform: 'translate(-50%,-50%) scale(.3) rotate(-8deg)', opacity: 0}, {transform: 'translate(-50%,-50%) scale(1.08) rotate(2deg)', opacity: 1, offset: .25}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8}, {transform: 'translate(-50%,-60%) scale(.9)', opacity: 0}], {duration: 1900, easing: 'ease-out'}).onfinish = () => c.remove(); }
 function flyStar() { const r = $('#starImg').getBoundingClientRect(); const s = document.createElement('img'); s.src = sImg('⭐');
   s.style.cssText = 'position:absolute;width:90px;height:90px;left:50%;top:50%'; $('#fx').appendChild(s);
@@ -528,7 +536,7 @@ function onMsg(m) {
     case 'state': S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
       $('#starN').textContent = S.stars; S.page = m.page; document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
     case 'go': loadLesson(m.lv, m.n, false, m.page || 0); break;
-    case 'zyrec': if (m.d && S.role !== 'teacher' && ROLE !== 'evie') recSave(m.d); break;
+    case 'zyrec': if (m.d && S.role !== 'teacher') recSave(m.d); break; // 麻糬也收老師的示範錄音當預設
     case 'docH': docIn[m.id] = {name: m.name, n: m.n, pages: [], got: 0}; break;
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
@@ -591,7 +599,7 @@ async function setMedia(mic, cam) { if (S.role === 'solo') return; // 自學模�
       if (!ns) { dlg(`<h3>鏡頭／麥克風打不開</h3><p>${msg}</p><button class="btn pri" data-close>知道了</button>`); mediaUI(); return; } }
   }
   if (old) old.getTracks().forEach(t => t.stop());
-  localStream = ns; MED.mic = !!mic; MED.cam = !!cam; mediaUI();
+  localStream = ns; MED.mic = !!mic; MED.cam = !!cam; mediaUI(); if (!ns) setTimeout(() => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }, 200);
   if (ns && ns.getAudioTracks().length) meter(ns, $('#lvlL'));
   conns.filter(c => c.open).forEach(c => callPeer(c.peer));
 }
@@ -638,7 +646,7 @@ function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.
   else { profiles = LS.get('profiles', DEFAULT_PROFILES); cur = Math.max(0, Math.min(LS.get('cur', 0), profiles.length - 1)); homeLv = profiles[cur].lv; }
   document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie'); document.body.classList.toggle('is-parent', ROLE === 'parent');
   document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher');
-  recApply(ROLE === 'evie' ? {} : recLoad());
+  recApply(recLoad()); // 麻糬沒有自己的示範音 → 用媽媽／老師錄的預設示範
   $('#recBtn').classList.toggle('hide', ROLE === 'evie');
   $('#eviePracticeBtn').classList.toggle('hide', ROLE !== 'evie');
   $('#accountName').textContent = ROLE === 'teacher' ? '老師帳號' : ROLE === 'parent' ? '家長帳號' : (profiles[cur] && profiles[cur].name) || '學生帳號';
@@ -745,14 +753,17 @@ function pickDoc(opts) { if (!opts && !isT()) return; const inp = document.creat
 $('#rDoc') && ($('#rDoc').onclick = pickDoc);
 window.GAPI = {stopSpeech: () => { clearTimeout(spkT); try { speechSynthesis.cancel(); } catch (e) {} try { document.querySelectorAll('audio').forEach(a => a.pause()); } catch (e) {} }, SFX, speak: t => speak(t), burst: n => burst(n), sImg, who: () => { const pf = profiles[cur] || {name: '', lv: 'k'}; const lv = lvOf(pf.lv || 'k'); const pr = prog(pf.name, lv.key); const nx = lv.lessons.findIndex((_, i) => !pr[i]); const done = Object.keys(pr).map(Number); return {name: pf.name, lv: lv.key, next: nx < 0 ? null : lv.lessons[nx], doneFocus: done.map(n => lv.lessons[n] && lv.lessons[n].focus)}; }};
 /* ---- 真人錄音：家長／老師錄 37 個注音，之後都播真人的聲音（上課時傳給學生） ---- */
-function recLoad() { if (ROLE === 'evie') return {}; try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
+function recLoad() { try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
 function recApply(R) { const SM = (window.Slides && Slides.SYM) || {}; const Z = {}; Object.keys(R || {}).forEach(k => { if (SM[k]) Z[SM[k]] = R[k]; }); window.ZYA = Z; window.USE_ZYA = Object.keys(Z).length > 0; }
-function recSave(R) { if (ROLE === 'evie') return; try { localStorage.setItem('zyxt_rec', JSON.stringify(R)); } catch (e) { popCard(aImg('😵'), '空間不夠，錄短一點'); } recApply(R); }
+function recSave(R) { try { localStorage.setItem('zyxt_rec', JSON.stringify(R)); } catch (e) { popCard(aImg('😵'), '空間不夠，錄短一點'); } recApply(R); }
 recApply(recLoad());
 function recDialog() { const SM = (window.Slides && Slides.SYM) || {}; const syms = Object.keys(SM); let R = recLoad(), mr = null, chunks = [], curS = null, stopT = null;
   const draw = () => { dlg(`<h3><svg class="ico"><use href="#i-mic"/></svg> 錄注音發音</h3><p style="color:var(--soft)">按 ● 開始錄，念完再按一次（最多 3 秒）。按 ▶ 聽聽看。錄好的格子會變綠色，網站就改播你的聲音。</p>
     <div class="rec-grid">${syms.map(k => `<div class="rec-c ${R[k] ? 'ok' : ''} ${curS === k ? 'on' : ''}" data-s="${k}"><b>${k}</b><div class="r"><button class="rec" data-x="rec">●</button><button data-x="play" ${R[k] ? '' : 'disabled'}>▶</button><button data-x="del" ${R[k] ? '' : 'disabled'}>✕</button></div></div>`).join('')}</div>
-    <p style="margin-top:10px">已錄 ${Object.keys(R).length} / ${syms.length}</p><button class="btn" id="recDone">完成</button>`);
+    <p style="margin-top:10px">已錄 ${Object.keys(R).length} / ${syms.length}　<small style="color:var(--soft)">錄音存在這台裝置，「清除紀錄」不會刪掉它。換裝置可以用匯出／匯入。</small></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="recDone">完成</button><button class="btn ghost" id="recExp" ${Object.keys(R).length ? '' : 'disabled'}>匯出錄音</button><button class="btn ghost" id="recImp">匯入錄音</button></div>`);
+    $('#recExp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(R)], {type: 'application/json'})); a.download = 'zhuyin-recordings.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+    $('#recImp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { const file = f.files[0]; if (!file) return; file.text().then(t => { const d = JSON.parse(t); if (!d || typeof d !== 'object') throw 0; R = Object.assign({}, R, d); recSave(R); draw(); popCard(aImg('✅'), '已匯入 ' + Object.keys(d).length + ' 個錄音'); }).catch(() => popCard(aImg('😵'), '這個檔案不是錄音檔')); }; f.click(); };
     $('#recDone').onclick = () => { if (mr && mr.state === 'recording') mr.stop(); $('#dlg').classList.add('hide'); if (S.role === 'teacher') net({t: 'zyrec', d: R}); };
     $('#dlgBox').querySelector('.rec-grid').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const k = b.closest('[data-s]').dataset.s; const x = b.dataset.x;
       if (x === 'play') { const a = new Audio(R[k]); a.volume = sfxVol; a.play().catch(() => {}); return; }

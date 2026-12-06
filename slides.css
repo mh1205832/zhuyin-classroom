@@ -243,3 +243,5 @@ body.adult .flc .fe{color:#0E7C66}
 .hw .btn{flex:0 0 auto;white-space:nowrap}
 
 .wr-again{margin-left:14px;font-size:24px;padding:10px 22px;background:var(--sun,#FFC63A);border-radius:99px;font-weight:900;box-shadow:0 4px 0 #d79d12;animation:gin2 .4s cubic-bezier(.3,1.5,.5,1)}@keyframes gin2{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.wr-skip{margin-left:12px;font-size:16px;padding:8px 16px;background:#fff;box-shadow:0 0 0 2px #CBD5E1;border-radius:99px;color:var(--soft)}
+.dr-steps{text-align:left;margin:10px 0 6px;padding-left:22px;font-size:17px;line-height:1.6;color:var(--ink)}.dr-steps li{margin:4px 0}.dr-done{margin-top:8px;font-size:18px;padding:10px 22px;background:var(--sun,#FFC63A);border-radius:99px;font-weight:900;box-shadow:0 4px 0 #d79d12}.dr-done.ok{background:#21B07A;color:#fff;box-shadow:0 4px 0 #168a5f}

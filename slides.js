@@ -75,7 +75,7 @@ function build(level, L, li, pool) {
   if (T === 'sym' || T === 'tone' || T === 'spell') {
     const parts = L.focus.split(/\s+/);
     add({kind: 'learn', title: '認一認', hint: '點一點，聽聲音', tool: 'hand', render: () => frame('learn', '認一認', `<div class="lr-sym">${
-      parts.map(p => `<button class="symcard" data-act="say:${esc([...p].map(c => SYM[c] || c).join(''))}"><span style="${[...p].length > 1 ? `font-size:${Math.floor(200 / Math.max(1.4, [...p].length * .8))}px;white-space:nowrap` : ''}">${esc(p)}</span>${IC}</button>`).join('<b class="plus">→</b>')}</div>
+      parts.map(p => `<button class="symcard"${window.Mouth && Mouth.has(p) ? ` data-mouth="${esc(p)}"` : ''} data-act="say:${esc([...p].map(c => SYM[c] || c).join(''))}"><span style="${[...p].length > 1 ? `font-size:${Math.floor(200 / Math.max(1.4, [...p].length * .8))}px;white-space:nowrap` : ''}">${esc(p)}</span>${IC}</button>`).join('<b class="plus">→</b>')}${(() => { const mp = parts[parts.length - 1]; return window.Mouth && Mouth.has(mp) ? Mouth.html(mp, adult, esc([...mp].map(c => SYM[c] || c).join(''))) : ''; })()}</div>
       <div class="lr-row">${W.slice(0, 4).map(w => `<button class="mini" data-act="say:${esc(wordSay(w))}">${w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}<span class="mw"><span>${rb(w.t)}</span>${EN(w)}</span>${IC}</button>`).join('')}</div>`, '點一點，聽聲音')});
   } else if (T === 'char') {
     const chars = L.focus.split(/\s+/).join('').split('').filter(isHan).slice(0, 4);

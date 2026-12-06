@@ -230,3 +230,5 @@ body.adult .flc .fe{color:#0E7C66}
 .wr-say .ico{width:26px;height:26px}
 .wr-foot{display:flex;align-items:center;gap:18px;justify-content:center;min-height:64px}
 .wr-st{font:700 24px var(--ui);color:var(--soft)}
+
+.wr-gl{position:absolute;inset:0;pointer-events:none;z-index:2}.wr-guide{position:absolute;inset:0}

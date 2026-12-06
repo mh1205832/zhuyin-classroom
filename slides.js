@@ -180,7 +180,9 @@ function build(level, L, li, pool) {
 
   // 10 畫畫
   const dw = W.find(w => w.i) || W[0];
-  add({kind: 'draw', title: adult ? 'Draw & label' : '畫一畫', tool: 'pen', render: () => frame('draw', adult ? 'Draw & label' : '畫一畫', `<div class="dr"><div class="dr-p"><b>${adult ? 'Draw it and label it in Chinese:' : Z('請畫出：')}</b><span class="dr-w">${rb(dw.t)}</span>${dw.i ? `<img src="${IMG(dw.i)}" alt="">` : ''}<small>${adult ? 'Use the pen, shapes and stickers' : Z('可以用畫筆、形狀，也可以貼貼紙')}</small></div></div>`, adult ? '' : '畫完給老師看')});
+  add({kind: 'draw', title: adult ? 'Draw & label' : '畫一畫', tool: 'pen', act: (st, a) => { if (a[0] === 'drawdone' && !st.dd) { st.dd = 1; return {win: 1}; } }, render: st => frame('draw', adult ? 'Draw & label' : '畫一畫', `<div class="dr"><div class="dr-p"><b>${adult ? 'Picture this word:' : Z('今天的詞：')}</b><span class="dr-w">${rb(dw.t)}</span>${dw.i ? `<img src="${IMG(dw.i)}" alt="">` : ''}
+      <ol class="dr-steps">${(adult ? ['Draw the scene on the white area with ✏️ (e.g. two friends saying hello).', 'Tap <b>T</b> and type the Chinese word next to your drawing.', 'Say the word out loud, then tap “I’m done”.'] : ['用 ✏️ 在白色的地方，畫出這個詞的樣子。', '按 <b>T</b> 在旁邊寫上這個詞（也可以貼 😊 貼紙）。', '大聲唸一次，再按「畫好了」。']).map(t => `<li>${adult ? t : Z(t.replace(/<[^>]+>/g, '')).replace('T', '<b>T</b>')}</li>`).join('')}</ol>
+      <button class="btn dr-done ${st.dd ? 'ok' : ''}" data-pass="1" data-act="drawdone">${st.dd ? (adult ? '✓ Done!' : '✓ ' + Z('畫好了！')) : (adult ? 'I’m done ✓' : Z('畫好了') + ' ✓')}</button></div></div>`, adult ? '' : '畫完給老師看')});
 
 
   // 10.5 課後小考 8 題

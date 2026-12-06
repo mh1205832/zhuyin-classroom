@@ -15,7 +15,8 @@
     SY = {};
     (K ? K.lessons : []).forEach(L => { if (L.type !== 'sym' || [...L.focus].length !== 1) return;
       const w = (L.w || []).filter(x => x.i && x.t && x.t[0] && x.t[0][1] && x.t[0][1][0] === L.focus);
-      SY[L.focus] = {s: L.focus, say: SYM[L.focus] || L.focus, words: w.length ? w : (L.w || []).filter(x => x.i)}; });
+      const zs = x => (x.t || []).map(c => c[1] || '').join(''); const inw = (L.w || []).filter(x => x.i && zs(x).includes(L.focus));
+      SY[L.focus] = {s: L.focus, say: SYM[L.focus] || L.focus, head: !!w.length, words: w.length ? w : (inw.length ? inw : (L.w || []).filter(x => x.i)), zs}; });
     return SY;
   }
   const GROUPS = [
@@ -116,7 +117,8 @@
         else { miss++; lock = true; later(() => { bad(b); a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 900); } };
     },
     listen(stg, syms) { quiz(stg, syms, 8, (s, opts) => ({q: `<button class="gq-spk">🔊</button><p>聽一聽，是哪一個？</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: SY[s].say})); },
-    pic(stg, syms) { quiz(stg, syms, 8, (s, opts) => { const w = SY[s].words[rnd(SY[s].words.length)]; return {q: `<img class="gq-img" src="${img(w)}" alt=""><p>${esc(wtxt(w))}　是哪個注音開頭？</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: wtxt(w)}; }); },
+    pic(stg, syms) { let w = null; quiz(stg, syms, 8, (s, opts) => ({q: `<img class="gq-img" src="${img(w)}" alt=""><p>${esc(wtxt(w))}　${SY[s].head ? '是哪個注音開頭？' : '裡面有哪個注音？'}</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: wtxt(w)}),
+      s => { w = SY[s].words[rnd(SY[s].words.length)]; return SY[s].zs ? SY[s].zs(w) : ''; }); },
     flash(stg, syms) { // 對不對
       let r = 0, miss = 0; const N = 10;
       const next = () => { if (r >= N) return finish(miss, N); const s = syms[rnd(syms.length)]; const yes = Math.random() < .5; const show = yes ? s : pick(syms.filter(x => x !== s).concat(syms.length < 2 ? ['ㄚ'] : []), 1)[0];
@@ -160,21 +162,21 @@
     },
     spot(stg, syms) { // 記位置：每一個躲起來的符號都要找到
       let r = 0, miss = 0; const N = 5;
-      const next = () => { if (r >= N) return finish(miss, N * 3); const n = Math.min(2 + Math.floor(r / 2) + 1, 5); const cells = shuffle([...Array(9).keys()]).slice(0, n); const ss = pick(syms.length >= n ? syms : syms.concat(syms, syms), n);
+      const next = () => { if (r >= N) return finish(miss, N * 3); const pool = [...new Set(syms.concat(syms.length < 3 ? Object.keys(SY).filter(x => !syms.includes(x)).slice(0, 3) : []))]; const n = Math.min(2 + Math.floor(r / 2) + 1, 5, pool.length); const cells = shuffle([...Array(9).keys()]).slice(0, n); const ss = pick(pool, n);
         stg.innerHTML = `<div class="gp-wrap"><div class="gp-msg">記住它們躲在哪裡！</div><div class="gp-grid">${[...Array(9).keys()].map(i => `<button class="gp-c" data-i="${i}">${cells.includes(i) ? `<b>${ss[cells.indexOf(i)]}</b>` : ''}</button>`).join('')}</div></div>`;
         score(`第 ${r + 1} / ${N} 關`); let ready = false; const order = shuffle([...Array(n).keys()]); let q = 0;
         const ask = () => { const k = order[q]; stg.querySelector('.gp-msg').innerHTML = `找出 <b>${ss[k]}</b>（${q + 1} / ${n}）`; say(SY[ss[k]].say); ready = true; };
         later(() => { stg.querySelectorAll('.gp-c b').forEach(b => b.classList.add('hid')); ask(); }, 1600 + n * 500);
         stg.onclick = e => { const c = e.target.closest('.gp-c'); if (!c || !ready) return; const i = +c.dataset.i, k = order[q], at = cells[k];
-          if (i === at || ss[cells.indexOf(i)] === ss[k]) { ready = false; const b = c.querySelector('b'); if (b) b.classList.remove('hid'); c.classList.add('found'); good(c); q++; if (q >= n) { r++; later(next, 1000); } else later(ask, 700); }
+          if (i === at) { ready = false; const b = c.querySelector('b'); if (b) b.classList.remove('hid'); c.classList.add('found'); good(c); q++; if (q >= n) { r++; later(next, 1000); } else later(ask, 700); }
           else { miss++; bad(c); ready = false; const t = stg.querySelector(`.gp-c[data-i="${at}"]`); t.querySelector('b').classList.remove('hid'); t.classList.add('found', 'ggood'); tip(`${ss[k]} 在這裡！`); q++; if (q >= n) { r++; later(next, 1500); } else later(ask, 1300); } }; };
       next();
     }
   };
-  function quiz(stg, syms, N, mk) {
+  function quiz(stg, syms, N, mk, avoid) {
     let r = 0, miss = 0, wrongNow = false;
     const next = () => { if (r >= N) return finish(miss, N); const s = syms[r % syms.length === 0 ? rnd(syms.length) : rnd(syms.length)];
-      const pool = syms.filter(x => x !== s); const extra = Object.keys(SY).filter(x => x !== s && !pool.includes(x)); const opts = shuffle([s].concat(pick(pool.length >= 2 ? pool : pool.concat(pick(extra, 2)), 2)));
+      const bad0 = avoid ? avoid(s) : ''; const pool = syms.filter(x => x !== s && !bad0.includes(x)); const extra = Object.keys(SY).filter(x => x !== s && !pool.includes(x) && !bad0.includes(x)); const opts = shuffle([s].concat(pick(pool.length >= 2 ? pool : pool.concat(pick(extra, 2)), 2)));
       const q = mk(s, opts); wrongNow = false;
       stg.innerHTML = `<div class="gq"><div class="gq-q">${q.q}</div><div class="gq-opts">${q.opts.map((h, i) => `<button class="gq-o" data-v="${opts[i]}" style="animation-delay:${i * .08}s">${h}</button>`).join('')}</div></div>`;
       score(`第 ${r + 1} / ${N} 題`); later(() => say(q.sayQ), 250);
@@ -196,5 +198,5 @@
       if (b.dataset.s === target) { hit++; good(b, 'bubble'); score(`${hit} / ${N}`); later(() => b.remove(), 300); if (hit >= N) finish(miss, N); } else { miss++; bad(b); tip(`那是 ${b.dataset.s}`); later(() => b.remove(), 300); } };
   }
 
-  window.Games = {renderHub, open, close, list: () => GAMES};
+  window.Games = {renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
 })();

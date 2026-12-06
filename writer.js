@@ -2787,13 +2787,38 @@ var HanziWriter = (function () {
    - 只用 Apple Pencil／手掌誤觸過濾、Undo/Redo（清除也可以復原）
    - 狀態存在 st（頁面狀態），所以換頁、轉向、重畫都不會掉 */
 (function () {
+  // 筆順資料：優先用教育部《國字標準字體筆順學習網》（g0v zh-stroke-data，含 37 個注音符號），找不到才用 hanzi-writer-data
+  const MOE = 'https://cdn.jsdelivr.net/gh/g0v/zh-stroke-data@master/json/';
   const DATA = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/';
   const cache = {};
-  const isHan = c => /[㐀-鿿]/.test(c);
+  const isHan = c => /[㐀-鿿ㄅ-ㄩ]/.test(c);
+  const X = x => Math.round(x / 2), Y = y => Math.round(900 - y / 2);
+  function fromMOE(d) { // 2048 座標、y 向下 → hanzi-writer 1024 座標、y 向上
+    return {strokes: d.map(s => s.outline.map(o => o.type === 'Q' ? `Q${X(o.begin.x)} ${Y(o.begin.y)} ${X(o.end.x)} ${Y(o.end.y)}` : o.type === 'C' ? `C${X(o.begin.x)} ${Y(o.begin.y)} ${X(o.mid.x)} ${Y(o.mid.y)} ${X(o.end.x)} ${Y(o.end.y)}` : `${o.type}${X(o.x)} ${Y(o.y)}`).join('') + 'Z'),
+      medians: d.map(s => s.track.map(q => [X(q.x), Y(q.y)])), src: 'moe'};
+  }
   function load(ch) {
     if (!cache[ch]) cache[ch] = (window.HWDATA && window.HWDATA[ch]) ? Promise.resolve(window.HWDATA[ch])
-      : fetch(DATA + encodeURIComponent(ch) + '.json').then(r => { if (!r.ok) throw 0; return r.json(); });
+      : fetch(MOE + ch.codePointAt(0).toString(16) + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(fromMOE)
+        .catch(() => fetch(DATA + encodeURIComponent(ch) + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }));
     return cache[ch];
+  }
+  let stylusSeen = false; // 一偵測到 Apple Pencil，格子裡就只認筆，不認手指
+
+  /* ---------- 筆畫引導（起點圓點＋編號＋方向箭頭，跟著箭頭動的小點） ---------- */
+  function guideSVG(size, med, k, opts) {
+    const pad = size * .06, eff = size - 2 * pad, sc = eff / 1024, xo = pad, yo = pad + 124 * sc;
+    const P = ([x, y]) => [(xo + x * sc).toFixed(1), (size - yo - y * sc).toFixed(1)];
+    let out = '';
+    if (opts.all) med.forEach((m, i) => { const [x, y] = P(m[0]); out += `<circle cx="${x}" cy="${y}" r="${size * .045}" fill="#3D8BFD"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="${size * .055}" font-weight="800" fill="#fff" font-family="Arial">${i + 1}</text>`; });
+    else if (med[k]) {
+      const pts = med[k].map(P); const d = 'M' + pts.map(p => p.join(' ')).join(' L');
+      const [sx, sy] = pts[0]; const r = size * .05;
+      out += `<path d="${d}" fill="none" stroke="#3CC27A" stroke-width="${size * .018}" stroke-dasharray="${size * .03} ${size * .025}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#wrA)" opacity=".9"/>`;
+      out += `<circle r="${size * .022}" fill="#FFB020"><animateMotion dur="${Math.max(1, pts.length * .35)}s" repeatCount="indefinite" path="${d}"/></circle>`;
+      out += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="#3CC27A"/><text x="${sx}" y="${sy}" dy=".35em" text-anchor="middle" font-size="${r * 1.2}" font-weight="800" fill="#fff" font-family="Arial">${k + 1}</text>`;
+    }
+    return `<svg class="wr-guide" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><defs><marker id="wrA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${size * .012}" markerHeight="${size * .012}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3CC27A"/></marker></defs>${out}</svg>`;
   }
 
   /* ---------- 共用：狀態 ---------- */
@@ -2807,10 +2832,10 @@ var HanziWriter = (function () {
     root.addEventListener('touchstart', e => {
       if (!e.target.closest('.wr-cell')) return;
       const ts = [...e.changedTouches];
-      if (ts.some(t => t.touchType === 'stylus')) { stylusDown++; }
+      if (ts.some(t => t.touchType === 'stylus')) { stylusDown++; stylusSeen = true; }
       if (window.__canWrite && !window.__canWrite()) return block(e);
       const finger = ts.every(t => t.touchType !== 'stylus');
-      if (finger && (S(st).pencil || stylusDown > 0)) return block(e);           // 只用筆 / 筆在寫時忽略手指
+      if (finger && (stylusSeen || stylusDown > 0)) return block(e);             // 用過 Apple Pencil 之後，格子只認筆（手掌、手指不會畫到）
       if (finger && ts.some(t => (t.radiusX || 0) > 28)) return block(e);         // 大面積接觸 → 手掌
       if (e.touches.length > 1 && finger) return block(e);                        // 多指（縮放）不畫
     }, {capture: true, passive: false});
@@ -2830,7 +2855,7 @@ var HanziWriter = (function () {
     paint();
     if (mode === 'demo') return {paint};
     let cur = null; const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-    c.addEventListener('pointerdown', e => { if (window.__canWrite && !window.__canWrite()) return; if (e.pointerType === 'touch' && c.closest('.wr').classList.contains('pencil')) return;
+    c.addEventListener('pointerdown', e => { if (window.__canWrite && !window.__canWrite()) return; if (e.pointerType === 'touch' && stylusSeen) return; if (e.pointerType === 'pen') stylusSeen = true;
       cur = [pt(e)]; strokes.push(cur); try { c.setPointerCapture(e.pointerId); } catch (x) {} paint(); e.preventDefault(); });
     c.addEventListener('pointermove', e => { if (!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(v => cur.push(pt(v))); paint(); });
     const end = () => { if (!cur) return; const s = cur.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); strokes[strokes.length - 1] = s; cur = null; onStroke(s); paint(); };
@@ -2844,12 +2869,12 @@ var HanziWriter = (function () {
     const mode = w.mode; root.classList.toggle('pencil', !!w.pencil);
     if (!root.__guard) { guard(root, st); root.__guard = 1; }
     const row = root.querySelector('.wr-row'); row.innerHTML = ''; root.__cells = [];
-    const n = chars.length; const size = n <= 2 ? 300 : n === 3 ? 250 : n === 4 ? 210 : 170;
+    const n = chars.length; const size = n <= 2 ? 340 : n === 3 ? 280 : n === 4 ? 220 : 170;
     const status = root.querySelector('.wr-st');
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
     let demoQueue = Promise.resolve();
     chars.forEach((ch, ci) => {
-      const key = w.item + ':' + ci;
+      const key = w.item + ':' + mode + ':' + ci; // 描寫和自己寫分開記，描完的字不會跑到「自己寫」
       const cell = document.createElement('div'); cell.className = 'wr-cell'; cell.dataset.ci = ci;
       const z = (it.z || [])[ci];
       cell.innerHTML = `<div class="wr-grid" style="width:${size}px;height:${size}px"><svg class="wr-bg" viewBox="0 0 100 100"><rect x="1" y="1" width="98" height="98" rx="2"/><path d="M50 1V99M1 50H99"/></svg><div class="wr-t"></div></div>` +
@@ -2866,19 +2891,23 @@ var HanziWriter = (function () {
         if (mode === 'demo') setStatus(ctx.adult ? 'Look at the shape, then try tracing.' : '看清楚字形，再按「描寫」。');
       };
       if (!isHan(ch) || !window.HanziWriter) return useFree();
+      if (/[\u3105-\u3129]/.test(ch)) ref.zy = true;
       load(ch).then(data => {
         const hw = HanziWriter.create(t, ch, {width: size, height: size, padding: size * .06, showCharacter: false, showOutline: mode !== 'write',
           strokeColor: '#1F2430', outlineColor: '#D8DCE2', drawingColor: '#2B6BE4', drawingWidth: Math.max(14, size / 16), highlightColor: '#FFB020',
           strokeAnimationSpeed: 1, delayBetweenStrokes: 280, charDataLoader: (c, ok) => ok(data), renderer: 'svg'});
         ref.hw = hw; ref.total = data.strokes.length;
-        if (mode === 'demo') { demoQueue = demoQueue.then(() => hw.animateCharacter()); return; }
+        const gl = document.createElement('div'); gl.className = 'wr-gl'; t.appendChild(gl); ref.miss = 0;
+        ref.guide = k => { gl.innerHTML = (mode === 'trace' || (mode === 'write' && ref.miss >= 2)) && k < ref.total ? guideSVG(size, data.medians, k, {}) : ''; };
+        if (mode === 'demo') { demoQueue = demoQueue.then(() => hw.animateCharacter()).then(() => { gl.innerHTML = guideSVG(size, data.medians, 0, {all: true}); }); return; }
         ref.start = k => {
           hw.cancelQuiz();
-          if (k >= ref.total) { hw.showCharacter(); cell.classList.add('done'); return; }
-          cell.classList.remove('done');
-          hw.quiz({quizStartStrokeNum: k, showHintAfterMisses: mode === 'write' ? 3 : 2, leniency: 1, highlightOnComplete: true,
-            onCorrectStroke: d => ctx.act(['wk', key, String(d.strokeNum + 1)]),
-            onMistake: () => ctx.mistake && ctx.mistake(),
+          ref.miss = 0;
+          if (k >= ref.total) { hw.showCharacter(); cell.classList.add('done'); ref.guide(k); return; }
+          cell.classList.remove('done'); ref.guide(k);
+          hw.quiz({quizStartStrokeNum: k, showHintAfterMisses: mode === 'write' ? 3 : 1, leniency: mode === 'write' ? 1.3 : 1.6, highlightOnComplete: true,
+            onCorrectStroke: d => { ref.miss = 0; ref.guide(d.strokeNum + 1); ctx.act(['wk', key, String(d.strokeNum + 1)]); },
+            onMistake: d => { ref.miss++; ref.guide(d.strokeNum); ctx.mistake && ctx.mistake(); },
             onComplete: () => { cell.classList.add('done'); const all = root.__cells; if (all.length && all.every(r => !r.free && r.cell.classList.contains('done'))) ctx.win && ctx.win(); } });
         };
         ref.start(+w.cells[key] || 0);
@@ -2909,7 +2938,7 @@ var HanziWriter = (function () {
       case 'wfs': { const arr = w.cells[a[1]] = Array.isArray(w.cells[a[1]]) ? w.cells[a[1]] : []; const s = JSON.parse(a[2]); push({key: a[1], prev: arr.slice(), next: arr.concat([s])}); arr.push(s); return {cells: [a[1]], stroke: 1}; }
       case 'wu': { const e = w.undo.pop(); if (!e) return {}; w.redo.push(e); return apply(w, e, 'prev'); }
       case 'wr': { const e = w.redo.pop(); if (!e) return {}; w.undo.push(e); return apply(w, e, 'next'); }
-      case 'wc': { const keys = Object.keys(w.cells).filter(k => k.startsWith(w.item + ':')); if (!keys.length) return {};
+      case 'wc': { const keys = Object.keys(w.cells).filter(k => k.startsWith(w.item + ':' + w.mode + ':')); if (!keys.length) return {};
         const e = {multi: keys.map(k => ({key: k, prev: clone(w.cells[k]), next: Array.isArray(w.cells[k]) ? [] : 0}))}; push(e); return apply(w, e, 'next'); }
     }
     return {};

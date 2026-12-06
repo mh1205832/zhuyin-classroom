@@ -55,8 +55,8 @@ function renderHome() {
   $('#heroSub').innerHTML = (lv.adult ? esc(`Next: Lesson ${ni + 1} · ${L.title}`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」`) + `<span class="hprog"><span class="hbar"><i style="width:${dn / 40 * 100}%"></i></span><small>${dn} / 40</small></span>`;
   { const art = document.querySelector('#hero .art'); if (art) art.innerHTML = `<div class="hart"><div class="hart-c">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : ''}<b>${esc([...L.focus.replace(/[\s＋+★]/g, '')][0] || '字')}</b></div><span class="hart-n">${lv.adult ? 'Lesson' : '第'} ${ni + 1} ${lv.adult ? '' : '課'}</span></div>`; }
   $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(p.grade ? p.grade + '・課程：' + lvOf(p.lv).name : lvOf(p.lv).name)}</small></button>`).join('');
-  $('#levels').innerHTML = C.map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
-    return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
+  $('#levels').innerHTML = levelsFor(pf).map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
+    return `${l.elective ? '<span class="lv-sep">Elective 選修</span>' : ''}<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.elective ? 'Zhuyin ㄅㄆㄇ' : l.name)}</b><small>${esc(l.elective ? 'Elective · 注音入門' : l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
   if ($('#heroScene')) $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
   let wip = {}; try { wip = ((JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[pf.name] || {})[lv.key]) || {}; } catch (e) {}
@@ -81,8 +81,10 @@ $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
 $('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else if (ROLE === 'evie') LS.set('evielv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
 $$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabLib').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); $('#tabGames') && $('#tabGames').classList.toggle('hide', b.dataset.tab !== 'games'); $('#tabVideos') && $('#tabVideos').classList.toggle('hide', b.dataset.tab !== 'videos'); if (b.dataset.tab === 'videos' && window.Videos) Videos.renderHub($('#vzBox')); if (b.dataset.tab === 'games' && window.Games) Games.renderHub($('#gzBox')); if (b.dataset.tab === 'hw') renderHw(); });
+// 大人（Logan／Darnell）只看成人課程；兒童年級只留「大班」當選修的注音入門
+function levelsFor(p) { if (!p || !lvOf(p.lv).adult) return C; return C.filter(l => l.adult).concat(C.filter(l => l.key === 'k').map(l => Object.assign({}, l, {elective: true}))); }
 function renderHw() { const sel = $('#hwLv'); const lk = sel.value || homeLv;
-  sel.innerHTML = C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('');
+  sel.innerHTML = levelsFor(profiles[cur]).map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.elective ? 'Elective 選修：Zhuyin ㄅㄆㄇ 入門' : l.name + '・' + l.sub)}</option>`).join('');
   const L = lvOf(lk); const pr = prog(profiles[cur].name, lk);
   { const pf = profiles[cur], hl = lvOf(pf.lv || homeLv), hp = prog(pf.name, hl.key); const done = Object.keys(hp).map(Number).sort((a, b) => a - b); const last = done.length ? done[done.length - 1] : -1; const nx = hl.lessons.findIndex((_, i) => !hp[i]);
     const recs = [last >= 0 ? [last, '剛上完，複習一下'] : null, nx >= 0 ? [nx, '下一課，先預習'] : null].filter(Boolean);

@@ -1,0 +1,189 @@
+/* 字遊小學堂・遊戲區：注音記憶小遊戲（不用連線，自己玩） */
+(function () {
+  const $ = s => document.querySelector(s);
+  const G = () => window.GAPI || {};
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a, n) => shuffle(a).slice(0, n);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+  /* ---------- 題材：37 個注音符號，各配一個例詞與圖 ---------- */
+  let SY = null;
+  function data() {
+    if (SY) return SY;
+    const K = (window.COURSE || []).find(l => l.key === 'k'); const SYM = (window.Slides && Slides.SYM) || {};
+    SY = {};
+    (K ? K.lessons : []).forEach(L => { if (L.type !== 'sym' || [...L.focus].length !== 1) return;
+      const w = (L.w || []).filter(x => x.i && x.t && x.t[0] && x.t[0][1] && x.t[0][1][0] === L.focus);
+      SY[L.focus] = {s: L.focus, say: SYM[L.focus] || L.focus, words: w.length ? w : (L.w || []).filter(x => x.i)}; });
+    return SY;
+  }
+  const GROUPS = [
+    {k: 'g1', name: 'ㄅㄆㄇㄈ', s: 'ㄅㄆㄇㄈ', c: '#FF8A3D'}, {k: 'g2', name: 'ㄉㄊㄋㄌ', s: 'ㄉㄊㄋㄌ', c: '#F25C54'},
+    {k: 'g3', name: 'ㄍㄎㄏ', s: 'ㄍㄎㄏ', c: '#21B07A'}, {k: 'g4', name: 'ㄐㄑㄒ', s: 'ㄐㄑㄒ', c: '#3D8BFD'},
+    {k: 'g5', name: 'ㄓㄔㄕㄖ', s: 'ㄓㄔㄕㄖ', c: '#8A5CF6'}, {k: 'g6', name: 'ㄗㄘㄙ', s: 'ㄗㄘㄙ', c: '#E0457B'},
+    {k: 'g7', name: 'ㄧㄨㄩ', s: 'ㄧㄨㄩ', c: '#0EA5A4'}, {k: 'g8', name: 'ㄚㄛㄜㄝ', s: 'ㄚㄛㄜㄝ', c: '#F59E0B'},
+    {k: 'g9', name: 'ㄞㄟㄠㄡ', s: 'ㄞㄟㄠㄡ', c: '#6366F1'}, {k: 'g10', name: 'ㄢㄣㄤㄥㄦ', s: 'ㄢㄣㄤㄥㄦ', c: '#14B8A6'},
+    {k: 'all', name: '全部大挑戰', s: 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ', c: '#22263A'}];
+  const TYPES = [
+    {k: 'match', name: '翻翻記憶卡', ic: '🃏', tip: '翻兩張，找出一樣的符號和圖'},
+    {k: 'listen', name: '聽聽選選', ic: '👂', tip: '聽聲音，點出對的符號'},
+    {k: 'mole', name: '打地鼠', ic: '🔨', tip: '只打有目標符號的地鼠'},
+    {k: 'bubble', name: '戳泡泡', ic: '🫧', tip: '戳破有目標符號的泡泡'},
+    {k: 'pic', name: '看圖找開頭', ic: '🖼️', tip: '這個東西是哪個注音開頭？'},
+    {k: 'simon', name: '記憶接龍', ic: '🧠', tip: '記住亮起來的順序，再照著按'},
+    {k: 'order', name: '排排隊', ic: '🚂', tip: '照ㄅㄆㄇㄈ的順序點'},
+    {k: 'flash', name: '對不對快問快答', ic: '⚡', tip: '聽聲音，看符號，對就按⭕'},
+    {k: 'spot', name: '躲貓貓', ic: '🙈', tip: '記住符號躲在哪一格'},
+    {k: 'catch', name: '接星星', ic: '🌟', tip: '接住掉下來的目標符號'}];
+  const PLAN = {g1: 'match listen mole bubble pic simon order flash spot catch', g2: 'match listen mole bubble pic simon order flash', g3: 'match listen mole bubble pic flash',
+    g4: 'match listen mole bubble pic flash', g5: 'match listen mole bubble pic flash', g6: 'match listen mole bubble pic flash', g7: 'match listen bubble pic spot',
+    g8: 'match listen bubble pic catch', g9: 'match listen bubble pic catch', g10: 'match listen bubble pic catch', all: 'listen mole bubble pic simon flash spot catch'};
+  const GAMES = []; GROUPS.forEach(g => PLAN[g.k].split(' ').forEach(t => GAMES.push({id: g.k + '-' + t, g, t: TYPES.find(x => x.k === t)})));
+  const LSG = {get() { try { return JSON.parse(localStorage.getItem('zyxt_gstars') || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('zyxt_gstars', JSON.stringify(v)); } catch (e) {} }};
+
+  /* ---------- 遊戲區首頁 ---------- */
+  function renderHub(box) {
+    data(); const st = LSG.get(); const total = Object.values(st).reduce((a, b) => a + b, 0);
+    box.innerHTML = `<div class="gz-top"><b>🎮 ${GAMES.length} 款注音小遊戲</b><span>已拿到 ⭐ ${total} / ${GAMES.length * 3}</span></div>` +
+      GROUPS.map(g => `<div class="gz-grp"><h3 style="--c:${g.c}"><span>${g.name}</span></h3><div class="gz-row">${GAMES.filter(x => x.g === g).map(x =>
+        `<button class="gz-card" data-g="${x.id}" style="--c:${g.c}"><span class="ic">${x.t.ic}</span><b>${x.t.name}</b><small>${'★'.repeat(st[x.id] || 0)}${'☆'.repeat(3 - (st[x.id] || 0))}</small></button>`).join('')}</div></div>`).join('');
+    box.onclick = e => { const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };
+  }
+
+  /* ---------- 共用的遊戲畫面 ---------- */
+  let cur = null, timers = [];
+  const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
+  const every = (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; };
+  function clearT() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function ov() {
+    let o = $('#gameOv'); if (o) return o;
+    o = document.createElement('div'); o.id = 'gameOv'; o.innerHTML = `<div class="go-bar"><button class="go-x" aria-label="離開">✕</button><b class="go-t"></b><span class="go-sc"></span></div>
+      <div class="go-stage"></div><div class="go-dou"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><div class="go-tip"></div>`;
+    document.body.appendChild(o); o.querySelector('.go-x').onclick = close; return o;
+  }
+  function close() { clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
+  function say(t) { try { G().speak && G().speak(t); } catch (e) {} }
+  function sfx(n) { try { G().SFX && G().SFX[n] && G().SFX[n](); } catch (e) {} }
+  function dou(kind) { const d = $('#gameOv .go-dou'); if (!d) return; d.classList.remove('jump', 'shake', 'cheer'); void d.offsetWidth; d.classList.add(kind); }
+  function img(w) { return w && w.i ? (window.IM ? IM(w.i) : '') : ''; }
+  function wtxt(w) { return w.t.map(x => x[0]).join(''); }
+  function score(txt) { const s = $('#gameOv .go-sc'); if (s) s.textContent = txt; }
+  function tip(t) { const e = $('#gameOv .go-tip'); if (e) { e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
+  function good(el) { sfx('ok'); dou('jump'); if (el) { el.classList.remove('gbad'); el.classList.add('ggood'); const r = el.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height / 2); } }
+  function bad(el) { sfx('bad'); dou('shake'); if (el) { el.classList.remove('gbad'); void el.offsetWidth; el.classList.add('gbad'); } }
+  function pop(x, y) { const o = $('#gameOv'); if (!o) return; for (let k = 0; k < 10; k++) { const p = document.createElement('i'); p.className = 'go-pt'; p.textContent = ['⭐', '✨', '💛', '🎈'][k % 4];
+    p.style.left = x + 'px'; p.style.top = y + 'px'; o.appendChild(p); const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 80;
+    p.animate([{transform: 'translate(-50%,-50%) scale(.4)', opacity: 1}, {transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(1.1)`, opacity: 0}], {duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => p.remove(); } }
+  function finish(miss, total) {
+    clearT(); const stars = miss === 0 ? 3 : miss <= Math.max(1, Math.round(total * .25)) ? 2 : 1;
+    const st = LSG.get(); st[cur.id] = Math.max(st[cur.id] || 0, stars); LSG.set(st);
+    sfx('win'); dou('cheer'); try { G().burst && G().burst(60); } catch (e) {}
+    const g = cur; const stg = $('#gameOv .go-stage');
+    stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
+      <h2>${stars === 3 ? '太厲害了！全部答對！' : stars === 2 ? '好棒！再玩一次拿三顆星！' : '完成了！多練幾次會更快喔！'}</h2>
+      <div class="go-btns"><button class="go-b" data-x="again">🔁 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">回遊戲區</button></div></div>`;
+    say(stars === 3 ? '太厲害了，全部答對' : '完成了，好棒');
+    stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
+  }
+  function open(id) {
+    data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c);
+    o.querySelector('.go-t').textContent = `${g.t.ic} ${g.t.name}・${g.g.name}`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
+    const syms = [...g.g.s].filter(s => SY[s]); tip(g.t.tip);
+    (ENG[g.t.k] || ENG.listen)(stg, syms);
+  }
+
+  /* ---------- 十種玩法 ---------- */
+  const ENG = {
+    match(stg, syms) { // 符號 ↔ 圖片 配對
+      const use = pick(syms, Math.min(syms.length, 6)); const cards = shuffle(use.flatMap(s => [{s, k: 'sym'}, {s, k: 'pic', w: SY[s].words[0]}]));
+      let open1 = null, lock = false, found = 0, miss = 0;
+      stg.innerHTML = `<div class="gm-grid n${cards.length}">${cards.map((c, i) => `<button class="gm-card" data-i="${i}"><span class="bk">?</span><span class="fr">${c.k === 'sym' ? `<b>${c.s}</b>` : `<img src="${img(c.w)}" alt="">`}</span></button>`).join('')}</div>`;
+      score(`配對 0 / ${use.length}`);
+      stg.onclick = e => { const b = e.target.closest('.gm-card'); if (!b || lock || b.classList.contains('up')) return; const c = cards[+b.dataset.i]; b.classList.add('up'); sfx('pop');
+        say(c.k === 'sym' ? SY[c.s].say : wtxt(c.w));
+        if (!open1) { open1 = b; return; } const a = open1, ca = cards[+a.dataset.i]; open1 = null;
+        if (ca.s === c.s && ca.k !== c.k) { found++; later(() => { good(a); good(b); a.classList.add('done'); b.classList.add('done'); score(`配對 ${found} / ${use.length}`); if (found === use.length) later(() => finish(miss, use.length), 700); }, 350); }
+        else { miss++; lock = true; later(() => { bad(b); a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 900); } };
+    },
+    listen(stg, syms) { quiz(stg, syms, 8, (s, opts) => ({q: `<button class="gq-spk">🔊</button><p>聽一聽，是哪一個？</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: SY[s].say})); },
+    pic(stg, syms) { quiz(stg, syms, 8, (s, opts) => { const w = SY[s].words[rnd(SY[s].words.length)]; return {q: `<img class="gq-img" src="${img(w)}" alt=""><p>${esc(wtxt(w))}　是哪個注音開頭？</p>`, opts: opts.map(o => `<b>${o}</b>`), sayQ: wtxt(w)}; }); },
+    flash(stg, syms) { // 對不對
+      let r = 0, miss = 0; const N = 10;
+      const next = () => { if (r >= N) return finish(miss, N); const s = syms[rnd(syms.length)]; const yes = Math.random() < .5; const show = yes ? s : pick(syms.filter(x => x !== s).concat(syms.length < 2 ? ['ㄚ'] : []), 1)[0];
+        stg.innerHTML = `<div class="gf"><button class="gq-spk">🔊</button><div class="gf-sym">${show}</div><div class="gf-btns"><button class="gf-y">⭕ 對</button><button class="gf-n">❌ 不對</button></div></div>`; score(`第 ${r + 1} / ${N} 題`); say(SY[s].say);
+        stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(SY[s].say); const y = e.target.closest('.gf-y'), n = e.target.closest('.gf-n'); if (!y && !n) return;
+          if ((y && yes) || (n && !yes)) { good(y || n); r++; later(next, 650); } else { miss++; bad(y || n); tip(yes ? `這就是 ${s}！` : `這是 ${show}，不是 ${s}`); r++; later(next, 1300); } }; };
+      next();
+    },
+    mole(stg, syms) { // 打地鼠
+      const target = syms[rnd(syms.length)]; let hit = 0, miss = 0, left = 25; const N = 8;
+      stg.innerHTML = `<div class="gw-head">要打 <b>${target}</b>　<button class="gq-spk">🔊</button></div><div class="gw-grid">${Array.from({length: 9}, (_, i) => `<div class="gw-hole" data-i="${i}"><button class="gw-mole"><b></b></button></div>`).join('')}</div>`;
+      say(SY[target].say); score(`打中 0 / ${N}`);
+      const holes = [...stg.querySelectorAll('.gw-hole')];
+      every(() => { const free = holes.filter(h => !h.classList.contains('up')); if (!free.length) return; const h = free[rnd(free.length)]; const isT = Math.random() < .45; const s = isT ? target : pick(syms.filter(x => x !== target).concat(['ㄚ', 'ㄧ'].filter(x => x !== target)), 1)[0];
+        h.querySelector('b').textContent = s; h.dataset.s = s; h.classList.add('up'); later(() => h.classList.remove('up'), 1500); }, 700);
+      every(() => { left--; if (left <= 0) finish(miss + Math.max(0, N - hit), N); }, 1000);
+      stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(SY[target].say); const h = e.target.closest('.gw-hole.up'); if (!h) return; h.classList.remove('up');
+        if (h.dataset.s === target) { hit++; good(h); score(`打中 ${hit} / ${N}`); if (hit >= N) finish(miss, N); } else { miss++; bad(h); tip(`那是 ${h.dataset.s}，要打 ${target}`); } };
+    },
+    bubble(stg, syms) { float(stg, syms, 'up'); },
+    catch(stg, syms) { float(stg, syms, 'down'); },
+    simon(stg, syms) { // 記憶接龍
+      const use = pick(syms, Math.min(4, syms.length)); let seq = [], step = 0, miss = 0, level = 0, busy = true; const MAX = 6;
+      stg.innerHTML = `<div class="gs-msg">看清楚、聽清楚，再照順序按！</div><div class="gs-pads n${use.length}">${use.map((s, i) => `<button class="gs-pad" data-s="${s}" style="--h:${i * 80}">${s}</button>`).join('')}</div>`;
+      const pads = [...stg.querySelectorAll('.gs-pad')];
+      const flash = s => { const p = pads.find(x => x.dataset.s === s); p.classList.add('lit'); say(SY[s].say); later(() => p.classList.remove('lit'), 520); };
+      const play = () => { busy = true; step = 0; seq.forEach((s, i) => later(() => flash(s), 800 + i * 900)); later(() => { busy = false; stg.querySelector('.gs-msg').textContent = '換你按！'; }, 800 + seq.length * 900); stg.querySelector('.gs-msg').textContent = `第 ${level} 關：看清楚…`; };
+      const grow = () => { level++; seq.push(use[rnd(use.length)]); score(`第 ${level} / ${MAX} 關`); play(); };
+      stg.onclick = e => { const p = e.target.closest('.gs-pad'); if (!p || busy) return; flash(p.dataset.s);
+        if (p.dataset.s === seq[step]) { step++; if (step === seq.length) { good(p); busy = true; if (level >= MAX) later(() => finish(miss, MAX), 700); else later(grow, 900); } }
+        else { miss++; bad(p); busy = true; tip('沒關係，再看一次！'); later(play, 1200); } };
+      later(grow, 400);
+    },
+    order(stg, syms) { // 照順序點
+      const list = syms.slice(0, 8); let i = 0, miss = 0; const pos = shuffle(list);
+      stg.innerHTML = `<div class="go-line">${list.map(s => `<span class="slot">?</span>`).join('')}</div><div class="go-pile">${pos.map(s => `<button class="go-tile" data-s="${s}" style="--r:${rnd(16) - 8}deg">${s}</button>`).join('')}</div>`;
+      score(`0 / ${list.length}`);
+      stg.onclick = e => { const b = e.target.closest('.go-tile'); if (!b || b.disabled) return; say(SY[b.dataset.s].say);
+        if (b.dataset.s === list[i]) { b.disabled = true; good(b); stg.querySelectorAll('.slot')[i].textContent = list[i]; stg.querySelectorAll('.slot')[i].classList.add('on'); i++; score(`${i} / ${list.length}`); if (i === list.length) later(() => finish(miss, list.length), 700); }
+        else { miss++; bad(b); tip(`下一個是 ${list[i]}`); } };
+    },
+    spot(stg, syms) { // 記位置
+      let r = 0, miss = 0; const N = 6;
+      const next = () => { if (r >= N) return finish(miss, N); const n = Math.min(3 + Math.floor(r / 2), 5); const cells = shuffle([...Array(9).keys()]).slice(0, n); const ss = pick(syms.concat(syms), n); const ask = rnd(n);
+        stg.innerHTML = `<div class="gp-msg">記住它們在哪裡！</div><div class="gp-grid">${[...Array(9).keys()].map(i => `<button class="gp-c" data-i="${i}">${cells.includes(i) ? `<b>${ss[cells.indexOf(i)]}</b>` : ''}</button>`).join('')}</div>`;
+        score(`第 ${r + 1} / ${N} 題`); let ready = false;
+        later(() => { stg.querySelectorAll('.gp-c b').forEach(b => b.classList.add('hid')); stg.querySelector('.gp-msg').innerHTML = `<b>${ss[ask]}</b> 躲在哪一格？`; say(SY[ss[ask]].say); ready = true; }, 1800 + n * 400);
+        stg.onclick = e => { const c = e.target.closest('.gp-c'); if (!c || !ready) return; ready = false; const i = +c.dataset.i; stg.querySelectorAll('.gp-c b').forEach(b => b.classList.remove('hid'));
+          if (ss[cells.indexOf(i)] === ss[ask]) { good(c); r++; later(next, 900); } else { miss++; bad(c); tip(`在這裡喔！`); stg.querySelector(`.gp-c[data-i="${cells[ask]}"]`).classList.add('ggood'); r++; later(next, 1600); } }; };
+      next();
+    }
+  };
+  function quiz(stg, syms, N, mk) {
+    let r = 0, miss = 0, wrongNow = false;
+    const next = () => { if (r >= N) return finish(miss, N); const s = syms[r % syms.length === 0 ? rnd(syms.length) : rnd(syms.length)];
+      const pool = syms.filter(x => x !== s); const extra = Object.keys(SY).filter(x => x !== s && !pool.includes(x)); const opts = shuffle([s].concat(pick(pool.length >= 2 ? pool : pool.concat(pick(extra, 2)), 2)));
+      const q = mk(s, opts); wrongNow = false;
+      stg.innerHTML = `<div class="gq"><div class="gq-q">${q.q}</div><div class="gq-opts">${q.opts.map((h, i) => `<button class="gq-o" data-v="${opts[i]}" style="animation-delay:${i * .08}s">${h}</button>`).join('')}</div></div>`;
+      score(`第 ${r + 1} / ${N} 題`); later(() => say(q.sayQ), 250);
+      stg.onclick = e => { if (e.target.closest('.gq-spk,.gq-img')) return say(q.sayQ); const b = e.target.closest('.gq-o'); if (!b || b.disabled) return;
+        if (b.dataset.v === s) { good(b); say(SY[s].say); stg.querySelectorAll('.gq-o').forEach(x => x.disabled = true); r++; later(next, 900); }
+        else { if (!wrongNow) miss++; wrongNow = true; bad(b); b.disabled = true; } }; };
+    next();
+  }
+  function float(stg, syms, dir) {
+    const target = syms[rnd(syms.length)]; let hit = 0, miss = 0, left = 30; const N = 8;
+    stg.innerHTML = `<div class="gw-head">${dir === 'up' ? '戳破' : '接住'} <b>${target}</b>　<button class="gq-spk">🔊</button></div><div class="gb-field ${dir}"></div>`;
+    const field = stg.querySelector('.gb-field'); say(SY[target].say); score(`${hit} / ${N}`);
+    every(() => { const isT = Math.random() < .45; const s = isT ? target : pick(syms.filter(x => x !== target).concat(['ㄚ', 'ㄨ'].filter(x => x !== target)), 1)[0];
+      const b = document.createElement('button'); b.className = 'gb-b'; b.dataset.s = s; b.innerHTML = `<b>${s}</b>`; const size = 90 + rnd(40);
+      b.style.cssText = `left:${5 + rnd(80)}%;width:${size}px;height:${size}px;--d:${5 + rnd(3)}s;--hue:${rnd(360)}`; field.appendChild(b);
+      later(() => b.remove(), 8500); }, 900);
+    every(() => { left--; if (left <= 0) finish(miss + Math.max(0, N - hit), N); }, 1000);
+    stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(SY[target].say); const b = e.target.closest('.gb-b'); if (!b || b.classList.contains('popd')) return; b.classList.add('popd');
+      if (b.dataset.s === target) { hit++; good(b); score(`${hit} / ${N}`); later(() => b.remove(), 300); if (hit >= N) finish(miss, N); } else { miss++; bad(b); tip(`那是 ${b.dataset.s}`); later(() => b.remove(), 300); } };
+  }
+
+  window.Games = {renderHub, open, close, list: () => GAMES};
+})();

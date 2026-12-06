@@ -1,0 +1,406 @@
+{
+const C = window.COURSE, STK = window.STK, Sl = window.Slides;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = Sl.esc;
+const LS = {get(k, d) { try { const v = localStorage.getItem('zyxt_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('zyxt_' + k, JSON.stringify(v)); } catch (e) {} }};
+const P = new URLSearchParams(location.search);
+const lvOf = k => C.find(l => l.key === k) || C[0];
+const sImg = e => `${IM(STK[e])}`;
+const myId = Math.random().toString(36).slice(2, 9);
+
+let profiles = LS.get('profiles', [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Daddy', lv: 'a1'}]);
+let cur = Math.min(LS.get('cur', 0), profiles.length - 1);
+let progress = LS.get('progress', {});
+let records = LS.get('records', []);
+let homeLv = profiles[cur].lv;
+let sndOn = LS.get('snd', true);
+
+function theme(lv) {
+  document.body.classList.toggle('adult', !!lv.adult);
+  const r = document.documentElement.style; r.setProperty('--lv', lv.color); r.setProperty('--lvd', `color-mix(in srgb, ${lv.color} 72%, #000)`);
+}
+const prog = (name, lv) => ((progress[name] || {})[lv] || {});
+function markDone(name, lv, n, stars) { progress[name] = progress[name] || {}; const p = progress[name][lv] = progress[name][lv] || {};
+  p[n] = Math.max(p[n] || 0, stars); LS.set('progress', progress); }
+
+/* ================= 首頁 ================= */
+function renderHome() {
+  const pf = profiles[cur]; const lv = lvOf(homeLv); theme(lv);
+  const pr = prog(pf.name, lv.key); const next = lv.lessons.findIndex((_, i) => !pr[i]); const ni = next < 0 ? 0 : next; const L = lv.lessons[ni];
+  $('#heroChip').textContent = `${lv.name}・${lv.sub}`;
+  $('#heroTitle').textContent = lv.adult ? `${pf.name}, ready for lesson ${ni + 1}?` : `${pf.name}，今天學「${L.focus.length < 6 ? L.focus : L.title}」！`;
+  $('#heroSub').textContent = lv.adult ? `Next: ${L.title}. Each lesson takes about 25 minutes — listen, speak, read, write, then get feedback from your teacher.` : `下一課：第 ${ni + 1} 課「${L.title}」。每課約 20–30 分鐘：認一認、玩一玩、寫一寫、讀一讀，最後老師打分數。`;
+  const glyphs = [...L.focus.replace(/[\s＋+★]/g, '')]; $('#artA').textContent = glyphs[0] || '字'; $('#artB').textContent = glyphs[1] || (lv.adult ? '好' : 'ㄆ');
+  $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(lvOf(p.lv).name)}</small></button>`).join('');
+  $('#levels').innerHTML = C.map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
+    return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
+  $('#grid').innerHTML = lv.lessons.map((L, i) => `<button class="lc ${pr[i] ? 'done' : ''} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span></button>`).join('');
+  const done = Object.keys(pr).length; const li = C.indexOf(lv);
+  $('#levelup').innerHTML = done >= 40 && C[li + 1] ? `<div class="levelup"><img src="${sImg('🏆')}" alt=""><div><b>${esc(lv.name)} 40 課全部完成！</b><div style="opacity:.8">升級到 ${esc(C[li + 1].name)}・${esc(C[li + 1].sub)}</div></div><span class="sp"></span><button class="btn sun" id="lvUp">升級 →</button></div>`
+    : `<p style="color:var(--soft);margin-top:16px">已完成 ${done} / 40 課${C[li + 1] ? `，全部完成後可升級到 ${esc(C[li + 1].name)}` : ''}。</p>`;
+  renderRecords();
+}
+function renderRecords() {
+  const pf = profiles[cur]; const rs = records.filter(r => r.name === pf.name).slice().reverse();
+  $('#recWho').textContent = pf.name;
+  $('#rec').innerHTML = rs.length ? rs.map(r => { const lv = lvOf(r.lv); const L = lv.lessons[r.n] || {};
+    return `<div class="rc">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : '<span></span>'}<div><b>${esc(lv.name)} 第 ${r.n + 1} 課・${esc(L.title || '')}</b><div class="m">${esc(r.date)}・⭐ ${r.stars || 0}${r.stk && r.stk.length ? '・貼紙 ' + r.stk.length : ''}</div>
+    <div class="sc">${Object.entries(r.sc || {}).map(([k, v]) => `<span>${esc(k)} ${'★'.repeat(v)}${'☆'.repeat(5 - v)}</span>`).join('')}</div>${r.cm ? `<div class="cm">「${esc(r.cm)}」</div>` : ''}</div><span></span></div>`; }).join('')
+    : `<div class="empty">還沒有紀錄。上完課請老師按「評分與評語」，紀錄就會出現在這裡。</div>`;
+}
+$('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set('cur', cur); homeLv = profiles[cur].lv; renderHome(); };
+$('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
+$('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
+$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
+$$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); });
+const nextOf = () => { const pr = prog(profiles[cur].name, homeLv); const n = lvOf(homeLv).lessons.findIndex((_, i) => !pr[i]); return n < 0 ? 0 : n; };
+$('#goSolo').onclick = () => enterRoom({role: 'solo', lv: homeLv, n: nextOf()});
+$('#goLive').onclick = () => linkDialog(profiles[cur].name, homeLv, nextOf(), true);
+
+/* ---- 對話框 ---- */
+function dlg(html) { $('#dlgBox').innerHTML = html; $('#dlg').classList.remove('hide'); }
+function closeDlg() { $('#dlg').classList.add('hide'); }
+$('#dlg').onclick = e => { if (e.target.id === 'dlg' || e.target.dataset.close != null) closeDlg(); };
+function copy(t, btn) { const done = () => { if (btn) { const o = btn.innerHTML; btn.textContent = '已複製 ✓'; setTimeout(() => btn.innerHTML = o, 1500); } };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => fallback()); else fallback();
+  function fallback() { const i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); done(); } catch (e) {} i.remove(); } }
+function linkDialog(name, lv, n, fresh) {
+  if (!window.Peer) { dlg(`<h3>這個預覽版不能連線</h3><p>目前開啟的是預覽版，瀏覽器不允許它建立視訊與同步連線。正式網址架好後，按這個按鈕就會產生「老師免登入連結」。</p><p>現在可以先用「在家自己練習」試所有課程、白板、獎勵和評分。</p><div class="acts"><button class="btn pri" data-close>好</button></div>`); return; }
+  const room = (fresh || !S.room) ? Math.random().toString(36).slice(2, 8).toUpperCase() : S.room;
+  const base = location.origin + location.pathname;
+  const q = r => `${base}?room=${room}&role=${r}&name=${encodeURIComponent(name)}&lv=${lv}&n=${n}`;
+  dlg(`<h3>線上教室已建立</h3><p>教室代碼 <b style="font-family:var(--num);font-size:20px">${room}</b>。老師打開連結就能上課，<b>不用登入、不用註冊</b>。</p>
+  <div class="lnk"><b>👩‍🏫 老師連結（傳給家教）</b><input readonly value="${esc(q('teacher'))}"><div class="row"><button class="btn" data-copy="${esc(q('teacher'))}"><svg class="ico"><use href="#i-copy"/></svg>複製</button><a class="btn" href="${esc(q('teacher'))}" target="_blank" rel="noopener">我是老師，進教室</a></div></div>
+  <div class="lnk"><b>🧒 學生連結（${esc(name)} 用）</b><input readonly value="${esc(q('student'))}"><div class="row"><button class="btn" data-copy="${esc(q('student'))}"><svg class="ico"><use href="#i-copy"/></svg>複製</button><button class="btn pri" id="asStudent">學生進入教室</button></div></div>
+  <p style="font-size:14px">老師和學生各用自己的電腦或平板打開。上課時記得按「開鏡頭」。</p>
+  <div class="acts"><button class="btn" data-close>關閉</button></div>`);
+  $('#dlgBox').onclick = e => { const c = e.target.closest('[data-copy]'); if (c) copy(c.dataset.copy, c);
+    if (e.target.closest('#asStudent')) { closeDlg(); history.replaceState(null, '', q('student')); enterRoom({role: 'student', room, name, lv, n}); } };
+}
+$('#editProfiles').onclick = () => {
+  const row = (p, i) => `<div class="prow" data-i="${i}"><input value="${esc(p.name)}" aria-label="名字"><select aria-label="程度">${C.map(l => `<option value="${l.key}" ${l.key === p.lv ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select><button class="btn" data-del="${i}" aria-label="刪除" style="padding:0">✕</button></div>`;
+  const draw = () => dlg(`<h3>編輯學生</h3><p>每位學生有自己的程度、進度和學習紀錄（存在這台裝置上）。</p><div id="prows">${profiles.map(row).join('')}</div>
+    <button class="btn" id="addP">＋ 新增學生</button><div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="saveP">儲存</button></div>`);
+  draw();
+  $('#dlgBox').onclick = e => {
+    const read = () => $$('#prows .prow').map(r => ({name: r.querySelector('input').value.trim() || '學生', lv: r.querySelector('select').value}));
+    if (e.target.id === 'addP') { profiles = read(); profiles.push({name: '新同學', lv: 'k'}); draw(); }
+    const d = e.target.closest('[data-del]'); if (d && profiles.length > 1) { profiles = read(); profiles.splice(+d.dataset.del, 1); draw(); }
+    if (e.target.id === 'saveP') { profiles = read(); LS.set('profiles', profiles); cur = Math.min(cur, profiles.length - 1); homeLv = profiles[cur].lv; closeDlg(); renderHome(); }
+  };
+};
+
+/* ================= 音效與朗讀 ================= */
+let ac;
+function A() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function tone(f, t0, d, type = 'sine', g = .18) { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .015); v.gain.exponentialRampToValueAtTime(.0008, t + d);
+  o.connect(v).connect(a.destination); o.start(t); o.stop(t + d + .05); } catch (e) {} }
+function clap() { if (!sndOn) return; try { const a = A(); const len = a.sampleRate * .06; const buf = a.createBuffer(1, len, a.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  for (let k = 0; k < 22; k++) { const s = a.createBufferSource(); s.buffer = buf; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 1400; const g = a.createGain(); g.gain.value = .5;
+    s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + k * .055 + Math.random() * .04); } } catch (e) {} }
+const SFX = {
+  ok() { [784, 988, 1319].forEach((f, i) => tone(f, i * .07, .28, 'triangle')); },
+  bad() { tone(240, 0, .18, 'square', .06); tone(190, .14, .26, 'square', .06); },
+  pop() { tone(1100, 0, .07, 'sine', .12); tone(1600, .03, .05, 'sine', .06); },
+  win() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .085, .4, 'triangle', .16)); setTimeout(clap, 450); },
+  star() { [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * .06, .35, 'sine', .1)); },
+  ding() { tone(1320, 0, .9, 'sine', .18); tone(1980, .02, .6, 'sine', .07); },
+  boing() { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(900, t + .15); o.frequency.exponentialRampToValueAtTime(500, t + .3); v.gain.setValueAtTime(.15, t); v.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(v).connect(a.destination); o.start(t); o.stop(t + .4); } catch (e) {} }
+};
+let voice = null;
+function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => /zh[-_]TW/i.test(v.lang) && /Mei|Google|Hanhan|Yating|Zhiwei/i.test(v.name)) || vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t, el) { if (!sndOn || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
+  u.rate = .82; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); } catch (e) {} }
+
+/* ================= 特效 ================= */
+function burst(n = 70) { const fx = $('#fx'); const cols = ['#FF5B4A', '#FFC63A', '#21B07A', '#3D8BFD', '#8A5CF6', '#FF8AC4'];
+  for (let i = 0; i < n; i++) { const d = document.createElement('i'); const s = 8 + Math.random() * 10;
+    d.style.cssText = `position:absolute;left:${Math.random() * 100}%;top:-20px;width:${s}px;height:${s * .6}px;background:${cols[i % 6]};border-radius:2px`;
+    fx.appendChild(d); const dx = (Math.random() - .5) * 300;
+    d.animate([{transform: 'translate(0,0) rotate(0)'}, {transform: `translate(${dx}px,${innerHeight + 40}px) rotate(${Math.random() * 900}deg)`}], {duration: 1600 + Math.random() * 1400, easing: 'cubic-bezier(.2,.6,.4,1)'}).onfinish = () => d.remove(); } }
+function popCard(img, text) { const fx = $('#fx'); const c = document.createElement('div');
+  c.style.cssText = 'position:absolute;left:50%;top:44%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 40px;border-radius:32px;background:#fff;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);font:900 44px/1.1 var(--ui);color:var(--ink);white-space:nowrap';
+  c.innerHTML = `<img src="${img}" style="width:150px;height:150px" alt=""><span>${esc(text)}</span>`; fx.appendChild(c);
+  c.animate([{transform: 'translate(-50%,-50%) scale(.3) rotate(-8deg)', opacity: 0}, {transform: 'translate(-50%,-50%) scale(1.08) rotate(2deg)', opacity: 1, offset: .25}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8}, {transform: 'translate(-50%,-60%) scale(.9)', opacity: 0}], {duration: 1900, easing: 'ease-out'}).onfinish = () => c.remove(); }
+function flyStar() { const r = $('#starImg').getBoundingClientRect(); const s = document.createElement('img'); s.src = sImg('⭐');
+  s.style.cssText = 'position:absolute;width:90px;height:90px;left:50%;top:50%'; $('#fx').appendChild(s);
+  s.animate([{transform: 'translate(-50%,-50%) scale(1.4)'}, {transform: `translate(${r.left - innerWidth / 2}px,${r.top - innerHeight / 2}px) scale(.35)`}], {duration: 900, easing: 'cubic-bezier(.5,-.3,.6,1)'}).onfinish = () => s.remove(); }
+
+/* ================= 教室狀態 ================= */
+const S = {role: 'solo', room: '', name: '', lv: 'k', n: 0, page: 0, pages: [], ps: {}, ink: {}, stars: 0, stk: [], follow: true, lock: false, tool: 'hand', color: '#22263A', size: 1, stamp: '🌟', timerEnd: 0};
+window.ANN = 'zy';
+const COLORS = ['#22263A', '#F0514C', '#FF8A3D', '#FFC63A', '#21B07A', '#3D8BFD', '#8A5CF6'];
+const SIZES = [4, 8, 16];
+const isT = () => S.role === 'teacher' || S.role === 'solo';
+const PRAISE = [['好棒！', '👍', 1], ['太厲害了！', '🏆', 1], ['答對了！', '✅', 1], ['好聰明！', '💡', 1], ['寫得真漂亮！', '✏️', 1], ['很專心！', '🌟', 1], ['加油加油！', '🔥', 0], ['再試一次', '🙌', 0]];
+const PRAISE_EN = {'好棒！': 'Great job!', '太厲害了！': 'Awesome!', '答對了！': 'Correct!', '好聰明！': 'So smart!', '寫得真漂亮！': 'Beautiful writing!', '很專心！': 'Great focus!', '加油加油！': 'You can do it!', '再試一次': 'Try again'};
+
+function enterRoom(o) {
+  Object.assign(S, {role: o.role, room: o.room || '', name: o.name || profiles[cur].name, page: 0, ps: {}, ink: {}, stars: 0, stk: []});
+  $('#home').classList.add('hide'); $('#room').classList.remove('hide');
+  $$('.tonly').forEach(e => e.classList.toggle('hide', !isT()));
+  $('#rHand').classList.toggle('hide', S.role !== 'student');
+  $('#localNm').textContent = S.role === 'teacher' ? '老師（我）' : `${S.name}（我）`;
+  $('#remoteNm').textContent = S.role === 'teacher' ? S.name : '老師';
+  $('#starImg').src = sImg('⭐');
+  $('#praise').innerHTML = PRAISE.map(([t, e]) => `<button data-p="${t}"><img src="${sImg(e)}" alt="">${t}</button>`).join('') +
+    `<button data-star="1"><img src="${sImg('⭐')}" alt="">＋1 星</button><button data-star="-1"><img src="${sImg('⭐')}" alt="" style="filter:grayscale(1)">－1 星</button>`;
+  $('#praisePanel').insertAdjacentHTML('beforeend', $('#rewardStk') ? '' : `<h4 style="margin-top:12px" id="rewardStk">送貼紙</h4><div class="stk" id="stkGrid">${['🦄', '🐼', '🦖', '🍭', '🌈', '🚀', '👑', '🍓', '🐶', '🐱', '🍩', '🎈'].map(e => `<button data-g="${e}"><img src="${sImg(e)}" alt=""></button>`).join('')}</div>`);
+  loadLesson(o.lv, o.n, false);
+  if (S.role !== 'solo') startNet(); else setConn('自己練習・家長模式', false);
+  sizeStage();
+}
+function loadLesson(lv, n, send = true, page = 0) {
+  S.lv = lv; S.n = n; const L = lvOf(lv); theme(L); window.ANN = L.adult ? 'py' : 'zy';
+  const pool = L.lessons.flatMap(x => x.w).filter(w => w.t.some(t => t[1]));
+  S.pages = Sl.build(L, L.lessons[n], n, pool); S.ps = {}; S.ink = {}; S.page = Math.min(page, S.pages.length - 1);
+  $('#rTitle').textContent = `第 ${n + 1} 課・${L.lessons[n].title}`; $('#rSub').textContent = `${L.name}・${L.sub}`;
+  $('#rZy').textContent = L.adult ? 'Pīn' : 'ㄅ'; document.body.classList.remove('nozy'); $('#rZy').setAttribute('aria-pressed', 'true');
+  renderPage(); if (send) net({t: 'go', lv, n, page: S.page});
+}
+function renderPage() {
+  const pg = S.pages[S.page]; const st = S.ps[S.page] = S.ps[S.page] || {};
+  $('#slide').innerHTML = pg.render(st);
+  if (pg.kind === 'end') fillEnd();
+  $('#dots').innerHTML = S.pages.map((p, i) => `<button aria-current="${i === S.page}" data-i="${i}" title="${esc(p.title || p.kind)}"></button>`).join('');
+  $('#prevBtn').disabled = S.page === 0; $('#nextBtn').disabled = S.page === S.pages.length - 1;
+  setTool(pg.tool); drawInk();
+}
+function fillEnd() {
+  const r = records.filter(r => r.name === S.name && r.lv === S.lv && r.n === S.n).pop(); const box = $('#endFb'); if (!box) return;
+  box.innerHTML = (S.stk.length ? `<div>${S.stk.map(e => `<img src="${sImg(e)}" style="width:56px;height:56px" alt="">`).join('')}</div>` : '') +
+    `<div>⭐ × ${S.stars}</div>` + (r ? `<div class="s">${'★'.repeat(Math.round(avg(r.sc)))}</div>${r.cm ? `<div>老師說：「${esc(r.cm)}」</div>` : ''}` : '');
+}
+const avg = sc => { const v = Object.values(sc || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; S.page = i; renderPage(); SFX.pop();
+  if (S.pages[i].kind === 'end' && S.role !== 'teacher') markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
+  if (send && S.follow) net({t: 'pg', page: i}); }
+$('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);
+$('#dots').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+document.addEventListener('keydown', e => { if ($('#room').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+  if (e.key === 'ArrowRight') go(S.page + 1); if (e.key === 'ArrowLeft') go(S.page - 1); });
+
+/* ---- 課件互動 ---- */
+$('#slide').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act.split(':'); if (a.length > 2) a[1] = a.slice(1).join(':');
+  if (a[0] === 'say') { speak(a[1], b); b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); net({t: 'say', x: a[1]}); return; }
+  if (a[0] === 'score') { if (isT()) scoreDlg(); else net({t: 'chat', name: S.name, x: '老師，請幫我評分 🙋'}); return; }
+  if (a[0] === 'nextLesson') { const L = lvOf(S.lv); if (S.n < 39) loadLesson(S.lv, S.n + 1); else { const li = C.indexOf(L); if (C[li + 1]) loadLesson(C[li + 1].key, 0); } return; }
+  applyAct(S.page, a, true);
+});
+function applyAct(page, a, mine) {
+  const pg = S.pages[page]; if (!pg || !pg.act) return; const st = S.ps[page] = S.ps[page] || {};
+  const fx = pg.act(st, a) || {}; if (mine) net({t: 'act', page, a});
+  if (page === S.page) $('#slide').innerHTML = pg.render(st);
+  if (fx.ok) SFX.ok(); if (fx.bad) SFX.bad(); if (fx.pop) SFX.pop();
+  if (fx.win) { SFX.win(); burst(); addStars(1, false); }
+  if (fx.speak) setTimeout(() => speak(fx.speak), fx.ok ? 350 : 0);
+  if (fx.speakNext && pg.say) setTimeout(() => speak(pg.say(st)), 300);
+  if (fx.after && mine) setTimeout(() => applyAct(page, [fx.after], true), 1100);
+}
+function addStars(d, send) { S.stars = Math.max(0, S.stars + d); $('#starN').textContent = S.stars; if (d > 0) { flyStar(); SFX.star(); } if (send) net({t: 'star', d}); }
+
+/* ---- 獎勵 ---- */
+function praise(t, send) { const p = PRAISE.find(x => x[0] === t); if (!p) return; const adult = lvOf(S.lv).adult;
+  popCard(sImg(p[1]), adult ? `${t} ${PRAISE_EN[t]}` : t); if (p[2]) { SFX.win(); burst(40); setTimeout(() => addStars(1, false), 700); } else SFX.boing();
+  setTimeout(() => speak(t.replace('！', '')), 250); if (send) net({t: 'praise', x: t}); }
+function gift(e, send) { S.stk.push(e); popCard(sImg(e), lvOf(S.lv).adult ? 'A sticker for you!' : '送你一張貼紙！'); SFX.star(); burst(30); if (send) net({t: 'gift', e}); if (S.pages[S.page].kind === 'end') fillEnd(); }
+$('#praise').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) praise(b.dataset.p, true); if (b.dataset.star) addStars(+b.dataset.star, true); };
+$('#praisePanel').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) gift(b.dataset.g, true); });
+
+/* ---- 評分 ---- */
+function scoreDlg() {
+  const adult = lvOf(S.lv).adult; const cats = adult ? ['Pronunciation', 'Listening', 'Reading', 'Writing'] : ['發音', '認讀', '書寫', '專心'];
+  const quick = adult ? ['Great pronunciation!', 'Watch your tones', 'Excellent effort', 'Practice the new words 3×', 'Very fluent today'] : ['發音很清楚', '聲調要再練習', '寫字好工整', '注意筆順', '上課很專心', '回家每天唸三遍', '進步好多！'];
+  const sc = {}; cats.forEach(c => sc[c] = 5);
+  dlg(`<h3>${adult ? 'Feedback' : '評分與評語'}・${esc(S.name)}</h3><p>${esc(lvOf(S.lv).name)} 第 ${S.n + 1} 課「${esc(lvOf(S.lv).lessons[S.n].title)}」</p>
+  <div class="score">${cats.map(c => `<div class="row"><b>${c}</b><div class="rate" data-c="${c}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}" class="on">★</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="field"><b>${adult ? 'Comment' : '老師的話'}</b><div class="qc">${quick.map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><textarea id="cm" rows="3" placeholder="${adult ? 'Write a note…' : '寫給學生的話…'}"></textarea></div>
+  <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="saveScore">${adult ? 'Save & send' : '送出評分'}</button></div>`);
+  $('#dlgBox').onclick = e => { const r = e.target.closest('.rate button'); if (r) { const c = r.parentNode.dataset.c; sc[c] = +r.dataset.v; [...r.parentNode.children].forEach((b, i) => b.classList.toggle('on', i < sc[c])); SFX.pop(); }
+    const q = e.target.closest('[data-q]'); if (q) { const t = $('#cm'); t.value = (t.value ? t.value + '，' : '') + q.dataset.q; }
+    if (e.target.id === 'saveScore') { const rec = {name: S.name, lv: S.lv, n: S.n, date: new Date().toLocaleDateString('zh-TW'), sc, cm: $('#cm').value.trim(), stars: S.stars, stk: S.stk.slice()};
+      saveRecord(rec); net({t: 'score', rec}); closeDlg(); praise('好棒！', true); } };
+}
+function saveRecord(rec) { records.push(rec); LS.set('records', records); markDone(rec.name, rec.lv, rec.n, Math.max(1, Math.round(avg(rec.sc)))); if (S.pages[S.page] && S.pages[S.page].kind === 'end') fillEnd(); }
+$('#tScore').onclick = scoreDlg;
+
+/* ================= 白板 ================= */
+const cv = $('#ink'), ctx = cv.getContext('2d'); cv.width = 2560; cv.height = 1600;
+const imgCache = {}; const getImg = k => { if (!imgCache[k]) { const i = new Image(); i.onload = drawInk; i.src = IM(k); imgCache[k] = i; } return imgCache[k]; };
+let live = {};
+const items = () => (S.ink[S.page] = S.ink[S.page] || []);
+function drawItem(it) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ctx.fillStyle = it.c; ctx.lineWidth = it.w;
+  if (it.k === 'hl') { ctx.globalAlpha = .35; ctx.lineWidth = it.w * 3.5; ctx.lineCap = 'butt'; }
+  const p = it.p || [];
+  if (it.k === 'pen' || it.k === 'hl') { if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], it.w / 2, 0, 7); ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length - 1; i++) { const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; ctx.quadraticCurveTo(p[i][0], p[i][1], mx, my); } const l = p[p.length - 1]; ctx.lineTo(l[0], l[1]); ctx.stroke(); } }
+  else if (it.k === 'line' && p.length > 1) { ctx.beginPath(); ctx.moveTo(...p[0]); ctx.lineTo(...p[1]); ctx.stroke(); }
+  else if (it.k === 'rect' && p.length > 1) { ctx.strokeRect(p[0][0], p[0][1], p[1][0] - p[0][0], p[1][1] - p[0][1]); }
+  else if (it.k === 'circle' && p.length > 1) { ctx.beginPath(); ctx.ellipse((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2, Math.abs(p[1][0] - p[0][0]) / 2, Math.abs(p[1][1] - p[0][1]) / 2, 0, 0, 7); ctx.stroke(); }
+  else if (it.k === 'text') { ctx.font = `700 ${it.sz}px "LXGW WenKai TC", serif`; ctx.textBaseline = 'top'; String(it.t).split('\n').forEach((l, i) => ctx.fillText(l, it.x, it.y + i * it.sz * 1.2)); }
+  else if (it.k === 'stamp') { const im = getImg(it.s); if (im.complete && im.naturalWidth) ctx.drawImage(im, it.x - it.sz / 2, it.y - it.sz / 2, it.sz, it.sz); }
+  ctx.restore();
+}
+function drawInk() { ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 1280, 800); items().forEach(drawItem); Object.values(live).forEach(it => it.page === S.page && drawItem(it)); }
+const canDraw = () => !(S.role === 'student' && S.lock);
+function setTool(t) { S.tool = t; $$('#tbar [data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.classList.toggle('pass', t === 'hand');
+  cv.style.cursor = t === 'eraser' ? 'cell' : t === 'text' ? 'text' : 'crosshair'; $('#stampPop') && $('#stampPop').classList.toggle('hide', t !== 'stamp'); }
+$('#swatches').innerHTML = COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${c === S.color}" aria-label="顏色"></button>`).join('');
+$('#swatches').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.color = b.dataset.c; $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); if (S.tool === 'hand' || S.tool === 'eraser') setTool('pen'); };
+$('#sizeBtn').onclick = () => { S.size = (S.size + 1) % 3; $('#sizeDot').setAttribute('r', [2.5, 4.5, 7][S.size]); };
+$('#tbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+document.body.insertAdjacentHTML('beforeend', `<div id="stampPop" class="hide" style="position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:40;background:#fff;border-radius:18px;padding:8px;box-shadow:0 20px 50px -10px rgba(0,0,0,.3);display:grid;grid-template-columns:repeat(9,44px);gap:4px">${Object.keys(STK).slice(0, 27).map(e => `<button data-s="${e}" style="width:44px;height:44px;border-radius:10px"><img src="${sImg(e)}" style="width:36px;height:36px" alt=""></button>`).join('')}</div>`);
+$('#stampPop').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; S.stamp = b.dataset.s; $$('#stampPop button').forEach(x => x.style.background = x === b ? 'var(--paper)' : ''); };
+const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1280), Math.round((e.clientY - r.top) / r.height * 800)]; };
+let drawing = null, lastSend = 0;
+cv.addEventListener('pointerdown', e => {
+  if (S.tool === 'hand') return; if (!canDraw()) { popCard(sImg('✏️'), '老師暫時鎖住畫筆'); return; }
+  e.preventDefault(); const p = pt(e);
+  if (S.tool === 'text') return textAt(p);
+  if (S.tool === 'stamp') { const it = {id: myId + Date.now(), by: myId, k: 'stamp', x: p[0], y: p[1], s: STK[S.stamp], sz: 130}; addItem(it, true); SFX.pop(); return; }
+  if (S.tool === 'eraser') { drawing = {erase: true}; eraseAt(p); cv.setPointerCapture(e.pointerId); return; }
+  drawing = {id: myId + Date.now(), by: myId, k: S.tool, c: S.color, w: SIZES[S.size], p: [p], page: S.page};
+  live[drawing.id] = drawing; cv.setPointerCapture(e.pointerId); drawInk();
+});
+cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e);
+  if (drawing.erase) return eraseAt(p);
+  if (drawing.k === 'pen' || drawing.k === 'hl') { const l = drawing.p[drawing.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) drawing.p.push(p); } else drawing.p[1] = p;
+  drawInk(); const now = Date.now(); if (now - lastSend > 60) { lastSend = now; net({t: 'live', it: drawing}); } });
+const endDraw = () => { if (!drawing) return; if (!drawing.erase) { delete live[drawing.id]; const it = drawing; delete it.page; if (it.p.length > 1 || it.k === 'pen' || it.k === 'hl') addItem(it, true); } drawing = null; drawInk(); };
+cv.addEventListener('pointerup', endDraw); cv.addEventListener('pointercancel', endDraw);
+function addItem(it, send, page = S.page) { (S.ink[page] = S.ink[page] || []).push(it); if (page === S.page) drawInk(); if (send) net({t: 'ink', page, it}); }
+function eraseAt(p) { const hit = items().filter(it => { if (it.k === 'text' || it.k === 'stamp') return Math.hypot(it.x - p[0], it.y - p[1]) < (it.sz || 60);
+  return (it.p || []).some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 22); }).filter(it => isT() || it.by === myId).map(it => it.id);
+  if (hit.length) { delItems(S.page, hit); net({t: 'del', page: S.page, ids: hit}); } }
+function delItems(page, ids) { S.ink[page] = (S.ink[page] || []).filter(it => !ids.includes(it.id)); if (page === S.page) drawInk(); }
+function textAt(p) { const d = document.createElement('div'); d.className = 'ink-txt'; d.contentEditable = 'true'; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px'; d.style.color = S.color;
+  $('#stage').appendChild(d); setTimeout(() => d.focus(), 0);
+  const fin = () => { const t = d.innerText.trim(); d.remove(); if (t) addItem({id: myId + Date.now(), by: myId, k: 'text', x: p[0] + 10, y: p[1] + 6, t, c: S.color, sz: 40 + S.size * 12}, true); };
+  d.addEventListener('blur', fin, {once: true}); d.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); d.blur(); } }); }
+$('#undoBtn').onclick = () => { const mine = items().filter(it => it.by === myId).pop(); if (mine) { delItems(S.page, [mine.id]); net({t: 'del', page: S.page, ids: [mine.id]}); } };
+$('#clearBtn').onclick = () => { if (isT()) { S.ink[S.page] = []; drawInk(); net({t: 'clr', page: S.page}); } else { const ids = items().filter(it => it.by === myId).map(it => it.id); delItems(S.page, ids); net({t: 'del', page: S.page, ids}); } };
+
+/* ---- 版面縮放 ---- */
+function sizeStage() { const w = $('#wrap'); const W = w.clientWidth, H = w.clientHeight; if (!W) return; const s = Math.min(W / 1280, H / 800);
+  const st = $('#stage'); st.style.transform = `scale(${s})`; st.style.left = (W - 1280 * s) / 2 + 'px'; st.style.top = (H - 800 * s) / 2 + 'px'; }
+new ResizeObserver(sizeStage).observe($('#wrap'));
+
+/* ---- 上方工具列 ---- */
+$('#rHome').onclick = () => { if (S.role !== 'solo' && !confirmLeave()) return; leave(); };
+function confirmLeave() { return true; }
+function leave() { $('#stampPop').classList.add('hide'); S.tool = 'hand'; try { peer && peer.destroy(); } catch (e) {} peer = null; conns = []; stopCam(); $('#room').classList.add('hide'); $('#home').classList.remove('hide'); history.replaceState(null, '', location.pathname); homeLv = profiles[cur].lv; renderHome(); }
+$('#rZy').onclick = () => { const on = !document.body.classList.toggle('nozy'); $('#rZy').setAttribute('aria-pressed', on); net({t: 'zy', on}); };
+$('#rSnd').setAttribute('aria-pressed', sndOn); $('#rSnd').onclick = () => { sndOn = !sndOn; LS.set('snd', sndOn); $('#rSnd').setAttribute('aria-pressed', sndOn); if (!sndOn && window.speechSynthesis) speechSynthesis.cancel(); };
+$('#rFull').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+let handUp = false;
+$('#rHand').onclick = () => { handUp = !handUp; $('#rHand').setAttribute('aria-pressed', handUp); net({t: 'hand', up: handUp}); if (handUp) SFX.ding(); };
+$('#tFollow').onclick = () => { S.follow = !S.follow; $('#tFollow').setAttribute('aria-pressed', S.follow); $('#tFollow').textContent = S.follow ? '學生跟隨' : '學生自由翻頁'; net({t: 'follow', v: S.follow}); if (S.follow) net({t: 'pg', page: S.page}); };
+$('#tLock').onclick = () => { S.lock = !S.lock; $('#tLock').setAttribute('aria-pressed', S.lock); $('#tLock').textContent = S.lock ? '解鎖畫筆' : '鎖住畫筆'; net({t: 'lock', v: S.lock}); };
+$('#tTimer').onclick = () => { S.timerEnd = S.timerEnd ? 0 : Date.now() + 180000; net({t: 'timer', end: S.timerEnd}); tick(); };
+$('#tLink').onclick = () => linkDialog(S.name, S.lv, S.n, S.role === 'solo');
+function tick() { const el = $('#timer'); if (!S.timerEnd) { el.classList.add('hide'); return; } const left = Math.max(0, S.timerEnd - Date.now()); el.classList.remove('hide');
+  el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`; if (!left) { S.timerEnd = 0; SFX.ding(); popCard(sImg('⭐'), '時間到！'); setTimeout(() => el.classList.add('hide'), 2000); return; } setTimeout(tick, 500); }
+$('#rLessons').onclick = () => { if (S.role === 'student' && S.follow) { popCard(sImg('🙌'), '老師會幫你選課喔'); return; } lessonDrawer(S.lv); };
+function lessonDrawer(lk) { const L = lvOf(lk);
+  $('#drTitle').textContent = '選擇課程'; $('#drawer').classList.remove('hide');
+  $('#drBody').innerHTML = `<div class="field"><select id="drLv">${C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
+  <div class="lp">${L.lessons.map((x, i) => `<button data-n="${i}" aria-current="${lk === S.lv && i === S.n}"><span class="n">${i + 1}</span>${x.icon ? `<img src="${IM(x.icon)}" alt="">` : ''}<span><b>${esc(x.title)}</b><br><small style="color:var(--soft)">${esc(x.focus)}</small></span></button>`).join('')}</div>`;
+  $('#drLv').onchange = e => lessonDrawer(e.target.value);
+  $('#drBody').querySelector('.lp').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('#drawer').classList.add('hide'); loadLesson(lk, +b.dataset.n); };
+}
+$('#drClose').onclick = () => $('#drawer').classList.add('hide');
+function chatMsg(name, x, me) { const d = document.createElement('div'); d.className = 'm' + (me ? ' me' : ''); d.textContent = `${name}：${x}`; $('#chat').appendChild(d); $('#chat').scrollTop = 1e6; }
+$('#chatF').onsubmit = e => { e.preventDefault(); const x = $('#chatI').value.trim(); if (!x) return; $('#chatI').value = ''; const nm = S.role === 'teacher' ? '老師' : S.name; chatMsg(nm, x, true); net({t: 'chat', name: nm, x}); };
+
+/* ================= 連線（PeerJS：免登入點對點） ================= */
+let peer = null, conns = [], localStream = null;
+function setConn(t, on) { const c = $('#conn'); c.textContent = t; c.classList.toggle('on', !!on); }
+function net(m) { conns.forEach(c => { try { c.open && c.send(m); } catch (e) {} }); }
+function snapshot() { return {t: 'state', lv: S.lv, n: S.n, page: S.page, ps: S.ps, ink: S.ink, stars: S.stars, stk: S.stk, follow: S.follow, lock: S.lock, timerEnd: S.timerEnd, nozy: document.body.classList.contains('nozy')}; }
+function startNet() {
+  if (!window.Peer) { setConn('連線元件載入失敗', false); return; }
+  const base = 'zyxt-v1-' + S.room;
+  const opts = {debug: 0, config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}, {urls: 'stun:global.stun.twilio.com:3478'}]}};
+  if (S.role === 'teacher') {
+    setConn('開啟教室中…');
+    const open = () => { peer = new Peer(base + '-t', opts);
+      peer.on('open', () => setConn('等待學生進入…'));
+      peer.on('connection', c => setupConn(c));
+      peer.on('error', e => { if (e.type === 'unavailable-id') { setConn('教室重新連線中…'); try { peer.destroy(); } catch (x) {} setTimeout(open, 3000); } else if (e.type !== 'peer-unavailable') setConn('連線問題：' + e.type); });
+      peer.on('call', answerCall); peer.on('disconnected', () => { try { peer.reconnect(); } catch (x) {} }); };
+    open();
+  } else {
+    setConn('連線老師中…');
+    peer = new Peer(base + '-s' + myId, opts);
+    peer.on('open', () => connectT());
+    peer.on('error', e => { if (e.type === 'peer-unavailable') setConn('等待老師上線…'); else setConn('連線問題：' + e.type); });
+    peer.on('call', answerCall); peer.on('disconnected', () => { try { peer.reconnect(); } catch (x) {} });
+  }
+  function connectT() { if (!peer || peer.destroyed) return; if (conns.some(c => c.open)) return;
+    const c = peer.connect(base + '-t', {reliable: true}); setupConn(c); setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} connectT(); } }, 4000); }
+  S._reconnect = connectT;
+}
+function setupConn(c) {
+  c.on('open', () => { conns = conns.filter(x => x.open || x === c); if (!conns.includes(c)) conns.push(c);
+    setConn(S.role === 'teacher' ? `已連線：${S.name}` : '已連線：老師', true); SFX.ding();
+    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') c.send(snapshot());
+    if (localStream) callPeer(c.peer); });
+  c.on('data', onMsg);
+  c.on('close', () => { conns = conns.filter(x => x !== c); setConn(S.role === 'teacher' ? '學生離開了，等待中…' : '和老師斷線，重新連線中…', false); $('#remotePh').classList.remove('hide');
+    if (S.role === 'student' && S._reconnect) setTimeout(S._reconnect, 2000); });
+}
+function onMsg(m) {
+  switch (m.t) {
+    case 'hello': if (m.role === 'student' && m.name) { S.name = m.name; $('#remoteNm').textContent = m.name; setConn(`已連線：${m.name}`, true); } break;
+    case 'state': S.follow = m.follow; S.lock = m.lock; if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
+      $('#starN').textContent = S.stars; S.page = m.page; document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
+    case 'go': loadLesson(m.lv, m.n, false, m.page || 0); break;
+    case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
+    case 'act': applyAct(m.page, m.a, false); break;
+    case 'say': speak(m.x); break;
+    case 'live': live[m.it.id] = m.it; if (m.it.page === S.page) drawInk(); break;
+    case 'ink': delete live[m.it.id]; addItem(m.it, false, m.page); break;
+    case 'del': delItems(m.page, m.ids); break;
+    case 'clr': S.ink[m.page] = []; drawInk(); break;
+    case 'praise': praise(m.x, false); break;
+    case 'gift': gift(m.e, false); break;
+    case 'star': addStars(m.d, false); break;
+    case 'chat': chatMsg(m.name, m.x, false); SFX.pop(); break;
+    case 'hand': $('#handIco').src = sImg('🙌'); $('#handIco').classList.toggle('hide', !m.up); if (m.up) { SFX.ding(); chatMsg(S.name, '舉手了 🙋', false); } break;
+    case 'follow': S.follow = m.v; break;
+    case 'lock': S.lock = m.v; if (m.v) popCard(sImg('✏️'), '先聽老師說喔'); break;
+    case 'timer': S.timerEnd = m.end; tick(); break;
+    case 'zy': document.body.classList.toggle('nozy', !m.on); $('#rZy').setAttribute('aria-pressed', m.on); break;
+    case 'score': saveRecord(m.rec); break;
+  }
+}
+/* ---- 視訊 ---- */
+async function startCam() {
+  try { localStream = await navigator.mediaDevices.getUserMedia({video: {width: 640, height: 480}, audio: {echoCancellation: true, noiseSuppression: true}}); }
+  catch (e) { popCard(sImg('❓'), '無法開啟鏡頭，請允許相機權限'); return; }
+  $('#localV').srcObject = localStream; $('#localPh').classList.add('hide'); $('#camBtn').innerHTML = '<svg class="ico"><use href="#i-cam"/></svg>關鏡頭'; $('#camBtn').setAttribute('aria-pressed', 'true');
+  conns.filter(c => c.open).forEach(c => callPeer(c.peer));
+}
+function stopCam() { if (localStream) localStream.getTracks().forEach(t => t.stop()); localStream = null; $('#localV').srcObject = null; $('#localPh').classList.remove('hide'); $('#camBtn').innerHTML = '<svg class="ico"><use href="#i-cam"/></svg>開鏡頭'; }
+$('#camBtn').onclick = () => { if (S.role === 'solo') { localStream ? stopCam() : startCam(); return; } localStream ? stopCam() : startCam(); };
+$('#micBtn').onclick = () => { if (!localStream) return startCam(); const a = localStream.getAudioTracks()[0]; if (!a) return; a.enabled = !a.enabled; $('#micBtn').innerHTML = `<svg class="ico"><use href="#i-mic"/></svg>${a.enabled ? '麥克風' : '已靜音'}`; };
+function callPeer(id) { if (!peer || !localStream) return; try { const call = peer.call(id, localStream); bindCall(call); } catch (e) {} }
+function answerCall(call) { call.answer(localStream || undefined); bindCall(call); }
+function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (s.getVideoTracks().length || s.getAudioTracks().length) { v.srcObject = s; v.play && v.play().catch(() => {}); $('#remotePh').classList.add('hide'); } }); }
+
+/* ================= 啟動 ================= */
+renderHome();
+if (P.get('room')) {
+  const role = P.get('role') === 'teacher' ? 'teacher' : 'student';
+  const lv = C.some(l => l.key === P.get('lv')) ? P.get('lv') : 'k';
+  enterRoom({role, room: P.get('room').replace(/[^A-Za-z0-9]/g, '').slice(0, 12), name: (P.get('name') || '學生').slice(0, 20), lv, n: Math.min(39, Math.max(0, +P.get('n') || 0))});
+  if (role === 'teacher') $('#tLink').textContent = '學生連結';
+}
+}

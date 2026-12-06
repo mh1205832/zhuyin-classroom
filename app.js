@@ -46,7 +46,7 @@ function renderHome() {
     return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
   $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
-  const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : ''} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb">✓ ${lv.adult ? 'Done' : '上過了'}</span>` : ''}</button>`;
+  const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : ''} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb" title="上過了">✓</span>` : ''}</button>`;
   $('#grid').innerHTML = (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
   const done = Object.keys(pr).length; const li = C.indexOf(lv);
@@ -66,7 +66,7 @@ $('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; enterRoom({role: 'solo', lv: homeLv, n: +b.dataset.n}); };
 $('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
-$$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); if (b.dataset.tab === 'hw') renderHw(); });
+$$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); $('#tabGames') && $('#tabGames').classList.toggle('hide', b.dataset.tab !== 'games'); if (b.dataset.tab === 'games' && window.Games) Games.renderHub($('#gzBox')); if (b.dataset.tab === 'hw') renderHw(); });
 function renderHw() { const sel = $('#hwLv'); const lk = sel.value || homeLv;
   sel.innerHTML = C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('');
   const L = lvOf(lk); const pr = prog(profiles[cur].name, lk);
@@ -425,7 +425,7 @@ $('#rLessons').onclick = () => { if (S.role === 'student' && S.follow) { popCard
 function lessonDrawer(lk) { const L = lvOf(lk);
   $('#drTitle').textContent = '選擇課程'; $('#drawer').classList.remove('hide');
   $('#drBody').innerHTML = (isT() ? `<button class="btn" id="drDoc" style="width:100%;margin-bottom:10px">📄 上傳自己的教材（PDF／圖片）</button>` : '') + `<div class="field"><select id="drLv">${C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
-  <div class="lp">${L.lessons.map((x, i) => `<button data-n="${i}" class="${prog(S.name, lk)[i] ? 'done' : ''}" aria-current="${lk === S.lv && i === S.n}"><span class="n">${i + 1}</span>${x.icon ? `<img src="${IM(x.icon)}" alt="">` : ''}<span><b>${esc(x.title)}</b><br><small style="color:var(--soft)">${esc(x.focus)}</small></span>${prog(S.name, lk)[i] ? `<span class="okb">✓ ${L.adult ? 'Done' : '上過了'}</span>` : ''}</button>`).join('')}</div>`;
+  <div class="lp">${L.lessons.map((x, i) => `<button data-n="${i}" class="${prog(S.name, lk)[i] ? 'lp-done' : ''}" aria-current="${lk === S.lv && i === S.n}"><span class="n">${i + 1}</span>${x.icon ? `<img src="${IM(x.icon)}" alt="">` : ''}<span><b>${esc(x.title)}</b><br><small style="color:var(--soft)">${esc(x.focus)}</small></span>${prog(S.name, lk)[i] ? `<span class="okc" title="上過了">✓</span>` : ''}</button>`).join('')}</div>`;
   $('#drLv').onchange = e => lessonDrawer(e.target.value);
   if ($('#drDoc')) $('#drDoc').onclick = () => { $('#drawer').classList.add('hide'); pickDoc(); };
   $('#drBody').querySelector('.lp').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('#drawer').classList.add('hide'); loadLesson(lk, +b.dataset.n); };
@@ -637,4 +637,5 @@ function pickDoc() { if (!isT()) return; const inp = document.createElement('inp
     tip.remove(); };
   inp.click(); }
 $('#rDoc') && ($('#rDoc').onclick = pickDoc);
+window.GAPI = {SFX, speak: t => speak(t), burst: n => burst(n), sImg};
 }

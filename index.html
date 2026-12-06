@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=51">
+<link rel="stylesheet" href="slides.css?v=53">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -149,6 +149,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 .a-sleep .d-all{animation:dBreath 2.6s ease-in-out infinite}.a-sleep .d-z{animation:dZ 2s ease-in-out infinite}@keyframes dZ{0%{transform:translate(0,6px);opacity:0}50%{opacity:1}100%{transform:translate(6px,-8px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dou2 *{animation:none!important}}
 .lv-sep{align-self:center;font:800 12px var(--ui);color:var(--soft);letter-spacing:.06em;text-transform:uppercase;padding:0 4px 0 10px;border-left:2px dashed var(--line);margin-left:4px;white-space:nowrap}
+#rCam[aria-pressed="true"]{background:#21B07A;color:#fff}
 </style>
 </head>
 <body>
@@ -655,7 +656,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
     <div class="stars"><img id="starImg" alt=""><span id="starN">0</span></div>
     <button class="rb" id="rZy" aria-pressed="true" title="顯示注音／拼音">ㄅ</button>
     <button class="rb live-only" id="rHand" title="舉手"><svg class="ico"><use href="#i-hand"/></svg></button>
-    <button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
+    <button class="rb live-only" id="rCam" title="開鏡頭／麥克風" aria-label="開鏡頭和麥克風"><svg class="ico"><use href="#i-cam"/></svg></button><button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
     <button class="rb" id="rDoc" title="上傳教材（PDF／圖片）"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg></button>
     <button class="rb" id="rPrint" title="列印練字單（PDF）"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg></button>
     <button class="rb" id="rFull" title="全螢幕"><svg class="ico"><use href="#i-full"/></svg></button>
@@ -754,20 +755,20 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=51"></script>
-<script src="scenes.js?v=51"></script>
+<script src="lessons.js?v=53"></script>
+<script src="scenes.js?v=53"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=51"></script>
-<script src="print.js?v=51"></script>
-<script src="mouth.js?v=51"></script>
-<script src="gifs.js?v=51"></script>
-<script src="slides.js?v=51"></script>
-<script src="dou.js?v=51"></script>
-<script src="gicons.js?v=51"></script>
-<script src="games.js?v=51"></script>
-<script src="videos.js?v=51"></script>
-<script src="evie-practice.js?v=51"></script>
-<script src="app.js?v=52"></script>
+<script src="writer.js?v=53"></script>
+<script src="print.js?v=53"></script>
+<script src="mouth.js?v=53"></script>
+<script src="gifs.js?v=53"></script>
+<script src="slides.js?v=53"></script>
+<script src="dou.js?v=53"></script>
+<script src="gicons.js?v=53"></script>
+<script src="games.js?v=53"></script>
+<script src="videos.js?v=53"></script>
+<script src="evie-practice.js?v=53"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

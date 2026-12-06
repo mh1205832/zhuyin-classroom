@@ -62,7 +62,7 @@
   function clearT() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
   function ov() {
     let o = $('#gameOv'); if (o) return o;
-    o = document.createElement('div'); o.id = 'gameOv'; o.innerHTML = `<div class="go-bar"><button class="go-x" aria-label="離開">✕</button><b class="go-t"></b><span class="go-sc"></span></div>
+    o = document.createElement('div'); o.id = 'gameOv'; o.innerHTML = `<div class="go-bg" aria-hidden="true">${['☁️', '⭐', '🎈', '☁️', '🌈', '✨', '🫧', '⭐'].map((e, i) => `<i style="--i:${i}">${e}</i>`).join('')}</div><div class="go-bar"><button class="go-x" aria-label="離開">✕</button><b class="go-t"></b><span class="go-sc"></span></div>
       <div class="go-stage"></div><div class="go-dou"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><div class="go-tip"></div>`;
     document.body.appendChild(o); o.querySelector('.go-x').onclick = close; return o;
   }
@@ -158,14 +158,16 @@
         if (b.dataset.s === list[i]) { b.disabled = true; good(b); stg.querySelectorAll('.slot')[i].textContent = list[i]; stg.querySelectorAll('.slot')[i].classList.add('on'); i++; score(`${i} / ${list.length}`); if (i === list.length) later(() => finish(miss, list.length), 700); }
         else { miss++; bad(b); tip(`下一個是 ${list[i]}`); } };
     },
-    spot(stg, syms) { // 記位置
-      let r = 0, miss = 0; const N = 6;
-      const next = () => { if (r >= N) return finish(miss, N); const n = Math.min(3 + Math.floor(r / 2), 5); const cells = shuffle([...Array(9).keys()]).slice(0, n); const ss = pick(syms.concat(syms), n); const ask = rnd(n);
-        stg.innerHTML = `<div class="gp-msg">記住它們在哪裡！</div><div class="gp-grid">${[...Array(9).keys()].map(i => `<button class="gp-c" data-i="${i}">${cells.includes(i) ? `<b>${ss[cells.indexOf(i)]}</b>` : ''}</button>`).join('')}</div>`;
-        score(`第 ${r + 1} / ${N} 題`); let ready = false;
-        later(() => { stg.querySelectorAll('.gp-c b').forEach(b => b.classList.add('hid')); stg.querySelector('.gp-msg').innerHTML = `<b>${ss[ask]}</b> 躲在哪一格？`; say(SY[ss[ask]].say); ready = true; }, 1800 + n * 400);
-        stg.onclick = e => { const c = e.target.closest('.gp-c'); if (!c || !ready) return; ready = false; const i = +c.dataset.i; stg.querySelectorAll('.gp-c b').forEach(b => b.classList.remove('hid'));
-          if (ss[cells.indexOf(i)] === ss[ask]) { good(c); r++; later(next, 900); } else { miss++; bad(c); tip(`在這裡喔！`); stg.querySelector(`.gp-c[data-i="${cells[ask]}"]`).classList.add('ggood'); r++; later(next, 1600); } }; };
+    spot(stg, syms) { // 記位置：每一個躲起來的符號都要找到
+      let r = 0, miss = 0; const N = 5;
+      const next = () => { if (r >= N) return finish(miss, N * 3); const n = Math.min(2 + Math.floor(r / 2) + 1, 5); const cells = shuffle([...Array(9).keys()]).slice(0, n); const ss = pick(syms.length >= n ? syms : syms.concat(syms, syms), n);
+        stg.innerHTML = `<div class="gp-wrap"><div class="gp-msg">記住它們躲在哪裡！</div><div class="gp-grid">${[...Array(9).keys()].map(i => `<button class="gp-c" data-i="${i}">${cells.includes(i) ? `<b>${ss[cells.indexOf(i)]}</b>` : ''}</button>`).join('')}</div></div>`;
+        score(`第 ${r + 1} / ${N} 關`); let ready = false; const order = shuffle([...Array(n).keys()]); let q = 0;
+        const ask = () => { const k = order[q]; stg.querySelector('.gp-msg').innerHTML = `找出 <b>${ss[k]}</b>（${q + 1} / ${n}）`; say(SY[ss[k]].say); ready = true; };
+        later(() => { stg.querySelectorAll('.gp-c b').forEach(b => b.classList.add('hid')); ask(); }, 1600 + n * 500);
+        stg.onclick = e => { const c = e.target.closest('.gp-c'); if (!c || !ready) return; const i = +c.dataset.i, k = order[q], at = cells[k];
+          if (i === at || ss[cells.indexOf(i)] === ss[k]) { ready = false; const b = c.querySelector('b'); if (b) b.classList.remove('hid'); c.classList.add('found'); good(c); q++; if (q >= n) { r++; later(next, 1000); } else later(ask, 700); }
+          else { miss++; bad(c); ready = false; const t = stg.querySelector(`.gp-c[data-i="${at}"]`); t.querySelector('b').classList.remove('hid'); t.classList.add('found', 'ggood'); tip(`${ss[k]} 在這裡！`); q++; if (q >= n) { r++; later(next, 1500); } else later(ask, 1300); } }; };
       next();
     }
   };

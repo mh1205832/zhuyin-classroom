@@ -223,7 +223,7 @@ body.adult .flc .fe{color:#0E7C66}
 .wr-bg{position:absolute;inset:0;width:100%;height:100%}
 .wr-bg rect{fill:none;stroke:#E8584F;stroke-width:1.6}.wr-bg path{stroke:#F2A9A4;stroke-width:.8;stroke-dasharray:3 3}
 .wr-t{position:absolute;inset:0;touch-action:none}.wr-t svg,.wr-free{display:block;touch-action:none}
-.wr-cell.done .wr-grid{box-shadow:0 0 0 6px #3CC27A55,0 10px 24px -14px rgba(0,0,0,.3)}
+.wr-cell.wr-ok .wr-grid{box-shadow:0 0 0 6px #3CC27A55,0 10px 24px -14px rgba(0,0,0,.3)}
 .wr-zy{align-self:center}.wr-zy .zy{font-size:30px!important}
 .wr-py{position:absolute;top:-44px;left:0;right:46px;text-align:center;font:700 30px var(--ui);color:var(--c)}
 .wr-say{position:absolute;right:-22px;bottom:-22px;width:52px;height:52px;border-radius:50%;background:var(--sun);display:grid;place-items:center;box-shadow:0 3px 0 #d79d12}

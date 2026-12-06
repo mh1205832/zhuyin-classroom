@@ -219,7 +219,10 @@ function fillEnd() {
     `<div>⭐ × ${S.stars}${S.test != null ? `　小考 ${S.test} 分` : ''}</div>` + (r ? `<div class="s">${'★'.repeat(Math.round(avg(r.sc)))}</div>${r.cm ? `<div>老師說：「${esc(r.cm)}」</div>` : ''}` : '');
 }
 const avg = sc => { const v = Object.values(sc || {}); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
-function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(sImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
+function writeDoneOK() { const pg = S.pages[S.page]; if (!pg || pg.kind !== 'write' || !pg.items) return true; const w = (S.ps[S.page] || {}).wr || {}; const d = w.done || {}, fr = w.freeItems || {};
+  const left = pg.items.map((x, k) => k).filter(k => !d[k + ':trace'] && !d[k + ':write'] && !fr[k]); if (!left.length) return true;
+  const ad = lvOf(S.lv).adult; popCard(sImg('✏️'), ad ? `“${pg.items[left[0]].t}” isn't finished yet — write it first!` : `「${pg.items[left[0]].t}」還沒寫完喔，寫完才能翻頁！`); SFX.boing(); return false; }
+function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(sImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
   if (S.pages[i].kind === 'end' && S.role !== 'teacher') markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
   if (send && S.follow) net({t: 'pg', page: i}); }
 $('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);

@@ -2896,9 +2896,10 @@ var HanziWriter = (function () {
       if (/[\u3105-\u3129]/.test(ch)) ref.zy = true;
       load(ch).then(data => {
         if (root.__gen !== gen || !cell.isConnected) return;
-        const hw = HanziWriter.create(t, ch, {width: size, height: size, padding: size * .06, showCharacter: false, showOutline: mode !== 'write',
-          strokeColor: '#1F2430', outlineColor: '#D8DCE2', drawingColor: '#2B6BE4', drawingWidth: Math.max(14, size / 16), highlightColor: '#FFB020',
-          strokeAnimationSpeed: 1, delayBetweenStrokes: 280, charDataLoader: (c, ok) => ok(data), renderer: 'svg'});
+        const R = 2; const hw = HanziWriter.create(t, ch, {width: size * R, height: size * R, padding: size * R * .06, showCharacter: false, showOutline: mode !== 'write',
+          strokeColor: '#1F2430', outlineColor: '#D8DCE2', drawingColor: '#2B6BE4', drawingWidth: Math.max(14, size / 16) * R, highlightColor: '#FFB020',
+          strokeAnimationSpeed: 1, delayBetweenStrokes: 280, charDataLoader: (c, ok) => ok(data), renderer: 'canvas'}); // canvas：避開 iPhone/iPad Safari 在縮放畫面裡 SVG 遮罩畫錯位置的問題
+        { const cv = t.querySelector('canvas'); if (cv) cv.style.cssText = `width:${size}px;height:${size}px;display:block;touch-action:none`; }
         ref.hw = hw; ref.total = data.strokes.length;
         const gl = document.createElement('div'); gl.className = 'wr-gl'; t.appendChild(gl); ref.miss = 0;
         ref.guide = k => { gl.innerHTML = (mode === 'trace' || (mode === 'write' && ref.miss >= 2)) && k < ref.total ? guideSVG(size, data.medians, k, {}) : ''; };

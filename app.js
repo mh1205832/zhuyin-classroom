@@ -9,7 +9,13 @@ const lvOf = k => C.find(l => l.key === k) || C[0];
 const sImg = e => `${IM(STK[e])}`;
 const myId = Math.random().toString(36).slice(2, 9);
 
-let profiles = LS.get('profiles', [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Daddy', lv: 'a1'}]);
+let profiles = LS.get('profiles', [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}]);
+/* 顯示名稱 Daddy → Logan：只改名字，原本的進度、紀錄、作業全部搬過去，不刪資料 */
+(function migrateName(from, to) { let ch = 0;
+  profiles.forEach(p => { if (p.name === from) { p.name = to; ch = 1; } });
+  const pg0 = LS.get('progress', {}); if (pg0[from]) { pg0[to] = Object.assign({}, pg0[from], pg0[to] || {}); delete pg0[from]; LS.set('progress', pg0); }
+  const rc0 = LS.get('records', []); if (rc0.some(r => r.name === from)) { rc0.forEach(r => { if (r.name === from) r.name = to; }); LS.set('records', rc0); }
+  if (ch) LS.set('profiles', profiles); })('Daddy', 'Logan');
 let cur = Math.min(LS.get('cur', 0), profiles.length - 1);
 let progress = LS.get('progress', {});
 let records = LS.get('records', []);
@@ -39,7 +45,7 @@ function renderHome() {
   $('#levels').innerHTML = C.map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
     return `<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.name)}</b><small>${esc(l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
-  $('#heroScene').src = SCN(L.sc);
+  $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
   const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : ''} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span></button>`;
   $('#grid').innerHTML = (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
@@ -121,7 +127,9 @@ let voice = null;
 function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices();
   voice = vs.find(v => /zh[-_]TW/i.test(v.lang) && /Mei|Google|Hanhan|Yating|Zhiwei/i.test(v.name)) || vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(t, el) { if (!sndOn || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
+let spkT = 0;
+function speak(t, el) { if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
+function speak2(t, el) { try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
   u.rate = .82; u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); } catch (e) {} }
 
 /* ================= 特效 ================= */
@@ -160,7 +168,8 @@ function enterRoom(o) {
     `<button data-star="1"><img src="${sImg('⭐')}" alt="">＋1 星</button><button data-star="-1"><img src="${sImg('⭐')}" alt="" style="filter:grayscale(1)">－1 星</button>`;
   $('#praisePanel').insertAdjacentHTML('beforeend', $('#rewardStk') ? '' : `<h4 style="margin-top:12px" id="rewardStk">送貼紙</h4><div class="stk" id="stkGrid">${['🦄', '🐼', '🦖', '🍭', '🌈', '🚀', '👑', '🍓', '🐶', '🐱', '🍩', '🎈'].map(e => `<button data-g="${e}"><img src="${sImg(e)}" alt=""></button>`).join('')}</div>`);
   loadLesson(o.lv, o.n, false);
-  if (S.role !== 'solo') startNet(); else setConn('自己練習・家長模式', false);
+  document.body.classList.toggle('is-solo', S.role === 'solo');
+  if (S.role !== 'solo') startNet(); else { stopCam(); setConn('自己練習・家長模式', false); }
   sizeStage();
 }
 function loadLesson(lv, n, send = true, page = 0) {
@@ -173,11 +182,11 @@ function loadLesson(lv, n, send = true, page = 0) {
 }
 function renderPage() {
   const pg = S.pages[S.page]; const st = S.ps[S.page] = S.ps[S.page] || {};
-  $('#slide').innerHTML = pg.render(st);
+  $('#slide').innerHTML = pg.render(st); if (pg.mount) pg.mount($('#slide'), st, WR);
   if (pg.kind === 'end') fillEnd();
   $('#dots').innerHTML = S.pages.map((p, i) => `<button aria-current="${i === S.page}" data-i="${i}" title="${esc(p.title || p.kind)}"></button>`).join('');
-  $('#prevBtn').disabled = S.page === 0; $('#nextBtn').disabled = S.page === S.pages.length - 1;
-  setTool(pg.tool); drawInk();
+  $('#pgN').textContent = `${S.page + 1} / ${S.pages.length}`; $('#prevBtn').disabled = S.page === 0; $('#nextBtn').disabled = S.page === S.pages.length - 1;
+  selItem = null; if ($('#selDel')) $('#selDel').style.display = 'none'; setTool(pg.tool); drawInk();
 }
 function fillEnd() {
   const r = records.filter(r => r.name === S.name && r.lv === S.lv && r.n === S.n).pop(); const box = $('#endFb'); if (!box) return;
@@ -190,6 +199,7 @@ function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send
   if (send && S.follow) net({t: 'pg', page: i}); }
 $('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);
 $('#dots').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+document.addEventListener('pointerdown', () => { try { if (window.speechSynthesis && !window.__warm) { window.__warm = 1; pickVoice(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } A(); } catch (e) {} }, {once: true, capture: true});
 document.addEventListener('keydown', e => { if ($('#room').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
   if (e.key === 'ArrowRight') go(S.page + 1); if (e.key === 'ArrowLeft') go(S.page - 1); });
 
@@ -206,7 +216,7 @@ $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-a
 function applyAct(page, a, mine) {
   const pg = S.pages[page]; if (!pg || !pg.act) return; const st = S.ps[page] = S.ps[page] || {};
   const fx = pg.act(st, a) || {}; if (mine) net({t: 'act', page, a});
-  if (page === S.page) $('#slide').innerHTML = pg.render(st);
+  if (page === S.page) { if (pg.update) pg.update($('#slide'), st, a, fx, mine, WR); else $('#slide').innerHTML = pg.render(st); }
   if (fx.ok) SFX.ok(); if (fx.bad) SFX.bad(); if (fx.pop) SFX.pop();
   if (fx.win) { SFX.win(); burst(); addStars(1, false); }
   if (fx.test != null) { S.test = fx.test; }
@@ -214,6 +224,8 @@ function applyAct(page, a, mine) {
   if (fx.speakNext && pg.say) setTimeout(() => speak(pg.say(st)), 300);
   if (fx.after && mine) setTimeout(() => applyAct(page, [fx.after], true), 1100);
 }
+const WR = {act: a => applyAct(S.page, a, true), win: () => { SFX.win(); burst(); addStars(1, false); }, mistake: () => SFX.bad()};
+window.__canWrite = () => !(S.role === 'student' && (S.lockClick || S.lock));
 function addStars(d, send) { S.stars = Math.max(0, S.stars + d); $('#starN').textContent = S.stars; if (d > 0) { flyStar(); SFX.star(); } if (send) net({t: 'star', d}); }
 
 /* ---- 獎勵 ---- */
@@ -259,7 +271,8 @@ function drawItem(it) {
   else if (it.k === 'stamp') { const im = getImg(it.s); if (im.complete && im.naturalWidth) ctx.drawImage(im, it.x - it.sz / 2, it.y - it.sz / 2, it.sz, it.sz); }
   ctx.restore();
 }
-function drawInk() { ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 1280, 800); items().forEach(drawItem); Object.values(live).forEach(it => it.page === S.page && drawItem(it)); }
+function drawInk() { ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 1280, 800); items().forEach(drawItem); Object.values(live).forEach(it => it.page === S.page && drawItem(it));
+  if (selItem && items().includes(selItem)) { const b = boxOf(selItem); ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#3D8BFD'; ctx.lineWidth = 2; ctx.strokeRect(b[0] - 8, b[1] - 8, b[2] - b[0] + 16, b[3] - b[1] + 16); ctx.restore(); } }
 const canDraw = () => !(S.role === 'student' && S.lock);
 function setTool(t) { S.tool = t; $$('#tbar [data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.classList.toggle('pass', t === 'hand');
   cv.style.cursor = t === 'eraser' ? 'grab' : t === 'move' ? 'move' : t === 'text' ? 'text' : 'crosshair'; $('#stampPop') && $('#stampPop').classList.toggle('hide', t !== 'stamp'); }
@@ -279,22 +292,32 @@ cv.addEventListener('pointerdown', e => {
   if (S.tool === 'hand') return; if (!canDraw()) { popCard(sImg('✏️'), '老師暫時鎖住畫筆'); return; }
   e.preventDefault(); const p = pt(e);
   const hitIt = (S.tool === 'text' || S.tool === 'stamp' || S.tool === 'move') ? hitItem(p) : null;
-  if (hitIt && (isT() || hitIt.by === myId)) { drawing = {move: hitIt, dx: p[0] - hitIt.x, dy: p[1] - hitIt.y, moved: false}; cv.setPointerCapture(e.pointerId); return; }
+  if (hitIt && (isT() || hitIt.by === myId)) { selItem = hitIt; drawing = {move: hitIt, dx: p[0] - hitIt.x, dy: p[1] - hitIt.y, moved: false}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} showSel(); return; }
+  if (selItem) { selItem = null; showSel(); }
   if (S.tool === 'move') return;
   if (S.tool === 'text') return textAt(p);
   if (S.tool === 'stamp') { const it = {id: myId + Date.now(), by: myId, k: 'stamp', x: p[0], y: p[1], s: STK[S.stamp], sz: [90, 130, 190][S.size]}; addItem(it, true); SFX.pop(); return; }
-  if (S.tool === 'eraser') { drawing = {erase: true}; eraseAt(p); cv.setPointerCapture(e.pointerId); return; }
+  if (S.tool === 'eraser') { drawing = {erase: true}; eraseAt(p); try { cv.setPointerCapture(e.pointerId); } catch (x) {} return; }
   drawing = {id: myId + Date.now(), by: myId, k: S.tool, c: S.color, w: SIZES[S.size], p: [p], page: S.page};
-  live[drawing.id] = drawing; cv.setPointerCapture(e.pointerId); drawInk();
+  live[drawing.id] = drawing; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawInk();
 });
 cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pt(e);
   if (drawing.erase) return eraseAt(p);
-  if (drawing.move) { const it = drawing.move; it.x = p[0] - drawing.dx; it.y = p[1] - drawing.dy; drawing.moved = true; drawInk(); const now = Date.now(); if (now - lastSend > 50) { lastSend = now; net({t: 'mv', page: S.page, id: it.id, x: it.x, y: it.y}); } return; }
+  if (drawing.move) { const it = drawing.move; it.x = p[0] - drawing.dx; it.y = p[1] - drawing.dy; drawing.moved = true; showSel(); const now = Date.now(); if (now - lastSend > 50) { lastSend = now; net({t: 'mv', page: S.page, id: it.id, x: it.x, y: it.y}); } return; }
   if (drawing.k === 'pen' || drawing.k === 'hl') { const l = drawing.p[drawing.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) drawing.p.push(p); } else drawing.p[1] = p;
   drawInk(); const now = Date.now(); if (now - lastSend > 60) { lastSend = now; net({t: 'live', it: drawing}); } });
-const endDraw = () => { if (!drawing) return; if (drawing.move) { const it = drawing.move; net({t: 'mv', page: S.page, id: it.id, x: it.x, y: it.y}); drawing = null; return; } if (!drawing.erase) { delete live[drawing.id]; const it = drawing; delete it.page; if (it.p.length > 1 || it.k === 'pen' || it.k === 'hl') addItem(it, true); } drawing = null; drawInk(); };
+const endDraw = () => { if (!drawing) return; if (drawing.move) { const it = drawing.move; net({t: 'mv', page: S.page, id: it.id, x: it.x, y: it.y}); drawing = null; showSel(); return; } if (!drawing.erase) { delete live[drawing.id]; const it = drawing; delete it.page; if (it.p.length > 1 || it.k === 'pen' || it.k === 'hl') addItem(it, true); } drawing = null; drawInk(); };
 cv.addEventListener('pointerup', endDraw); cv.addEventListener('pointercancel', endDraw);
 function addItem(it, send, page = S.page) { (S.ink[page] = S.ink[page] || []).push(it); if (page === S.page) drawInk(); if (send) net({t: 'ink', page, it}); }
+function boxOf(it) { if (it.k === 'stamp') return [it.x - it.sz / 2, it.y - it.sz / 2, it.x + it.sz / 2, it.y + it.sz / 2];
+  ctx.save(); ctx.font = `700 ${it.sz}px "LXGW WenKai TC", "Noto Sans TC", serif`; const lines = String(it.t).split('\n'); const w = Math.max(...lines.map(l => ctx.measureText(l).width)); ctx.restore();
+  return [it.x, it.y, it.x + w, it.y + lines.length * it.sz * 1.3]; }
+function inBox(it, p, pad = 0) { const b = boxOf(it); return p[0] > b[0] - pad && p[0] < b[2] + pad && p[1] > b[1] - pad && p[1] < b[3] + pad; }
+let selItem = null;
+function showSel() { let d = $('#selDel'); if (!d) { $('#stage').insertAdjacentHTML('beforeend', '<button id="selDel" style="position:absolute;z-index:7;display:none;padding:6px 14px;border-radius:99px;background:#F0514C;color:#fff;font:700 22px var(--ui);box-shadow:0 4px 12px rgba(0,0,0,.25)">✕ 刪除</button>'); d = $('#selDel'); d.onclick = delSel; }
+  if (!selItem || !items().includes(selItem)) { selItem = null; d.style.display = 'none'; drawInk(); return; } const b = boxOf(selItem); d.style.left = b[2] + 'px'; d.style.top = Math.max(0, b[1] - 46) + 'px'; d.style.display = 'block'; drawInk(); }
+function delSel() { if (!selItem) return; delItems(S.page, [selItem.id]); net({t: 'del', page: S.page, ids: [selItem.id]}); selItem = null; showSel(); }
+document.addEventListener('keydown', e => { if (selItem && (e.key === 'Delete' || e.key === 'Backspace') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); delSel(); } });
 function hitItem(p) { const list = items();
   for (let i = list.length - 1; i >= 0; i--) { const it = list[i];
     if (it.k === 'stamp' && Math.abs(p[0] - it.x) < it.sz / 2 && Math.abs(p[1] - it.y) < it.sz / 2) return it;
@@ -306,7 +329,7 @@ function applyErase(page, p, r, onlyBy) {
   const list = S.ink[page] || []; const out = []; let changed = false;
   for (const it of list) {
     if (onlyBy && it.by !== onlyBy) { out.push(it); continue; }
-    if (it.k === 'text' || it.k === 'stamp') { if (Math.hypot(it.x - p[0], it.y - p[1]) < Math.max(r, (it.sz || 60) / 2)) { changed = true; continue; } out.push(it); continue; }
+    if (it.k === 'text' || it.k === 'stamp') { if (inBox(it, p, r * .5)) { changed = true; continue; } out.push(it); continue; }
     const pts = it.p || [];
     if (it.k === 'pen' || it.k === 'hl') {
       const segs = []; let cur = [];
@@ -345,7 +368,17 @@ function confirmLeave() { return true; }
 function leave() { $('#stampPop').classList.add('hide'); S.tool = 'hand'; try { peer && peer.destroy(); } catch (e) {} peer = null; conns = []; stopCam(); $('#room').classList.add('hide'); $('#home').classList.remove('hide'); history.replaceState(null, '', location.pathname); homeLv = profiles[cur].lv; renderHome(); }
 $('#rZy').onclick = () => { const on = !document.body.classList.toggle('nozy'); $('#rZy').setAttribute('aria-pressed', on); net({t: 'zy', on}); };
 $('#rSnd').setAttribute('aria-pressed', sndOn); $('#rSnd').onclick = () => { sndOn = !sndOn; LS.set('snd', sndOn); $('#rSnd').setAttribute('aria-pressed', sndOn); if (!sndOn && window.speechSynthesis) speechSynthesis.cancel(); };
-$('#rFull').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+/* 全螢幕：支援的瀏覽器用真正全螢幕；iPhone Safari 等不支援時改用「專注模式」（藏起上方列與側欄） */
+function setFocus(on) { document.body.classList.toggle('focus', on); let x = $('#focusX'); if (!x) { document.body.insertAdjacentHTML('beforeend', '<button id="focusX" class="hide">✕ 離開專注模式</button>'); x = $('#focusX'); x.onclick = () => setFocus(false); }
+  x.classList.toggle('hide', !on); setTimeout(sizeStage, 30); }
+$('#rFull').onclick = async () => { const d = document.documentElement, fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} return; }
+  if (document.body.classList.contains('focus')) return setFocus(false);
+  const rq = d.requestFullscreen || d.webkitRequestFullscreen;
+  try { if (!rq) throw new Error('no fullscreen'); await rq.call(d); }
+  catch (e) { setFocus(true); popCard(sImg('📱'), lvOf(S.lv).adult ? 'Focus mode (this browser cannot go full screen)' : '專注模式'); } };
+document.addEventListener('fullscreenchange', () => setTimeout(sizeStage, 50)); document.addEventListener('webkitfullscreenchange', () => setTimeout(sizeStage, 50));
+window.addEventListener('orientationchange', () => setTimeout(sizeStage, 250));
 let handUp = false;
 $('#rHand').onclick = () => { handUp = !handUp; $('#rHand').setAttribute('aria-pressed', handUp); net({t: 'hand', up: handUp}); if (handUp) SFX.ding(); };
 $('#tFollow').onclick = () => { S.follow = !S.follow; $('#tFollow').setAttribute('aria-pressed', S.follow); $('#tFollow').textContent = S.follow ? '學生跟隨' : '學生自由翻頁'; net({t: 'follow', v: S.follow}); if (S.follow) net({t: 'pg', page: S.page}); };
@@ -373,7 +406,7 @@ $('#chatF').onsubmit = e => { e.preventDefault(); const x = $('#chatI').value.tr
 /* ================= 連線（PeerJS：免登入點對點） ================= */
 let peer = null, conns = [], localStream = null;
 function setConn(t, on) { const c = $('#conn'); c.textContent = t; c.classList.toggle('on', !!on); }
-function net(m) { conns.forEach(c => { try { c.open && c.send(m); } catch (e) {} }); }
+function net(m) { if (window.__out) window.__out.push(JSON.parse(JSON.stringify(m))); conns.forEach(c => { try { c.open && c.send(m); } catch (e) {} }); }
 function snapshot() { return {t: 'state', lv: S.lv, n: S.n, page: S.page, ps: S.ps, ink: S.ink, stars: S.stars, stk: S.stk, follow: S.follow, lock: S.lock, lockClick: S.lockClick, timerEnd: S.timerEnd, nozy: document.body.classList.contains('nozy')}; }
 function startNet() {
   if (!window.Peer) { setConn('連線元件載入失敗', false); return; }
@@ -453,22 +486,35 @@ $('#sfxVol').onchange = () => SFX.pop();
 function attachRemoteAudio(s) { try { const ctxA = A(); const src = ctxA.createMediaStreamSource(s); remoteGain = ctxA.createGain(); remoteGain.gain.value = 0; src.connect(remoteGain).connect(ctxA.destination); } catch (e) {} setVol(+$('#vol').value); }
 
 /* ---- 視訊 ---- */
-async function startCam() {
-  try { localStream = await navigator.mediaDevices.getUserMedia({video: {width: 640, height: 480}, audio: {echoCancellation: true, noiseSuppression: true}}); }
-  catch (e) { popCard(sImg('❓'), '無法開啟鏡頭，請允許相機權限'); return; }
-  $('#localV').srcObject = localStream; $('#localPh').classList.add('hide'); meter(localStream, $('#lvlL')); $('#micOff').classList.add('hide'); $('#camBtn').innerHTML = '<svg class="ico"><use href="#i-cam"/></svg>關鏡頭'; $('#camBtn').setAttribute('aria-pressed', 'true');
+/* 鏡頭和麥克風分開：開麥克風不會連鏡頭一起開，反之亦然 */
+const MED = {mic: false, cam: false};
+function mediaUI() { const v = localStream && localStream.getVideoTracks().length;
+  $('#localV').srcObject = v ? localStream : null; $('#localPh').classList.toggle('hide', !!v);
+  $('#camBtn').innerHTML = `<svg class="ico"><use href="#i-cam"/></svg>${MED.cam ? '關鏡頭' : '開鏡頭'}`; $('#camBtn').setAttribute('aria-pressed', MED.cam);
+  $('#micBtn').innerHTML = `<svg class="ico"><use href="#i-mic"/></svg>${MED.mic ? '關麥克風' : '開麥克風'}`; $('#micBtn').setAttribute('aria-pressed', MED.mic);
+  $('#micOff').classList.toggle('hide', MED.mic); }
+async function setMedia(mic, cam) { if (S.role === 'solo') return; // 自學模式絕不要求鏡頭／麥克風
+  const old = localStream; let ns = null;
+  if (mic || cam) {
+    try { ns = await navigator.mediaDevices.getUserMedia({video: cam ? {width: 640, height: 480} : false, audio: mic ? {echoCancellation: true, noiseSuppression: true} : false}); }
+    catch (e) { popCard(sImg('❓'), cam ? '無法開啟鏡頭，請允許相機權限' : '無法開啟麥克風，請允許麥克風權限'); mediaUI(); return; }
+  }
+  if (old) old.getTracks().forEach(t => t.stop());
+  localStream = ns; MED.mic = !!mic; MED.cam = !!cam; mediaUI();
+  if (ns && ns.getAudioTracks().length) meter(ns, $('#lvlL'));
   conns.filter(c => c.open).forEach(c => callPeer(c.peer));
 }
-function stopCam() { if (localStream) localStream.getTracks().forEach(t => t.stop()); localStream = null; $('#localV').srcObject = null; $('#localPh').classList.remove('hide'); $('#camBtn').innerHTML = '<svg class="ico"><use href="#i-cam"/></svg>開鏡頭'; }
-$('#camBtn').onclick = () => { if (S.role === 'solo') { localStream ? stopCam() : startCam(); return; } localStream ? stopCam() : startCam(); };
-$('#micBtn').onclick = () => { if (!localStream) return startCam(); const a = localStream.getAudioTracks()[0]; if (!a) return; a.enabled = !a.enabled; $('#micBtn').innerHTML = `<svg class="ico"><use href="#i-mic"/></svg>${a.enabled ? '麥克風' : '已靜音'}`; $('#micOff').classList.toggle('hide', a.enabled); };
+const startCam = () => setMedia(MED.mic, true);
+function stopCam() { if (localStream) localStream.getTracks().forEach(t => t.stop()); localStream = null; MED.mic = MED.cam = false; mediaUI(); }
+$('#camBtn').onclick = () => setMedia(MED.mic, !MED.cam);
+$('#micBtn').onclick = () => setMedia(!MED.mic, MED.cam);
 function callPeer(id) { if (!peer || !localStream) return; try { const call = peer.call(id, localStream); bindCall(call); } catch (e) {} }
 function answerCall(call) { call.answer(localStream || undefined); bindCall(call); }
-function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (s.getVideoTracks().length || s.getAudioTracks().length) { v.srcObject = s; v.play && v.play().catch(() => {}); $('#remotePh').classList.add('hide'); if (s.getAudioTracks().length && v._s !== s) { v._s = s; meter(s, $('#lvlR')); attachRemoteAudio(s); } } }); }
+function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (s.getVideoTracks().length || s.getAudioTracks().length) { v.srcObject = s; v.play && v.play().catch(() => {}); $('#remotePh').classList.toggle('hide', !s.getVideoTracks().length); if (s.getAudioTracks().length && v._s !== s) { v._s = s; meter(s, $('#lvlR')); attachRemoteAudio(s); } } }); }
 
 
 /* ================= 固定教室（每位學生一間） ================= */
-const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Daddy', lv: 'a1'}];
+const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}];
 function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ''; }
 async function unlockRooms(u, p, role) { try {
   const enc = new TextEncoder(); const raw = Uint8Array.from(atob(AUTH.rooms[role]), c => c.charCodeAt(0));
@@ -508,6 +554,7 @@ $('#joinRoom').onclick = () => { dlg(`<h3>進入教室</h3><p>輸入家長給你
   $('#dlgBox').onclick = e => { if (e.target.id !== 'roomGo') return; const code = $('#roomIn').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(); if (code.length < 6) return;
     closeDlg(); history.replaceState(null, '', `${location.pathname}?room=${code}&role=teacher`); enterRoom({role: 'teacher', room: code, name: '學生', lv: $('#roomLv').value, n: 0}); }; };
 
+window.__dbg = {S, onMsg: m => onMsg(m)};
 /* ================= 啟動 ================= */
 if (P.get('room')) {
   const role = P.get('role') === 'teacher' ? 'teacher' : 'student';

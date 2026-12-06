@@ -241,3 +241,5 @@ body.adult .flc .fe{color:#0E7C66}
 .wr-modes button[aria-pressed=true]{border-color:transparent;box-shadow:0 3px 0 #2D6FD0}
 .wr-modes button:active{transform:translateY(2px);box-shadow:none}
 .hw .btn{flex:0 0 auto;white-space:nowrap}
+
+.wr-again{margin-left:14px;font-size:24px;padding:10px 22px;background:var(--sun,#FFC63A);border-radius:99px;font-weight:900;box-shadow:0 4px 0 #d79d12;animation:gin2 .4s cubic-bezier(.3,1.5,.5,1)}@keyframes gin2{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}

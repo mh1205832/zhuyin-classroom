@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>字遊小學堂｜注音與國語線上教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="slides.css">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
+   IDEA: a textbook page (田字格, zhuyin rubies) living on a shared whiteboard
+   PICTURE: 3D illustrated vocabulary + the mascot 豆豆
+   COLOUR: warm paper, level colour as the dominant field, sunshine yellow accent
+   TYPE: LXGW WenKai TC for learning text, Noto Sans TC for UI, Fredoka numerals */
+:root{--paper:#FFF8EE;--ink:#22263A;--soft:#6B6F86;--line:#EADFCC;--card:#fff;--sun:#FFC63A;--lv:#F25C54;--lvd:#C8403A;--ok:#21B07A;--bad:#F0514C;
+--ui:"Noto Sans TC",system-ui,sans-serif;--kai:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC",serif;--num:"Fredoka","Noto Sans TC",sans-serif;--r:22px;--sh:0 2px 0 rgba(34,38,58,.06),0 10px 30px -12px rgba(34,38,58,.22)}
+body.adult{--paper:#F5F2EC;--ink:#14213A;--soft:#5E6577;--line:#DED7CA;--sun:#D9A441}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line);font-weight:700;transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--line),0 1px 0 var(--line)}
+.btn.pri{background:var(--lv);color:#fff;box-shadow:0 4px 0 var(--lvd)}
+.btn.sun{background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 #d79d12}
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* zhuyin ruby */
+.zc{display:inline-flex;align-items:center;vertical-align:middle}
+.zc .h{font-family:var(--kai)}
+.zy{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--kai);font-size:.34em;line-height:1.02;margin:0 .55em 0 .04em;position:relative;font-weight:400}
+.zy .t{position:absolute;left:100%;bottom:.15em;margin-left:.05em}
+.zy.one .t{bottom:auto;top:-.1em}
+.zy .n{line-height:.6}
+.py{display:inline-flex;flex-direction:column-reverse;align-items:center;vertical-align:bottom;margin:0 .04em}
+.py rt,.py .p{font-family:var(--ui);font-size:.32em;line-height:1.1;color:var(--soft);font-weight:500}
+body.nozy .zy,body.nozy .py .p{visibility:hidden}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:.02em}
+.brand svg{width:40px;height:40px}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav button{padding:8px 14px;border-radius:12px;font-weight:700;color:var(--soft)}
+.nav button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.top .sp{flex:1}
+.hero{position:relative;overflow:hidden;margin:18px max(4vw,14px) 0;border-radius:32px;background:var(--lv);color:#fff;min-height:300px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;transition:background .4s}
+.hero .tx{padding:clamp(24px,4vw,48px);position:relative;z-index:2}
+.hero h1{margin:6px 0 10px;font-size:clamp(30px,3.8vw,48px);line-height:1.05;font-weight:900;text-wrap:balance}
+.hero p{margin:0 0 20px;max-width:34em;opacity:.92;font-size:17px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-weight:700;font-size:14px}
+.hero .art{position:relative;height:100%;min-height:300px}
+.hero .art svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn{box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.hero .btn.w{background:#fff;color:var(--lvd)}
+.hero .btn.g{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.who button{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.who button[aria-pressed=true]{background:#fff;color:var(--lvd)}
+.who .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#3a2a00;font-family:var(--num);font-weight:700}
+.band{padding:28px max(4vw,14px)}
+.sec-h{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-h h2{margin:0;font-size:26px;font-weight:900}
+.sec-h .sp{flex:1}
+.levels{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+.levels button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);text-align:left;min-width:132px}
+.levels button b{font-size:17px}
+.levels button small{color:var(--soft);font-size:13px}
+.levels button .bar{width:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.levels button .bar i{display:block;height:100%;background:var(--c)}
+.levels button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.levels button[aria-pressed=true] small{color:#fff;opacity:.85}
+.levels button[aria-pressed=true] .bar{background:rgba(255,255,255,.35)}.levels button[aria-pressed=true] .bar i{background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.lc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);text-align:left;transition:transform .15s}
+.lc:hover{transform:translateY(-3px)}
+.lc .n{font-family:var(--num);font-weight:700;font-size:13px;color:var(--lv);background:color-mix(in srgb,var(--lv) 12%,#fff);padding:2px 9px;border-radius:99px}
+.lc img{width:64px;height:64px;align-self:flex-end;margin-top:-30px}
+.lc b{font-size:17px;line-height:1.3}
+.lc .f{font-family:var(--kai);font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lc .st{font-size:14px;letter-spacing:1px;color:#e7b100}
+.lc.done{box-shadow:inset 0 0 0 3px var(--ok),var(--sh)}
+.lc.next::after{content:"下一課";position:absolute;top:-10px;right:12px;background:var(--sun);color:#3a2a00;font-size:12px;font-weight:900;padding:2px 10px;border-radius:99px}
+.levelup{display:flex;align-items:center;gap:16px;margin-top:18px;padding:18px 22px;border-radius:var(--r);background:var(--ink);color:#fff}
+.levelup img{width:56px;height:56px}.levelup .sp{flex:1}
+.rec{display:grid;gap:12px}
+.rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
+.rc img{width:52px;height:52px}
+.rc .m{color:var(--soft);font-size:14px}
+.rc .sc{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.rc .cm{font-family:var(--kai);font-size:17px;margin-top:4px}
+.empty{padding:40px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:var(--r)}
+footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{min-height:180px;order:-1}.nav{display:none}}
+</style>
+<div id="home">
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 200 200"><use href="#dou"/></svg>字遊小學堂</div>
+    <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="records">學習紀錄</button></nav>
+    <div class="sp"></div>
+    <button class="btn" id="editProfiles">編輯學生</button>
+  </header>
+  <section class="hero" id="hero">
+    <div class="tx">
+      <span class="chip" id="heroChip">大班・注音啟蒙</span>
+      <h1 id="heroTitle">今天學 ㄅ！</h1>
+      <p id="heroSub">每一課約 20–30 分鐘：認一認、玩一玩、寫一寫、讀一讀，最後讓老師打分數。</p>
+      <div class="acts">
+        <button class="btn w" id="goLive"><svg class="ico"><use href="#i-cam"/></svg>開始線上課（老師連結）</button>
+        <button class="btn g" id="goSolo"><svg class="ico"><use href="#i-play"/></svg>在家自己練習</button>
+      </div>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="art"><svg viewBox="0 0 520 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="430" cy="70" r="38" fill="#FFE27A"/><circle cx="430" cy="70" r="54" fill="#FFE27A" opacity=".25"/>
+      <g fill="#fff" opacity=".9"><ellipse cx="120" cy="64" rx="46" ry="16"/><ellipse cx="150" cy="54" rx="30" ry="18"/><ellipse cx="330" cy="40" rx="34" ry="12"/></g>
+      <path d="M0 250 Q130 170 260 230 T520 210 V320 H0Z" fill="#000" opacity=".12"/>
+      <path d="M0 280 Q160 220 300 270 T520 255 V320 H0Z" fill="#fff" opacity=".22"/>
+      <g transform="translate(250 92) scale(1.08)"><use href="#dou"/></g>
+      <g font-family="LXGW WenKai TC,serif" font-weight="700">
+        <g transform="translate(84 150) rotate(-10)"><rect width="74" height="74" rx="16" fill="#fff"/><text x="37" y="54" text-anchor="middle" font-size="48" fill="#22263A" id="artA">ㄅ</text></g>
+        <g transform="translate(410 168) rotate(9)"><rect width="66" height="66" rx="15" fill="#FFC63A"/><text x="33" y="48" text-anchor="middle" font-size="42" fill="#22263A" id="artB">ㄆ</text></g>
+      </g>
+    </svg></div>
+  </section>
+
+  <section class="band" id="tabCourse">
+    <div class="sec-h"><h2>課程地圖</h2><span class="sp"></span><span style="color:var(--soft)">每一級 40 課，完成後升級</span></div>
+    <div class="levels" id="levels"></div>
+    <div class="grid" id="grid"></div>
+    <div id="levelup"></div>
+  </section>
+  <section class="band hide" id="tabRecords">
+    <div class="sec-h"><h2>學習紀錄</h2><span class="sp"></span><span style="color:var(--soft)" id="recWho"></span></div>
+    <div class="rec" id="rec"></div>
+  </section>
+  <footer>插圖：Microsoft Fluent Emoji 3D（MIT 授權）。注音依教育部標準自動標注，少數多音字請老師留意。</footer>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+<style>
+.dlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(20,22,40,.45);backdrop-filter:blur(3px)}
+.dlg .box{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:26px;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.dlg h3{margin:0 0 6px;font-size:24px}
+.dlg p{margin:0 0 14px;color:var(--soft)}
+.lnk{display:grid;gap:6px;margin:12px 0;padding:14px;border-radius:16px;background:var(--paper)}
+.lnk b{display:flex;align-items:center;gap:8px}
+.lnk input{width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:14px}
+.lnk .row{display:flex;gap:8px;flex-wrap:wrap}
+.field{display:grid;gap:6px;margin:10px 0}
+.field input,.field select,.field textarea{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;width:100%}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin:8px 0}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+</style>
+<div class="dlg hide" id="dlg"><div class="box" id="dlgBox"></div></div>
+
+<!-- ============ CLASSROOM ============ -->
+<style>
+#room{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper)}
+.rbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--lv);color:#fff;transition:background .4s}
+body.adult .rbar{background:var(--ink)}
+.rbar .t{display:flex;flex-direction:column;line-height:1.2;margin-right:auto}
+.rbar .t b{font-size:17px}.rbar .t small{opacity:.85;font-size:13px}
+.rb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 10px;border-radius:12px;color:#fff;font-weight:700}
+.rb:hover{background:rgba(255,255,255,.16)}
+.rb[aria-pressed=true]{background:#fff;color:var(--lvd)}
+.stars{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:99px;background:rgba(0,0,0,.18);font-family:var(--num);font-weight:700;font-size:18px}
+.stars img{width:30px;height:30px}
+.conn{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.2);white-space:nowrap}
+.conn.on{background:#21B07A}
+.timer{font-family:var(--num);font-weight:700;font-size:18px;padding:4px 10px;border-radius:99px;background:#fff;color:var(--ink)}
+.rmain{display:grid;grid-template-columns:280px minmax(0,1fr);gap:10px;padding:10px;min-height:0}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}.side>*{flex:none}
+.vid{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#2b3046;color:#fff}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.vid .nm{position:absolute;left:8px;bottom:8px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.45);font-size:13px;font-weight:700}
+.vid .ph{position:absolute;inset:0;display:grid;place-items:center}
+.vid .ph svg{width:84px;height:84px}
+.vid .hand{position:absolute;top:8px;right:8px;width:44px;height:44px;animation:wave 1s infinite}
+@keyframes wave{50%{transform:rotate(18deg)}}
+.vrow{display:flex;gap:6px}
+.vrow .btn{flex:1;padding:0 8px;font-size:14px}
+.panel{background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--sh)}
+.panel h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
+.praise{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.praise button{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px;border-radius:12px;background:var(--paper);font-weight:700;font-size:14px;text-align:left}
+.praise button img{width:28px;height:28px}
+.praise button:active{transform:scale(.96)}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.stk button{aspect-ratio:1;border-radius:10px;display:grid;place-items:center}
+.stk button:hover,.stk button[aria-pressed=true]{background:var(--paper)}
+.stk img{width:80%}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:160px;overflow:auto;font-size:14px}
+.chat .m{padding:6px 10px;border-radius:12px;background:var(--paper);align-self:flex-start;max-width:90%}
+.chat .m.me{align-self:flex-end;background:color-mix(in srgb,var(--lv) 14%,#fff)}
+.chatf{display:flex;gap:6px;margin-top:8px}.chatf input{flex:1;min-height:40px;padding:6px 10px;border-radius:12px;border:2px solid var(--line)}
+.stagewrap{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:22px}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:26px;overflow:hidden;background:#fff;box-shadow:var(--sh)}
+#slide{position:absolute;inset:0}
+#ink{position:absolute;inset:0;z-index:5;touch-action:none}
+#ink.pass{pointer-events:none}
+.tbar{display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);overflow-x:auto}
+.tb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}
+.tb:hover{background:var(--paper)}
+.tb[aria-pressed=true]{background:var(--ink);color:#fff}
+.tb:disabled{opacity:.3}
+.tsep{flex:none;width:1px;height:28px;background:var(--line);margin:0 4px}
+.sw{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--ink)}
+.pg{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto;font-family:var(--num);font-weight:700}
+.dots{display:flex;gap:4px}
+.dots button{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots button[aria-current=true]{background:var(--lv);width:26px;border-radius:9px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:60;background:var(--card);box-shadow:-20px 0 60px -20px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.drawer .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer .hd b{flex:1;font-size:18px}
+.drawer .bd{flex:1;overflow:auto;padding:14px 16px}
+.lp{display:grid;gap:6px}
+.lp button{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;text-align:left}
+.lp button:hover,.lp button[aria-current=true]{background:var(--paper)}
+.lp img{width:36px;height:36px}
+.lp .n{font-family:var(--num);font-weight:700;color:var(--soft);width:26px}
+.score{display:grid;gap:10px}
+.score .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.score .rate{display:flex;gap:2px}
+.score .rate button{font-size:28px;line-height:1;color:#D9D3C4;width:40px;height:44px}
+.score .rate button.on{color:#F5B400}
+.qc{display:flex;flex-wrap:wrap;gap:6px}
+.qc button{padding:6px 12px;border-radius:99px;background:var(--paper);font-size:14px;font-weight:500}
+@media(max-width:900px){.rmain{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto}.side>*{flex:none;width:200px}.side .panel.tool{display:none}}
+</style>
+<div id="room" class="hide">
+  <div class="rbar">
+    <button class="rb" id="rHome" aria-label="回首頁"><svg class="ico"><use href="#i-home"/></svg></button>
+    <button class="rb" id="rLessons" aria-label="選課"><svg class="ico"><use href="#i-list"/></svg></button>
+    <div class="t"><b id="rTitle">第 1 課</b><small id="rSub">大班</small></div>
+    <span class="conn" id="conn">自己練習</span>
+    <span class="timer hide" id="timer">0:00</span>
+    <div class="stars"><img id="starImg" alt=""><span id="starN">0</span></div>
+    <button class="rb" id="rZy" aria-pressed="true" title="顯示注音／拼音">ㄅ</button>
+    <button class="rb" id="rHand" title="舉手"><svg class="ico"><use href="#i-hand"/></svg></button>
+    <button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
+    <button class="rb" id="rFull" title="全螢幕"><svg class="ico"><use href="#i-full"/></svg></button>
+  </div>
+  <div class="rmain">
+    <aside class="side">
+      <div class="vid" id="vRemote"><video id="remoteV" autoplay playsinline></video><div class="ph" id="remotePh"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><span class="nm" id="remoteNm">老師</span><img class="hand hide" id="handIco" alt="舉手"></div>
+      <div class="vid" id="vLocal"><video id="localV" autoplay playsinline muted></video><div class="ph" id="localPh"><svg class="ico" style="width:40px;height:40px;opacity:.6"><use href="#i-cam"/></svg></div><span class="nm" id="localNm">我</span></div>
+      <div class="vrow"><button class="btn" id="camBtn"><svg class="ico"><use href="#i-cam"/></svg>開鏡頭</button><button class="btn" id="micBtn"><svg class="ico"><use href="#i-mic"/></svg>麥克風</button></div>
+      <div class="panel tool tonly" id="praisePanel"><h4>給獎勵</h4><div class="praise" id="praise"></div></div>
+      <div class="panel tool tonly"><h4>老師工具</h4>
+        <div class="vrow" style="flex-wrap:wrap">
+          <button class="btn" id="tScore" style="flex:1 1 100%">評分與評語</button>
+          <button class="btn" id="tFollow" aria-pressed="true" style="font-size:13px">學生跟隨</button>
+          <button class="btn" id="tLock" style="font-size:13px">鎖住畫筆</button>
+          <button class="btn" id="tTimer" style="font-size:13px">計時 3 分</button>
+          <button class="btn" id="tLink" style="font-size:13px">分享連結</button>
+        </div></div>
+      <div class="panel tool"><h4>聊天</h4><div class="chat" id="chat"></div><form class="chatf" id="chatF"><input id="chatI" placeholder="打字…" autocomplete="off"><button class="btn" style="padding:0 12px">送出</button></form></div>
+    </aside>
+    <div class="stagewrap" id="wrap"><div id="stage"><div id="slide"></div><canvas id="ink"></canvas></div></div>
+  </div>
+  <div class="tbar" id="tbar">
+    <button class="tb" data-tool="hand" title="點擊互動"><svg class="ico"><use href="#i-pointer"/></svg></button>
+    <button class="tb" data-tool="pen" title="畫筆"><svg class="ico"><use href="#i-pen"/></svg></button>
+    <button class="tb" data-tool="hl" title="螢光筆"><svg class="ico"><use href="#i-hl"/></svg></button>
+    <button class="tb" data-tool="eraser" title="橡皮擦"><svg class="ico"><use href="#i-eraser"/></svg></button>
+    <button class="tb" data-tool="line" title="直線"><svg class="ico"><use href="#i-line"/></svg></button>
+    <button class="tb" data-tool="circle" title="圓圈"><svg class="ico"><use href="#i-circle"/></svg></button>
+    <button class="tb" data-tool="rect" title="方框"><svg class="ico"><use href="#i-rect"/></svg></button>
+    <button class="tb" data-tool="text" title="打字"><svg class="ico"><use href="#i-text"/></svg></button>
+    <button class="tb" data-tool="stamp" title="貼圖"><svg class="ico"><use href="#i-sticker"/></svg></button>
+    <span class="tsep"></span>
+    <span id="swatches" style="display:flex;gap:6px"></span>
+    <button class="tb" id="sizeBtn" title="粗細"><svg class="ico" viewBox="0 0 24 24"><circle id="sizeDot" cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg></button>
+    <span class="tsep"></span>
+    <button class="tb" id="undoBtn" title="復原"><svg class="ico"><use href="#i-undo"/></svg></button>
+    <button class="tb" id="clearBtn" title="清除這頁"><svg class="ico"><use href="#i-trash"/></svg></button>
+    <div class="pg"><button class="tb" id="prevBtn" title="上一頁"><svg class="ico"><use href="#i-prev"/></svg></button><div class="dots" id="dots"></div><button class="tb" id="nextBtn" title="下一頁"><svg class="ico"><use href="#i-next"/></svg></button></div>
+  </div>
+</div>
+<div class="drawer hide" id="drawer"><div class="hd"><b id="drTitle"></b><button class="tb" id="drClose"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="bd" id="drBody"></div></div>
+<div id="fx" style="position:fixed;inset:0;pointer-events:none;z-index:90"></div>
+
+<!-- ============ SVG DEFS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <radialGradient id="dbody" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFE48A"/><stop offset=".6" stop-color="#FFC63A"/><stop offset="1" stop-color="#F2A516"/></radialGradient>
+ <radialGradient id="dbelly" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#FFF8DE"/><stop offset="1" stop-color="#FFE7A6"/></radialGradient>
+ <g id="dou">
+  <ellipse cx="100" cy="186" rx="58" ry="9" fill="#000" opacity=".14"/>
+  <path d="M82 176 l-6 10 M90 176 l0 11 M112 176 l0 11 M120 176 l6 10" stroke="#E8832A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M96 38 C88 18 104 8 112 20 C118 10 132 16 124 34" fill="#5BC27A"/><path d="M104 40 C104 28 108 22 112 20" stroke="#3E9A5A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="110" rx="74" ry="70" fill="url(#dbody)"/>
+  <ellipse cx="100" cy="132" rx="46" ry="40" fill="url(#dbelly)"/>
+  <path d="M28 112 C14 124 18 146 38 146 C44 132 40 118 28 112Z" fill="#F2A516"/>
+  <path d="M172 112 C186 124 182 146 162 146 C156 132 160 118 172 112Z" fill="#F2A516"/>
+  <ellipse cx="76" cy="98" rx="10" ry="12" fill="#22263A"/><ellipse cx="124" cy="98" rx="10" ry="12" fill="#22263A"/>
+  <circle cx="80" cy="93" r="3.6" fill="#fff"/><circle cx="128" cy="93" r="3.6" fill="#fff"/>
+  <ellipse cx="62" cy="118" rx="11" ry="7" fill="#FF8A8A" opacity=".55"/><ellipse cx="138" cy="118" rx="11" ry="7" fill="#FF8A8A" opacity=".55"/>
+  <path d="M92 112 Q100 106 108 112 Q100 124 92 112Z" fill="#F07B2C"/>
+  <path d="M70 54 C86 42 116 42 132 54" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/>
+ </g>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6m0-7a1.5 1.5 0 0 1 3 0v7m0-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.8L3 13.5a1.6 1.6 0 0 1 2.6-1.8L8 14"/></symbol>
+ <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+ <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></symbol>
+ <symbol id="i-hl" viewBox="0 0 24 24"><path d="M9 14l6-10 4 3-6 10z"/><path d="M9 14l-2 4h4l2-1M4 21h16"/></symbol>
+ <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8 20l-5-5L14 4l7 7-9 9zM8 20h13M9 9l6 6"/></symbol>
+ <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+ <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+ <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></symbol>
+ <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+ <symbol id="i-sticker" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-8-8h8z"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+ <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></symbol>
+</defs>
+</svg>
+
+<script src="lessons.js"></script>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="slides.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

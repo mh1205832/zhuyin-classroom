@@ -578,4 +578,13 @@ if (P.get('room')) {
   enterRoom({role, room: P.get('room').replace(/[^A-Za-z0-9]/g, '').slice(0, 12), name: (P.get('name') || '學生').slice(0, 20), lv, n: Math.min(39, Math.max(0, +P.get('n') || 0))});
   if (role === 'teacher') $('#tLink').textContent = '學生連結';
 } else if (ROLE && LS.get('rooms', null)) afterLogin(); else { ROLE = ''; showLogin(); }
+/* 手機橫向：把翻頁、復原、清除搬到左邊一列 */
+(function () { const mq = window.matchMedia('(orientation:landscape) and (max-height:520px)'); let L = null;
+  const place = () => { const room = $('#room'), tb = $('#tbar'); if (!room || !tb) return; const ids = ['#undoBtn', '#clearBtn'];
+    if (mq.matches) { if (!L) { L = document.createElement('div'); L.id = 'tbarL'; room.insertBefore(L, room.firstChild); }
+      ids.forEach(i => { const e = $(i); if (e && e.parentNode !== L) L.appendChild(e); }); const pg = tb.querySelector('.pg') || $('#tbarL .pg'); if (pg && pg.parentNode !== L) L.appendChild(pg);
+      const sp = L.querySelector('.sp') || Object.assign(document.createElement('div'), {className: 'sp'}); L.insertBefore(sp, L.querySelector('.pg')); room.classList.add('has-l'); }
+    else if (L) { const ref = tb.querySelector('.pg'); ids.forEach(i => { const e = $(i); if (e) tb.appendChild(e); }); const pg = L.querySelector('.pg'); if (pg) tb.appendChild(pg); L.remove(); L = null; room.classList.remove('has-l'); }
+    setTimeout(() => { try { sizeStage(); } catch (e) {} }, 60); };
+  (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place)); place(); })();
 }

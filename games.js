@@ -174,16 +174,22 @@
       next();
     }
   };
+  const little = () => { try { const w = (window.GAPI && GAPI.who && GAPI.who()) || {}; return /evie|麻糬|妹妹/i.test(w.name || '') || /幼稚園/.test(w.grade || ''); } catch (e) { return false; } };
+  const HINTS = {big: [['差一點點！再想一下看看。', '沒關係，仔細看看，再試一次。'], [s => `給你一個小提示：注意「${s}」。聽我唸一次！`, s => `聽聽看，這個聲音是「${s}」，再選一次！`]],
+    small: [['沒關係，我們再玩一次！', '再試試看，你可以的！'], [s => `小耳朵準備好！聽我唸「${s}」。`, s => `聽！「${s}」，我們一起找找看！`]]}; // 文案：GPT
+  const hint = (lvl, s) => { const h = HINTS[little() ? 'small' : 'big'][lvl]; const x = h[rnd(h.length)]; return typeof x === 'function' ? x(s) : x; };
   function quiz(stg, syms, N, mk, avoid) {
     let r = 0, miss = 0, wrongNow = false;
     const next = () => { if (r >= N) return finish(miss, N); const s = syms[r % syms.length === 0 ? rnd(syms.length) : rnd(syms.length)];
       const bad0 = avoid ? avoid(s) : ''; const pool = syms.filter(x => x !== s && !bad0.includes(x)); const extra = Object.keys(SY).filter(x => x !== s && !pool.includes(x) && !bad0.includes(x)); const opts = shuffle([s].concat(pick(pool.length >= 2 ? pool : pool.concat(pick(extra, 2)), 2)));
-      const q = mk(s, opts); wrongNow = false;
+      const q = mk(s, opts); wrongNow = false; let wc = 0;
       stg.innerHTML = `<div class="gq"><div class="gq-q">${q.q}</div><div class="gq-opts">${q.opts.map((h, i) => `<button class="gq-o" data-v="${opts[i]}" style="animation-delay:${i * .08}s">${h}</button>`).join('')}</div></div>`;
       score(`第 ${r + 1} / ${N} 題`); later(() => say(q.sayQ), 250);
       stg.onclick = e => { if (e.target.closest('.gq-spk,.gq-img')) return say(q.sayQ); const b = e.target.closest('.gq-o'); if (!b || b.disabled) return;
         if (b.dataset.v === s) { good(b); later(() => say(SY[s].say), 450); stg.querySelectorAll('.gq-o').forEach(x => x.disabled = true); r++; later(next, 900); }
-        else { if (!wrongNow) miss++; wrongNow = true; bad(b); b.disabled = true; } }; };
+        else { if (!wrongNow) miss++; wrongNow = true; bad(b); b.disabled = true; wc++;
+          if (wc === 1) { tip(hint(0, s)); dou('think'); }
+          else { tip(hint(1, s)); later(() => say(SY[s].say), 500); const t = stg.querySelector(`.gq-o[data-v="${s}"]`); if (t) { t.classList.remove('ghint'); void t.offsetWidth; t.classList.add('ghint'); } } } }; };
     next();
   }
   function float(stg, syms, dir) {

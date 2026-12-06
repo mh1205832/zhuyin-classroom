@@ -2907,12 +2907,12 @@ var HanziWriter = (function () {
         ref.start = k => {
           hw.cancelQuiz();
           ref.miss = 0;
-          if (k >= ref.total) { hw.showCharacter(); cell.classList.add('done'); ref.guide(k); return; }
-          cell.classList.remove('done'); ref.guide(k);
+          if (k >= ref.total) { hw.showCharacter(); cell.classList.add('wr-ok'); ref.guide(k); return; }
+          cell.classList.remove('wr-ok'); ref.guide(k);
           hw.quiz({quizStartStrokeNum: k, showHintAfterMisses: mode === 'write' ? 3 : 1, leniency: mode === 'write' ? 1.3 : 1.6, highlightOnComplete: true,
             onCorrectStroke: d => { ref.miss = 0; ref.guide(d.strokeNum + 1); ctx.act(['wk', key, String(d.strokeNum + 1)]); },
             onMistake: d => { ref.miss++; ref.guide(d.strokeNum); ctx.mistake && ctx.mistake(); },
-            onComplete: () => { cell.classList.add('done'); const all = root.__cells; if (all.length && all.every(r => !r.free && r.cell.classList.contains('done'))) ctx.win && ctx.win(); } });
+            onComplete: () => { cell.classList.add('wr-ok'); const all = root.__cells; if (all.length && all.every(r => !r.free && r.cell.classList.contains('wr-ok'))) ctx.win && ctx.win(); } });
         };
         ref.start(+w.cells[key] || 0);
       }).catch(() => { if (root.__gen === gen && cell.isConnected) useFree(); });

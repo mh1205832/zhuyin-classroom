@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=47">
+<link rel="stylesheet" href="slides.css?v=48">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -111,6 +111,43 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 #vLocal{cursor:pointer}#localPh{flex-direction:column;gap:4px}.ph-tip{font:800 13px var(--ui);color:#fff;background:rgba(255,138,61,.9);padding:3px 10px;border-radius:999px;animation:nudge 1.2s ease-in-out infinite}
 .nav button .ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.sec-h h2 .ico,.vz-h .ico{width:24px;height:24px;vertical-align:-4px;margin-right:6px}.gi{width:1.05em;height:1.05em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hw-ok{font-style:normal;color:#21B07A;font-weight:900;margin-left:4px}.gz-top .ico{width:22px;height:22px;vertical-align:-4px}
+
+/* 豆豆動畫 */
+.dou2{overflow:visible}.dou2 g,.dou2 path{transform-box:fill-box}.dou2 .d-fx>*{transform-origin:50% 50%}
+.dou2 .d-all{transform-origin:50% 100%}.dou2 .d-body{transform-origin:50% 90%}
+.dou2 .d-wl{transform-origin:85% 15%}.dou2 .d-wr{transform-origin:15% 15%}.dou2 .d-leaf{transform-origin:30% 100%}
+.dou2 .d-ec,.dou2 .d-eh,.dou2 .d-m2,.dou2 .d-m3,.dou2 .d-fx>*{opacity:0}
+.dou2 .d-eo{transform-origin:50% 50%;animation:dBlink 4s infinite}
+@keyframes dBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.dou2 .d-leaf{animation:dLeaf 3s ease-in-out infinite}@keyframes dLeaf{50%{transform:rotate(-8deg)}}
+.a-idle .d-all{animation:dBreath 3s ease-in-out infinite}@keyframes dBreath{50%{transform:scale(1.02,.98)}}
+.a-jump .d-all{animation:dJump .8s cubic-bezier(.3,.6,.4,1) 2}.a-jump .d-sh{animation:dShadow .8s 2}
+@keyframes dJump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.1,.88)}50%{transform:translateY(-40px) scale(.95,1.06)}85%{transform:translateY(0) scale(1.08,.92)}}
+@keyframes dShadow{50%{transform:scale(.7);opacity:.06}}
+.a-jump .d-eh,.a-clap .d-eh,.a-cheer .d-eh,.a-wave .d-eh{opacity:1}.a-jump .d-eo,.a-clap .d-eo,.a-cheer .d-eo{opacity:0}
+.a-jump .d-m2,.a-clap .d-m2,.a-cheer .d-m2,.a-wave .d-m2{opacity:1}.a-jump .d-m1,.a-clap .d-m1,.a-cheer .d-m1,.a-wave .d-m1{opacity:0}
+.a-clap .d-wl{animation:dClapL .3s ease-in-out 5 alternate}.a-clap .d-wr{animation:dClapR .3s ease-in-out 5 alternate}
+@keyframes dClapL{to{transform:translate(38px,-4px) rotate(-30deg)}}@keyframes dClapR{to{transform:translate(-38px,-4px) rotate(30deg)}}
+.a-clap .d-all{animation:dBob .3s ease-in-out 5 alternate}@keyframes dBob{to{transform:translateY(-6px)}}
+.a-wave .d-wr{animation:dWave .35s ease-in-out 6 alternate}@keyframes dWave{from{transform:rotate(-70deg) translate(6px,-10px)}to{transform:rotate(-110deg) translate(6px,-10px)}}
+.a-wave .d-body{animation:dTilt .7s ease-in-out 3 alternate}@keyframes dTilt{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.a-cheer .d-wl{transform:rotate(80deg) translate(-4px,-14px)}.a-cheer .d-wr{transform:rotate(-80deg) translate(4px,-14px)}
+.a-cheer .d-all{animation:dJump .7s cubic-bezier(.3,.6,.4,1) 3}.a-cheer .d-star,.a-cheer .d-burst{opacity:1}
+.a-cheer .d-star{animation:dSpin 1.2s linear infinite;transform-origin:50% 50%}@keyframes dSpin{to{transform:rotate(360deg)}}
+.a-cheer .d-burst{animation:dBurst .6s ease-out infinite;transform-origin:50% 50%}@keyframes dBurst{from{transform:scale(.8);opacity:1}to{transform:scale(1.15);opacity:0}}
+.a-think .d-body{transform:rotate(-10deg);transition:transform .3s}.a-think .d-q{opacity:1;animation:dPop .5s ease-out}.a-think .d-m3{opacity:1}.a-think .d-m1{opacity:0}
+.a-think .d-wr{transform:rotate(-40deg) translate(-8px,-6px)}
+@keyframes dPop{from{transform:scale(0);transform-origin:50% 100%}}
+.a-comfort .d-body{animation:dTilt .9s ease-in-out 2 alternate}.a-comfort .d-heart{opacity:1;animation:dFloat 1.6s ease-out}.a-comfort .d-wr{transform:rotate(-55deg) translate(-10px,-8px)}
+.a-comfort .d-ec{opacity:1}.a-comfort .d-eo{opacity:0}
+@keyframes dFloat{from{transform:translateY(16px) scale(.5);opacity:0}30%{opacity:1}to{transform:translateY(-10px) scale(1)}}
+.a-run .d-all{animation:dRun .32s ease-in-out infinite}@keyframes dRun{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+.a-run .d-fl{animation:dFoot .32s ease-in-out infinite;transform-origin:50% 0}.a-run .d-fr{animation:dFoot .32s ease-in-out infinite reverse;transform-origin:50% 0}
+@keyframes dFoot{0%,100%{transform:rotate(25deg)}50%{transform:rotate(-25deg)}}
+.a-run .d-wl,.a-run .d-wr{animation:dFlap .16s ease-in-out infinite alternate}@keyframes dFlap{to{transform:rotate(-25deg)}}
+.a-sleep .d-ec,.a-sleep .d-z{opacity:1}.a-sleep .d-eo{opacity:0}.a-sleep .d-m3{opacity:1}.a-sleep .d-m1{opacity:0}
+.a-sleep .d-all{animation:dBreath 2.6s ease-in-out infinite}.a-sleep .d-z{animation:dZ 2s ease-in-out infinite}@keyframes dZ{0%{transform:translate(0,6px);opacity:0}50%{opacity:1}100%{transform:translate(6px,-8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dou2 *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -656,19 +693,20 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </defs>
 </svg>
 
-<script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "UeOqRxgexG9VPlx/h5v3BTAp9qEMnXLEXigyCkHzf2iuZ3l+D7BbkGjl6R6OtvZ1F7/MToKCTpSTL5F9ucG4Dg=="}};</script>
-<script src="lessons.js?v=47"></script>
-<script src="scenes.js?v=47"></script>
+<script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
+<script src="lessons.js?v=48"></script>
+<script src="scenes.js?v=48"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=47"></script>
-<script src="print.js?v=47"></script>
-<script src="mouth.js?v=47"></script>
-<script src="gifs.js?v=47"></script>
-<script src="slides.js?v=47"></script>
-<script src="gicons.js?v=47"></script>
-<script src="games.js?v=47"></script>
-<script src="videos.js?v=47"></script>
+<script src="writer.js?v=48"></script>
+<script src="print.js?v=48"></script>
+<script src="mouth.js?v=48"></script>
+<script src="gifs.js?v=48"></script>
+<script src="slides.js?v=48"></script>
+<script src="dou.js?v=48"></script>
+<script src="gicons.js?v=48"></script>
+<script src="games.js?v=48"></script>
+<script src="videos.js?v=48"></script>
 <script src="app.js?v=48"></script>
 </body>
 </html>

@@ -2803,7 +2803,7 @@ var HanziWriter = (function () {
         .catch(() => fetch(DATA + encodeURIComponent(ch) + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }));
     return cache[ch];
   }
-  let stylusSeen = false; // 一偵測到 Apple Pencil，格子裡就只認筆，不認手指
+  let stylusAt = 0; const stylusSeenF = () => Date.now() - stylusAt < 8000; // 剛用過 Apple Pencil（8 秒內）就只認筆，避免手掌誤觸；放下筆一會兒就能改用手指
 
   /* ---------- 筆畫引導（起點圓點＋編號＋方向箭頭，跟著箭頭動的小點） ---------- */
   function guideSVG(size, med, k, opts) {
@@ -2832,10 +2832,10 @@ var HanziWriter = (function () {
     root.addEventListener('touchstart', e => {
       if (!e.target.closest('.wr-cell')) return;
       const ts = [...e.changedTouches];
-      if (ts.some(t => t.touchType === 'stylus')) { stylusDown++; stylusSeen = true; }
+      if (ts.some(t => t.touchType === 'stylus')) { stylusDown++; stylusAt = Date.now(); }
       if (window.__canWrite && !window.__canWrite()) return block(e);
       const finger = ts.every(t => t.touchType !== 'stylus');
-      if (finger && (stylusSeen || stylusDown > 0)) return block(e);             // 用過 Apple Pencil 之後，格子只認筆（手掌、手指不會畫到）
+      if (finger && (stylusSeenF() || stylusDown > 0)) return block(e);             // 用過 Apple Pencil 之後，格子只認筆（手掌、手指不會畫到）
       if (finger && ts.some(t => (t.radiusX || 0) > 28)) return block(e);         // 大面積接觸 → 手掌
       if (e.touches.length > 1 && finger) return block(e);                        // 多指（縮放）不畫
     }, {capture: true, passive: false});
@@ -2855,7 +2855,7 @@ var HanziWriter = (function () {
     paint();
     if (mode === 'demo') return {paint};
     let cur = null; const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-    c.addEventListener('pointerdown', e => { if (window.__canWrite && !window.__canWrite()) return; if (e.pointerType === 'touch' && stylusSeen) return; if (e.pointerType === 'pen') stylusSeen = true;
+    c.addEventListener('pointerdown', e => { if (window.__canWrite && !window.__canWrite()) return; if (e.pointerType === 'touch' && stylusSeenF()) return; if (e.pointerType === 'pen') stylusAt = Date.now();
       cur = [pt(e)]; strokes.push(cur); try { c.setPointerCapture(e.pointerId); } catch (x) {} paint(); e.preventDefault(); });
     c.addEventListener('pointermove', e => { if (!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(v => cur.push(pt(v))); paint(); });
     const end = () => { if (!cur) return; const s = cur.map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]); strokes[strokes.length - 1] = s; cur = null; onStroke(s); paint(); };
@@ -2873,9 +2873,9 @@ var HanziWriter = (function () {
     const status = root.querySelector('.wr-st');
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
     const foot = root.querySelector('.wr-foot'); const oldAgain = foot && foot.querySelector('.wr-again'); if (oldAgain) oldAgain.remove();
-    if (ctx.adult && foot && !foot.querySelector('.wr-skip')) { const sk = document.createElement('button'); sk.className = 'btn wr-skip'; sk.textContent = 'Skip writing ›'; sk.onclick = () => { const n = document.getElementById('nextBtn'); if (n) n.click(); }; foot.appendChild(sk); }
+    if (foot && !foot.querySelector('.wr-skip')) { const sk = document.createElement('button'); sk.className = 'btn wr-skip'; sk.textContent = ctx.adult ? 'Skip writing ›' : '先跳過 ›'; sk.onclick = () => { (window.WRSKIP = window.WRSKIP || new WeakSet()).add(items); const n = document.getElementById('nextBtn'); if (n) n.click(); }; foot.appendChild(sk); }
     const check = sound => { if (mode === 'demo') return; const all = root.__cells; if (!(all.length && all.every(r => !r.free && r.cell.classList.contains('wr-ok')))) return;
-      w.done = w.done || {}; w.done[w.item + ':' + mode] = 1;
+      w.done = w.done || {}; w.done[w.item + ':' + mode] = 1; { const WD = window.WRDONE = window.WRDONE || new WeakMap(); if (!WD.has(items)) WD.set(items, {}); WD.get(items)[w.item + ':' + mode] = 1; }
       setStatus(ctx.adult ? (mode === 'trace' ? 'Great tracing! Now try “Write”.' : 'Well done! You wrote it!') : (mode === 'trace' ? '描完了，好棒！接著按「自己寫」試試看！' : '寫完了，太厲害了！'));
       if (foot && !foot.querySelector('.wr-again')) { const b = document.createElement('button'); b.className = 'btn wr-again'; b.dataset.act = 'wc'; b.innerHTML = ctx.adult ? '🔁 Write again' : (ctx.Z ? ctx.Z('🔁 再寫一次') : '🔁 再寫一次'); foot.appendChild(b); }
       if (sound) ctx.win && ctx.win(); };
@@ -2891,12 +2891,12 @@ var HanziWriter = (function () {
       const ref = {ch, key, cell};
       let demoRes; demoReady[ci] = new Promise(r => { demoRes = r; });
       root.__cells.push(ref);
-      const useFree = () => { demoRes(null); const w0 = S(st); w0.freeItems = w0.freeItems || {}; w0.freeItems[w0.item] = 1;
+      const useFree = () => { demoRes(null); const markFree = () => { const w0 = S(st); w0.freeItems = w0.freeItems || {}; if (mode === 'write') w0.freeItems[w0.item] = 1; };
         ref.free = true; t.innerHTML = '';
         if (!Array.isArray(w.cells[key])) w.cells[key] = [];
         const strokes = w.cells[key].map(s => s.slice()); // 畫布自己的暫存，跟正式狀態分開（避免同一筆被加兩次、復原失準）
         ref.strokes = strokes;
-        ref.ctl = freeCell(t, size, ch, mode, strokes, s => { ctx.act(['wfs', key, JSON.stringify(s)]); }, mode !== 'write');
+        ref.ctl = freeCell(t, size, ch, mode, strokes, s => { ctx.act(['wfs', key, JSON.stringify(s)]); markFree(); }, mode !== 'write');
         if (mode === 'demo') setStatus(ctx.adult ? 'Look at the shape, then try tracing.' : '看清楚字形，再按「描寫」。');
         else if (isHan(ch)) setStatus(ctx.adult ? 'Stroke data unavailable for this character — free practice (not checked).' : '這個字暫時沒有筆順資料，先自由練習（不會檢查筆順）。');
       };
@@ -2916,7 +2916,7 @@ var HanziWriter = (function () {
           hw.cancelQuiz();
           ref.miss = 0;
           if (k >= ref.total) { hw.showCharacter(); cell.classList.add('wr-ok'); ref.guide(k); check(false); return; }
-          cell.classList.remove('wr-ok'); ref.guide(k); { const ab = foot && foot.querySelector('.wr-again'); if (ab) ab.remove(); if (w.done) delete w.done[w.item + ':' + mode]; }
+          cell.classList.remove('wr-ok'); ref.guide(k); { const ab = foot && foot.querySelector('.wr-again'); if (ab) ab.remove(); }
           hw.quiz({quizStartStrokeNum: k, showHintAfterMisses: mode === 'write' ? 3 : 1, leniency: mode === 'write' ? 1.3 : 1.6, highlightOnComplete: true,
             onCorrectStroke: d => { ref.miss = 0; ref.guide(d.strokeNum + 1); ctx.act(['wk', key, String(d.strokeNum + 1)]); },
             onMistake: d => { ref.miss++; ref.guide(d.strokeNum); ctx.mistake && ctx.mistake(); },

@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=38">
+<link rel="stylesheet" href="slides.css?v=39">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -187,7 +187,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
   <section class="band hide" id="tabHw">
     <div class="sec-h"><h2>功課區・列印練字單</h2><span class="sp"></span><span style="color:var(--soft)">每課一張 A4：生字描紅、詞語、抄寫句子。按「列印」可存成 PDF。</span></div>
     <div class="hwbar"><select id="hwLv"></select><span style="color:var(--soft)" id="hwHint"></span></div>
-    <div class="hwgrid" id="hwGrid"></div>
+    <div id="hwRec"></div><div class="hwgrid" id="hwGrid"></div>
   </section>
   <section class="band hide" id="tabRecords">
     <div class="sec-h"><h2>學習紀錄</h2><span class="sp"></span><span style="color:var(--soft)" id="recWho"></span></div>
@@ -354,6 +354,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .gz-card:hover{transform:translateY(-3px) rotate(-1deg)}.gz-card:active{transform:scale(.96)}
 .gz-card .ic{font-size:40px;animation:gzb 2.4s ease-in-out infinite}.gz-card:nth-child(2n) .ic{animation-delay:.6s}.gz-card:nth-child(3n) .ic{animation-delay:1.2s}
 .gz-card{position:relative}.gz-card.gz-done{background:color-mix(in srgb,#21B07A 8%,#fff)}.gz-ok{position:absolute;top:8px;right:8px;padding:2px 9px;border-radius:99px;background:#21B07A;color:#fff;font-size:13px;font-weight:900}
+.gz-ok.new{background:#F25C54}.gz-rec .gz-card.big{padding:20px 10px;background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--c) 14%,#fff))}.gz-rec .gz-card.big .ic{font-size:54px}.gz-rec{margin-bottom:18px}
 .gz-card b{font-size:17px}.gz-card small{color:#F5B301;font-size:16px;letter-spacing:2px}
 @keyframes gzb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(6deg)}}
 #gameOv{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--c) 18%,#fff),#FFF8EE 60%);font-family:var(--ui,system-ui)}
@@ -424,6 +425,25 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:4px}
 .rec-c{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line)}.rec-c.ok{box-shadow:0 0 0 3px #21B07A;background:#F0FBF6}
 .rec-c b{font-family:var(--kai,serif);font-size:40px;line-height:1}.rec-c .r{display:flex;gap:6px}.rec-c button{width:36px;height:36px;border-radius:50%;background:#F3F4F6;font-size:16px}.rec-c button.rec{background:#F25C54;color:#fff}.rec-c.on button.rec{animation:gpul .8s infinite;background:#b91c1c}
+/* ---- 推薦 ---- */
+.rec-h{font-size:20px;font-weight:900;margin:6px 0 10px}.rec-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.rec-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 16px 14px;border-radius:20px;background:linear-gradient(135deg,#FFF4D6,#FFE6EC);box-shadow:0 0 0 2px #FFD27A,0 6px 0 #FFD27A;text-align:left}
+.rec-card b{font-size:18px}.rec-card span{color:var(--soft)}.rec-card i{font-style:normal;font-weight:800;margin-top:6px;color:var(--lvd,#C8403A)}
+.rec-tag{font-size:12px!important;font-weight:900;color:#fff!important;background:#F25C54;padding:2px 10px;border-radius:99px}
+/* ---- 首頁「繼續學習」卡：精簡版 ---- */
+.hero{min-height:0!important;grid-template-columns:minmax(0,1fr) auto!important;border-radius:26px;margin-top:14px;background:linear-gradient(120deg,var(--lv),color-mix(in srgb,var(--lv) 70%,#ffb347))}
+.hero .tx{padding:20px 26px!important}
+.hero h1{font-size:clamp(22px,2.4vw,30px)!important;margin:6px 0 4px!important}
+.hero p{font-size:15px!important;line-height:1.6!important;margin:0 0 12px!important}
+.hprog{display:flex;align-items:center;gap:10px;margin-top:8px}.hbar{flex:0 1 260px;height:10px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}.hbar i{display:block;height:100%;background:#fff;border-radius:99px}.hprog small{font-weight:800;opacity:.95}
+.hero .btn{padding:10px 18px;font-size:16px}
+.hero .who{margin-top:12px}.hero .who button{padding:4px 12px 4px 4px;font-size:14px}.hero .who .av{width:28px;height:28px;font-size:14px}
+.hero .art{min-height:0!important;height:auto!important;display:grid;place-items:center;padding:16px 26px 16px 0}
+.hart{display:flex;flex-direction:column;align-items:center;gap:8px}.hart-c{position:relative;width:150px;height:150px;border-radius:32px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 0 rgba(0,0,0,.12);transform:rotate(-3deg);animation:hfl 3.4s ease-in-out infinite}
+.hart-c img{width:96px;height:96px;object-fit:contain}.hart-c b{position:absolute;right:-12px;top:-12px;width:54px;height:54px;border-radius:16px;background:#FFC63A;color:#22263A;display:grid;place-items:center;font-family:var(--kai,serif);font-size:32px;box-shadow:0 4px 0 #d79d12;transform:rotate(8deg)}
+.hart-n{font-weight:900;background:rgba(255,255,255,.22);padding:3px 12px;border-radius:99px;font-size:14px}
+@keyframes hfl{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-6px)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr auto!important}.hero .art{order:0!important;padding:14px 14px 14px 0}.hart-c{width:96px;height:96px;border-radius:22px}.hart-c img{width:62px;height:62px}.hart-c b{width:38px;height:38px;font-size:22px;border-radius:12px}.hero .tx{padding:16px!important}.hero .btn{font-size:15px;padding:9px 14px}}
 /* 加到主畫面（App 模式）時避開瀏海與狀態列 */
 @media (display-mode: standalone){.rbar{padding-top:calc(8px + env(safe-area-inset-top))!important}header.top{padding-top:calc(10px + env(safe-area-inset-top))}#rFull{display:none}}
 
@@ -560,14 +580,14 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
-<script src="lessons.js?v=38"></script>
-<script src="scenes.js?v=38"></script>
+<script src="lessons.js?v=39"></script>
+<script src="scenes.js?v=39"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=38"></script>
-<script src="print.js?v=38"></script>
-<script src="slides.js?v=38"></script>
-<script src="games.js?v=38"></script>
-<script src="app.js?v=38"></script>
+<script src="writer.js?v=39"></script>
+<script src="print.js?v=39"></script>
+<script src="slides.js?v=39"></script>
+<script src="games.js?v=39"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>

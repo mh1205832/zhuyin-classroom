@@ -7,7 +7,7 @@ const LS = {get(k, d) { try { const v = localStorage.getItem('zyxt_' + k); retur
 const P = new URLSearchParams(location.search);
 const lvOf = k => C.find(l => l.key === k) || C[0];
 const sImg = e => `${IM(STK[e])}`;
-const myId = Math.random().toString(36).slice(2, 9);
+const myId = (() => { let v = LS.get('myid', ''); if (!v) { v = Math.random().toString(36).slice(2, 9); LS.set('myid', v); } return v; })(); // 重新整理後還認得自己貼的貼圖
 
 let profiles = LS.get('profiles', [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}]);
 /* 顯示名稱 Daddy → Logan：只改名字，原本的進度、紀錄、作業全部搬過去，不刪資料 */
@@ -112,7 +112,8 @@ $('#editProfiles').onclick = () => {
 
 /* ================= 音效與朗讀 ================= */
 let ac;
-function A() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+document.addEventListener('pointerdown', () => { try { if (ac && ac.state !== 'running') ac.resume(); } catch (e) {} }, true); // iPhone 播過語音後音效會被暫停，點一下就叫醒
+function A() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} } return ac; }
 function tone(f, t0, d, type = 'sine', g = .18) { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
   o.type = type; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * sfxVol, t + .015); v.gain.exponentialRampToValueAtTime(.0008, t + d);
   o.connect(v).connect(a.destination); o.start(t); o.stop(t + d + .05); } catch (e) {} }
@@ -136,7 +137,7 @@ if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pic
 let spkT = 0;
 const SYMV = new Set('玻坡摸佛得特訥勒哥科喝雞七西知吃詩日資疵思衣烏迂啊喔鵝耶哀欸凹歐安恩骯嗡兒'); function isSymSay(t) { const c = [...String(t).replace(/[\s，、→]/g, '')]; return c.length > 0 && c.length <= 3 && c.every(x => SYMV.has(x)); }
 let zyAud = null; function playZy(t, el) { const cs = [...String(t).replace(/[\s，、→]/g, '')]; if (!window.ZYA || !cs.every(c => ZYA[c])) return false; try { if (window.speechSynthesis) speechSynthesis.cancel(); if (zyAud) zyAud.pause(); let i = 0; if (el) el.classList.add('speaking'); const nx = () => { if (i >= cs.length) { if (el) el.classList.remove('speaking'); return; } const a = zyAud = new Audio(ZYA[cs[i++]]); a.volume = sfxVol; a.onended = () => setTimeout(nx, 180); a.onerror = () => { if (el) el.classList.remove('speaking'); speak2(t, el); }; a.play().catch(() => { if (el) el.classList.remove('speaking'); speak2(t, el); }); }; nx(); return true; } catch (e) { return false; } }
-function speak(t, el) { if (sndOn && t && isSymSay(t) && playZy(t, el)) return; if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
+function speak(t, el) { if (window.USE_ZYA && sndOn && t && isSymSay(t) && playZy(t, el)) return; if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
 function speak2(t, el) { try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
   u.rate = isSymSay(t) ? .5 : .82; if (isSymSay(t)) { u.text = [...t.replace(/[\s，、→]/g, '')].join('，'); u.pitch = 1.05; } u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); } catch (e) {} }
 
@@ -301,7 +302,7 @@ cv.addEventListener('pointerdown', e => {
   if (S.tool === 'hand') return; if (!canDraw()) { popCard(sImg('✏️'), '老師暫時鎖住畫筆'); return; }
   e.preventDefault(); const p = pt(e);
   const hitIt = (S.tool === 'text' || S.tool === 'stamp' || S.tool === 'move') ? hitItem(p) : null;
-  if (hitIt && (isT() || hitIt.by === myId)) { selItem = hitIt; drawing = {move: hitIt, dx: p[0] - hitIt.x, dy: p[1] - hitIt.y, moved: false}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} showSel(); return; }
+  if (hitIt && (isT() || hitIt.by === myId || document.body.classList.contains('is-solo'))) { selItem = hitIt; drawing = {move: hitIt, dx: p[0] - hitIt.x, dy: p[1] - hitIt.y, moved: false}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} showSel(); return; }
   if (selItem) { selItem = null; showSel(); }
   if (S.tool === 'move') return;
   if (S.tool === 'text') return textAt(p);

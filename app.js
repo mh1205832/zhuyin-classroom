@@ -124,10 +124,10 @@ function clap() { if (!sndOn) return; try { const a = A(); const len = a.sampleR
 let bus = null;
 function out() { const a = A(); if (!bus) { const m = a.createGain(); m.gain.value = 1; const dl = a.createDelay(); dl.delayTime.value = .13; const fb = a.createGain(); fb.gain.value = .22; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; const wet = a.createGain(); wet.gain.value = .35;
   m.connect(a.destination); m.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(a.destination); bus = m; } return bus; } // 一點點回音，聽起來比較飽滿
-function tn(f, t0, d, type = 'sine', g = .16, f2) { if (!sndOn) return; try { const a = A(), o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
+function tn(f, t0, d, type = 'sine', g = .16, f2, again) { if (!sndOn) return; try { const a0 = A(); if (a0.state !== 'running' && !again) { a0.resume().then(() => tn(f, t0, d, type, g, f2, 1)).catch(() => {}); return; } const a = a0, o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .8); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * sfxVol, t + .012); v.gain.exponentialRampToValueAtTime(.0008, t + d);
   o.connect(v).connect(out()); o.start(t); o.stop(t + d + .05); } catch (e) {} }
-function nz(t0, d, f1, f2, g = .12, q = 1.2) { if (!sndOn) return; try { const a = A(), len = Math.floor(a.sampleRate * d), b = a.createBuffer(1, len, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
+function nz(t0, d, f1, f2, g = .12, q = 1.2, again) { if (!sndOn) return; try { const a0 = A(); if (a0.state !== 'running' && !again) { a0.resume().then(() => nz(t0, d, f1, f2, g, q, 1)).catch(() => {}); return; } const a = a0, len = Math.floor(a.sampleRate * d), b = a.createBuffer(1, len, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
   const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; const t = a.currentTime + t0; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + d);
   const v = a.createGain(); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * sfxVol, t + d * .3); v.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(v).connect(out()); s.start(t); s.stop(t + d + .05); } catch (e) {} }
 function sparkle(t0 = 0, n = 6) { const P = [2093, 2349, 2637, 3136, 3520, 4186]; for (let k = 0; k < n; k++) tn(P[Math.floor(Math.random() * P.length)], t0 + k * .045 + Math.random() * .03, .22, 'sine', .05); }
@@ -143,6 +143,11 @@ const SFX = {
   star() { [1568, 2093, 2637, 3136, 4186].forEach((f, i) => tn(f, i * .055, .4, 'sine', .09)); sparkle(.3, 4); },
   ding() { tn(1320, 0, 1, 'sine', .16); tn(1980, .02, .7, 'sine', .06); tn(2640, .04, .4, 'sine', .03); },
   boing() { tn(300, 0, .16, 'sine', .14, 900); tn(900, .15, .22, 'sine', .1, 520); },
+  bubble() { nz(0, .07, 2500, 600, .22, 3); tn(900, 0, .08, 'sine', .16, 2200); tn(1800, .05, .1, 'sine', .06, 2600); }, // 啵！
+  bonk() { tn(180, 0, .14, 'triangle', .22, 90); nz(0, .06, 900, 300, .12, 2); tn(1400, .06, .12, 'sine', .07); }, // 咚！
+  card() { nz(0, .09, 1800, 4200, .06, 1); tn(700, .02, .05, 'sine', .05, 1100); }, // 翻牌
+  combo(n) { const b = [523, 587, 659, 784, 880, 1047, 1175, 1319][Math.min(n, 7)]; tn(b, 0, .18, 'square', .05); tn(b * 1.5, .07, .25, 'triangle', .12); tn(b * 2, .14, .3, 'sine', .07); }, // 連續答對音越來越高
+  tick() { tn(1500, 0, .03, 'square', .03); },
 };
 let voice = null;
 function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices();

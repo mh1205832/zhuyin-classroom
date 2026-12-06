@@ -2868,7 +2868,7 @@ var HanziWriter = (function () {
     const w = S(st); const items = ctx.items; const it = items[w.item] || items[0]; const chars = [...it.t];
     const mode = w.mode; root.classList.toggle('pencil', !!w.pencil);
     if (!root.__guard) { guard(root, st); root.__guard = 1; }
-    const row = root.querySelector('.wr-row'); row.innerHTML = ''; root.__cells = [];
+    const row = root.querySelector('.wr-row'); row.innerHTML = ''; root.__cells = []; const gen = root.__gen = (root.__gen || 0) + 1; // 換字或換模式後，舊的非同步結果丟掉
     const n = chars.length; const size = n <= 2 ? 340 : n === 3 ? 280 : n === 4 ? 220 : 170;
     const status = root.querySelector('.wr-st');
     const setStatus = t => { if (status) status.innerHTML = ctx.adult ? t : (ctx.Z ? ctx.Z(t) : t); };
@@ -2885,14 +2885,17 @@ var HanziWriter = (function () {
       root.__cells.push(ref);
       const useFree = () => {
         ref.free = true; t.innerHTML = '';
-        const strokes = Array.isArray(w.cells[key]) ? w.cells[key].map(s => s.slice()) : (w.cells[key] = []);
+        if (!Array.isArray(w.cells[key])) w.cells[key] = [];
+        const strokes = w.cells[key].map(s => s.slice()); // 畫布自己的暫存，跟正式狀態分開（避免同一筆被加兩次、復原失準）
         ref.strokes = strokes;
         ref.ctl = freeCell(t, size, ch, mode, strokes, s => { ctx.act(['wfs', key, JSON.stringify(s)]); }, mode !== 'write');
         if (mode === 'demo') setStatus(ctx.adult ? 'Look at the shape, then try tracing.' : '看清楚字形，再按「描寫」。');
+        else if (isHan(ch)) setStatus(ctx.adult ? 'Stroke data unavailable for this character — free practice (not checked).' : '這個字暫時沒有筆順資料，先自由練習（不會檢查筆順）。');
       };
       if (!isHan(ch) || !window.HanziWriter) return useFree();
       if (/[\u3105-\u3129]/.test(ch)) ref.zy = true;
       load(ch).then(data => {
+        if (root.__gen !== gen || !cell.isConnected) return;
         const hw = HanziWriter.create(t, ch, {width: size, height: size, padding: size * .06, showCharacter: false, showOutline: mode !== 'write',
           strokeColor: '#1F2430', outlineColor: '#D8DCE2', drawingColor: '#2B6BE4', drawingWidth: Math.max(14, size / 16), highlightColor: '#FFB020',
           strokeAnimationSpeed: 1, delayBetweenStrokes: 280, charDataLoader: (c, ok) => ok(data), renderer: 'svg'});
@@ -2911,11 +2914,11 @@ var HanziWriter = (function () {
             onComplete: () => { cell.classList.add('done'); const all = root.__cells; if (all.length && all.every(r => !r.free && r.cell.classList.contains('done'))) ctx.win && ctx.win(); } });
         };
         ref.start(+w.cells[key] || 0);
-      }).catch(useFree);
+      }).catch(() => { if (root.__gen === gen && cell.isConnected) useFree(); });
     });
     if (mode === 'demo') {
       setStatus(ctx.adult ? 'Watch the stroke order.' : '看一看筆順怎麼寫。');
-      demoQueue.then(() => setStatus(ctx.adult ? 'Now tap “Trace”.' : '看完了，按「描寫」試試看！'));
+      demoQueue.then(() => root.__gen === gen && setStatus(ctx.adult ? 'Now tap “Trace”.' : '看完了，按「描寫」試試看！'));
     } else setStatus(mode === 'trace' ? (ctx.adult ? 'Trace each stroke on the grey character.' : '照著灰色的字，一筆一筆描。') : (ctx.adult ? 'Write it yourself. Hints appear after 3 misses.' : '自己寫寫看！寫錯三次會有提示。'));
   }
 
@@ -2933,7 +2936,6 @@ var HanziWriter = (function () {
     switch (a[0]) {
       case 'wi': w.item = +a[1]; return {full: 1};
       case 'wm': w.mode = a[1]; return {full: 1};
-      case 'wp': w.pencil = !w.pencil; return {pencil: 1};
       case 'wk': { const prev = +w.cells[a[1]] || 0; const k = +a[2]; if (k === prev) return {}; push({key: a[1], prev, next: k}); w.cells[a[1]] = k; return {cells: [a[1]], fromStroke: 1}; }
       case 'wfs': { const arr = w.cells[a[1]] = Array.isArray(w.cells[a[1]]) ? w.cells[a[1]] : []; const s = JSON.parse(a[2]); push({key: a[1], prev: arr.slice(), next: arr.concat([s])}); arr.push(s); return {cells: [a[1]], stroke: 1}; }
       case 'wu': { const e = w.undo.pop(); if (!e) return {}; w.redo.push(e); return apply(w, e, 'prev'); }

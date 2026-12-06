@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=32">
+<link rel="stylesheet" href="slides.css?v=33">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -254,6 +254,8 @@ body.adult .rbar{background:var(--ink)}
 .stagewrap{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:22px}
 #stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:26px;overflow:hidden;background:#fff;box-shadow:var(--sh)}
 #slide{position:absolute;inset:0}
+.docpg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff}.docpg img{max-width:100%;max-height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none}.docpg.wait b{font-size:40px;color:var(--soft)}
+.doc-load{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:95;padding:18px 26px;border-radius:20px;background:rgba(34,38,58,.92);color:#fff;font-weight:800;font-size:20px}
 #ink{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:5;touch-action:none}
 #ink.pass{pointer-events:none}
 body.on-write #ink{pointer-events:none}
@@ -376,6 +378,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
     <button class="rb" id="rZy" aria-pressed="true" title="顯示注音／拼音">ㄅ</button>
     <button class="rb live-only" id="rHand" title="舉手"><svg class="ico"><use href="#i-hand"/></svg></button>
     <button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
+    <button class="rb" id="rDoc" title="上傳教材（PDF／圖片）"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg></button>
     <button class="rb" id="rPrint" title="列印練字單（PDF）"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg></button>
     <button class="rb" id="rFull" title="全螢幕"><svg class="ico"><use href="#i-full"/></svg></button>
   </div>
@@ -471,13 +474,13 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g="}};</script>
-<script src="lessons.js?v=32"></script>
-<script src="scenes.js?v=32"></script>
+<script src="lessons.js?v=33"></script>
+<script src="scenes.js?v=33"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=32"></script>
-<script src="print.js?v=32"></script>
-<script src="slides.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="writer.js?v=33"></script>
+<script src="print.js?v=33"></script>
+<script src="slides.js?v=33"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

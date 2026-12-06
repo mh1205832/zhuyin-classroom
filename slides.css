@@ -232,3 +232,6 @@ body.adult .flc .fe{color:#0E7C66}
 .wr-st{font:700 24px var(--ui);color:var(--soft)}
 
 .wr-gl{position:absolute;inset:0;pointer-events:none;z-index:2}.wr-guide{position:absolute;inset:0}
+
+.rl-pic.art{width:210px;height:170px;padding:4px;background:#fff}.rl-pic.art img{width:100%;height:100%;object-fit:contain}
+.rd.many .rl-pic.art{width:170px;height:130px}.rd.many .rl-pic.art img{width:100%;height:100%}

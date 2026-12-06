@@ -45,7 +45,11 @@
   /* ---------- 遊戲區首頁 ---------- */
   function renderHub(box) {
     data(); const st = LSG.get(); const total = Object.values(st).reduce((a, b) => a + b, 0);
-    box.innerHTML = `<div class="gz-top"><b>🎮 ${GAMES.length} 款注音小遊戲</b><span>已拿到 ⭐ ${total} / ${GAMES.length * 3}</span></div>` +
+    let rec = []; try { const w = G().who && G().who(); if (w) { const f = w.next && w.next.focus; const grp = (f && GROUPS.find(g => g.k !== 'all' && g.s.includes(f))) || (w.lv === 'k' ? GROUPS[0] : GROUPS[GROUPS.length - 1]);
+      const pool = GAMES.filter(x => x.g === grp); rec = pool.filter(x => (st[x.id] || 0) < 3).slice(0, 3); if (rec.length < 3) rec = rec.concat(pool.filter(x => !rec.includes(x))).slice(0, 3);
+      rec.__why = f ? `配合下一課「${f}」` : '配合目前進度'; rec.__name = w.name; } } catch (e) {}
+    const recHTML = rec.length ? `<div class="rec-h">⭐ 推薦給${esc(rec.__name || '你')}・${esc(rec.__why)}</div><div class="gz-row gz-rec">${rec.map(x => `<button class="gz-card big ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${x.g.c}">${st[x.id] ? `<span class="gz-ok">✓ ${st[x.id] === 3 ? '完美' : '完成'}</span>` : '<span class="gz-ok new">推薦</span>'}<span class="ic">${x.t.ic}</span><b>${x.t.name}</b><small>${x.g.name}</small></button>`).join('')}</div>` : '';
+    box.innerHTML = recHTML + `<div class="gz-top"><b>🎮 ${GAMES.length} 款注音小遊戲</b><span>已拿到 ⭐ ${total} / ${GAMES.length * 3}</span></div>` +
       GROUPS.map(g => `<div class="gz-grp"><h3 style="--c:${g.c}"><span>${g.name}</span></h3><div class="gz-row">${GAMES.filter(x => x.g === g).map(x =>
         `<button class="gz-card ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${g.c}">${st[x.id] ? `<span class="gz-ok">✓ ${st[x.id] === 3 ? '完美' : '完成'}</span>` : ''}<span class="ic">${x.t.ic}</span><b>${x.t.name}</b><small>${'★'.repeat(st[x.id] || 0)}${'☆'.repeat(3 - (st[x.id] || 0))}</small></button>`).join('')}</div></div>`).join('');
     box.onclick = e => { const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };

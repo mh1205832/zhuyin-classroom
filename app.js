@@ -97,7 +97,7 @@ $('#goLive').onclick = () => linkDialog(profiles[cur].name, homeLv, nextOf(), tr
 
 /* ---- 對話框 ---- */
 function dlg(html) { $('#dlgBox').innerHTML = html; $('#dlg').classList.remove('hide'); }
-function closeDlg() { $('#dlg').classList.add('hide'); }
+function closeDlg() { if (typeof practiceCleanup !== 'undefined' && practiceCleanup) { const fn = practiceCleanup; practiceCleanup = null; fn(); } $('#dlg').classList.add('hide'); }
 $('#dlg').onclick = e => { if (e.target.id === 'dlg' || e.target.dataset.close != null) closeDlg(); };
 function copy(t, btn) { const done = () => { if (btn) { const o = btn.innerHTML; btn.textContent = '已複製 ✓'; setTimeout(() => btn.innerHTML = o, 1500); } };
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => fallback()); else fallback();
@@ -648,6 +648,7 @@ function logoutAccount() {
   ROLE = '';
   LS.set('role', '');
   LS.set('rooms', null);
+  recApply({});
   document.body.classList.remove('is-student', 'is-teacher', 'is-parent', 'is-solo', 'focus');
   const nav = document.querySelector('.nav button[data-tab="course"]');
   if (nav) nav.click();

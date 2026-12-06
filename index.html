@@ -6,7 +6,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=4">
+<link rel="stylesheet" href="slides.css?v=9">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -71,7 +71,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 .hero{position:relative;overflow:hidden;margin:18px max(4vw,14px) 0;border-radius:32px;background:var(--lv);color:#fff;min-height:300px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;transition:background .4s}
 .hero .tx{padding:clamp(24px,4vw,48px);position:relative;z-index:2}
 .hero h1{margin:6px 0 10px;font-size:clamp(30px,3.8vw,48px);line-height:1.05;font-weight:900;text-wrap:balance}
-.hero p{margin:0 0 20px;max-width:34em;opacity:.92;font-size:17px}
+.hero p{margin:0 0 20px;max-width:36em;opacity:.95;font-size:19px;line-height:1.9}.hero .zy{font-size:.4em;opacity:.9}.hero h1 .zy{font-size:.32em}.hero .chip .zy{font-size:.5em}.lc b .zy{font-size:.42em}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-weight:700;font-size:14px}
 .hero .art{position:relative;height:100%;min-height:300px}
 .hero .art svg{position:absolute;inset:0;width:100%;height:100%}
@@ -109,6 +109,13 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 .lc.next::after{content:"下一課";position:absolute;top:-10px;right:12px;background:var(--sun);color:#3a2a00;font-size:12px;font-weight:900;padding:2px 10px;border-radius:99px}
 .levelup{display:flex;align-items:center;gap:16px;margin-top:18px;padding:18px 22px;border-radius:var(--r);background:var(--ink);color:#fff}
 .levelup img{width:56px;height:56px}.levelup .sp{flex:1}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tcard{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:24px;background:var(--card);box-shadow:var(--sh)}
+.tcard .tt{display:flex;align-items:center;gap:12px}.tcard .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#3a2a00;font:700 24px var(--num)}
+.tcard b{font-size:22px}.tcard small{color:var(--soft)}
+.tcard select{width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff}
+body.is-teacher #hero,body.is-teacher #tabCourse,body.is-teacher #tabRecords,body.is-teacher .nav{display:none!important}
+body.is-teacher #teach{display:block!important}
 .rec{display:grid;gap:12px}
 .rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
 .rc img{width:52px;height:52px}
@@ -124,7 +131,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
     <div class="brand"><svg viewBox="0 0 200 200"><use href="#dou"/></svg>字遊小學堂</div>
     <nav class="nav"><button data-tab="course" aria-current="true">課程地圖</button><button data-tab="records">學習紀錄</button></nav>
     <div class="sp"></div>
-    <button class="btn tonly-home pri" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button><button class="btn" id="logout">登出</button>
+    <button class="btn tonly-home" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button><button class="btn" id="logout">登出</button>
   </header>
   <section class="hero" id="hero">
     <div class="tx">
@@ -150,6 +157,10 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
     </svg></div>
   </section>
 
+  <section class="band hide" id="teach">
+    <div class="sec-h"><h2>選擇學生，進入教室</h2><span class="sp"></span><span style="color:var(--soft)">進入後會等待學生上線，學生按「開始線上課」就會自動連進來</span></div>
+    <div class="tgrid" id="tgrid"></div>
+  </section>
   <section class="band" id="tabCourse">
     <div class="sec-h"><h2>課程地圖</h2><span class="sp"></span><span style="color:var(--soft)">每一級 40 課，完成後升級</span></div>
     <div class="levels" id="levels"></div>
@@ -205,7 +216,12 @@ body.adult .rbar{background:var(--ink)}
 .vid .hand{position:absolute;top:8px;right:8px;width:44px;height:44px;animation:wave 1s infinite}
 @keyframes wave{50%{transform:rotate(18deg)}}
 .vrow{display:flex;gap:6px}
-.vrow .btn{flex:1;padding:0 8px;font-size:14px}
+.lvl{position:absolute;right:8px;bottom:8px;display:flex;align-items:flex-end;gap:3px;height:22px;padding:3px 6px;border-radius:10px;background:rgba(0,0,0,.45)}
+.lvl i{display:block;width:4px;height:4px;border-radius:2px;background:#5BE38F;transition:height .08s}
+.micoff{position:absolute;top:8px;left:8px;padding:2px 10px;border-radius:99px;background:#F0514C;color:#fff;font-size:12px;font-weight:700}
+.vol{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:13px;font-weight:700}
+.vol input{flex:1;accent-color:var(--lv)}.vol b{font-family:var(--num);min-width:42px;text-align:right}
+.vrow .btn{flex:1;padding:0 8px;font-size:14px}.vrow .btn[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 .panel{background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--sh)}
 .panel h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}
 .praise{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -223,7 +239,7 @@ body.adult .rbar{background:var(--ink)}
 .stagewrap{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:22px}
 #stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:26px;overflow:hidden;background:#fff;box-shadow:var(--sh)}
 #slide{position:absolute;inset:0}
-#ink{position:absolute;inset:0;z-index:5;touch-action:none}
+#ink{position:absolute;left:0;top:0;width:1280px;height:800px;z-index:5;touch-action:none}
 #ink.pass{pointer-events:none}
 .tbar{display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);overflow-x:auto}
 .tb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink)}
@@ -270,8 +286,10 @@ body.adult .rbar{background:var(--ink)}
   </div>
   <div class="rmain">
     <aside class="side">
-      <div class="vid" id="vRemote"><video id="remoteV" autoplay playsinline></video><div class="ph" id="remotePh"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><span class="nm" id="remoteNm">老師</span><img class="hand hide" id="handIco" alt="舉手"></div>
-      <div class="vid" id="vLocal"><video id="localV" autoplay playsinline muted></video><div class="ph" id="localPh"><svg class="ico" style="width:40px;height:40px;opacity:.6"><use href="#i-cam"/></svg></div><span class="nm" id="localNm">我</span></div>
+      <div class="vid" id="vRemote"><video id="remoteV" autoplay playsinline></video><div class="ph" id="remotePh"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><span class="nm" id="remoteNm">老師</span><span class="lvl" id="lvlR"><i></i><i></i><i></i><i></i><i></i></span><img class="hand hide" id="handIco" alt="舉手"></div>
+      <div class="vid" id="vLocal"><video id="localV" autoplay playsinline muted></video><div class="ph" id="localPh"><svg class="ico" style="width:40px;height:40px;opacity:.6"><use href="#i-cam"/></svg></div><span class="nm" id="localNm">我</span><span class="lvl" id="lvlL"><i></i><i></i><i></i><i></i><i></i></span><span class="micoff hide" id="micOff">已靜音</span></div>
+      <label class="vol"><svg class="ico"><use href="#i-snd"/></svg><span id="volLbl">對方音量</span><input type="range" id="vol" min="0" max="200" value="100" aria-label="對方音量"><b id="volN">100%</b></label>
+      <label class="vol"><svg class="ico"><use href="#i-spk"/></svg><span>音效朗讀</span><input type="range" id="sfxVol" min="0" max="100" value="80" aria-label="音效與朗讀音量"><b id="sfxN">80%</b></label>
       <div class="vrow"><button class="btn" id="camBtn"><svg class="ico"><use href="#i-cam"/></svg>開鏡頭</button><button class="btn" id="micBtn"><svg class="ico"><use href="#i-mic"/></svg>麥克風</button></div>
       <div class="panel tool tonly" id="praisePanel"><h4>給獎勵</h4><div class="praise" id="praise"></div></div>
       <div class="panel tool tonly"><h4>老師工具</h4>
@@ -288,6 +306,7 @@ body.adult .rbar{background:var(--ink)}
   </div>
   <div class="tbar" id="tbar">
     <button class="tb" data-tool="hand" title="點擊互動"><svg class="ico"><use href="#i-pointer"/></svg></button>
+    <button class="tb" data-tool="move" title="移動文字和貼圖"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
     <button class="tb" data-tool="pen" title="畫筆"><svg class="ico"><use href="#i-pen"/></svg></button>
     <button class="tb" data-tool="hl" title="螢光筆"><svg class="ico"><use href="#i-hl"/></svg></button>
     <button class="tb" data-tool="eraser" title="橡皮擦"><svg class="ico"><use href="#i-eraser"/></svg></button>
@@ -298,6 +317,7 @@ body.adult .rbar{background:var(--ink)}
     <button class="tb" data-tool="stamp" title="貼圖"><svg class="ico"><use href="#i-sticker"/></svg></button>
     <span class="tsep"></span>
     <span id="swatches" style="display:flex;gap:6px"></span>
+    <button class="tb" id="fsBtn" title="字級大小" style="width:auto;padding:0 10px;font-weight:900;white-space:nowrap">字 中</button>
     <button class="tb" id="sizeBtn" title="粗細"><svg class="ico" viewBox="0 0 24 24"><circle id="sizeDot" cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg></button>
     <span class="tsep"></span>
     <button class="tb" id="undoBtn" title="復原"><svg class="ico"><use href="#i-undo"/></svg></button>
@@ -317,15 +337,15 @@ body.adult .rbar{background:var(--ink)}
   <ellipse cx="100" cy="186" rx="58" ry="9" fill="#000" opacity=".14"/>
   <path d="M82 176 l-6 10 M90 176 l0 11 M112 176 l0 11 M120 176 l6 10" stroke="#E8832A" stroke-width="5" stroke-linecap="round"/>
   <path d="M96 38 C88 18 104 8 112 20 C118 10 132 16 124 34" fill="#5BC27A"/><path d="M104 40 C104 28 108 22 112 20" stroke="#3E9A5A" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <ellipse cx="100" cy="110" rx="74" ry="70" fill="url(#dbody)"/>
-  <ellipse cx="100" cy="132" rx="46" ry="40" fill="url(#dbelly)"/>
-  <path d="M28 112 C14 124 18 146 38 146 C44 132 40 118 28 112Z" fill="#F2A516"/>
-  <path d="M172 112 C186 124 182 146 162 146 C156 132 160 118 172 112Z" fill="#F2A516"/>
+  <ellipse cx="100" cy="110" rx="74" ry="70" fill="#FFC63A" stroke="#E79A12" stroke-width="3"/>
+  <ellipse cx="100" cy="132" rx="46" ry="40" fill="#FFF2C9"/>
+  <path d="M28 112 C14 124 18 146 38 146 C44 132 40 118 28 112Z" fill="#F5AE22"/>
+  <path d="M172 112 C186 124 182 146 162 146 C156 132 160 118 172 112Z" fill="#F5AE22"/>
   <ellipse cx="76" cy="98" rx="10" ry="12" fill="#22263A"/><ellipse cx="124" cy="98" rx="10" ry="12" fill="#22263A"/>
   <circle cx="80" cy="93" r="3.6" fill="#fff"/><circle cx="128" cy="93" r="3.6" fill="#fff"/>
   <ellipse cx="62" cy="118" rx="11" ry="7" fill="#FF8A8A" opacity=".55"/><ellipse cx="138" cy="118" rx="11" ry="7" fill="#FF8A8A" opacity=".55"/>
   <path d="M92 112 Q100 106 108 112 Q100 124 92 112Z" fill="#F07B2C"/>
-  <path d="M70 54 C86 42 116 42 132 54" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/>
+  
  </g>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
@@ -354,12 +374,12 @@ body.adult .rbar{background:var(--ink)}
 </defs>
 </svg>
 
-<script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}]};</script>
-<script src="lessons.js?v=4"></script>
-<script src="scenes.js?v=4"></script>
+<script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "pnWI/wXtn607FPUSzbChuJJH0swUpj12CLY6+VDKazMuzppgel4HbiwGgfMDTCk3Puk7al5DTy9qs7qYFTfki3MbGe9WrVxcchDnlg=="}};</script>
+<script src="lessons.js?v=9"></script>
+<script src="scenes.js?v=9"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="slides.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="slides.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

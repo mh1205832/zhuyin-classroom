@@ -526,7 +526,7 @@ function onMsg(m) {
     case 'state': S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
       $('#starN').textContent = S.stars; S.page = m.page; document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
     case 'go': loadLesson(m.lv, m.n, false, m.page || 0); break;
-    case 'zyrec': if (m.d && S.role !== 'teacher') recSave(m.d); break;
+    case 'zyrec': if (m.d && S.role !== 'teacher' && ROLE !== 'evie') recSave(m.d); break;
     case 'docH': docIn[m.id] = {name: m.name, n: m.n, pages: [], got: 0}; break;
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
@@ -630,13 +630,37 @@ function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.
   else if (ROLE === 'evie') { profiles = [{name: 'Evie 麻糬', lv: LS.get('evielv', 'k'), grade: '幼稚園中班'}]; cur = 0; homeLv = profiles[0].lv; }
   else { profiles = LS.get('profiles', DEFAULT_PROFILES); cur = Math.max(0, Math.min(LS.get('cur', 0), profiles.length - 1)); homeLv = profiles[cur].lv; }
   document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie'); document.body.classList.toggle('is-parent', ROLE === 'parent');
-  document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher'); renderHome(); if (ROLE === 'teacher') renderTeach(); }
+  document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher');
+  recApply(ROLE === 'evie' ? {} : recLoad());
+  $('#recBtn').classList.toggle('hide', ROLE === 'evie');
+  $('#eviePracticeBtn').classList.toggle('hide', ROLE !== 'evie');
+  renderHome(); if (ROLE === 'teacher') renderTeach(); }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);
     if (m) { ROLE = m.r; LS.set('role', ROLE); await unlockRooms($('#lgU').value, $('#lgP').value, m.r); $('#lgP').value = ''; afterLogin(); } else $('#lgErr').textContent = '帳號或密碼不正確'; }
   catch (err) { $('#lgErr').textContent = '這個瀏覽器無法登入（需要 https 網址）'; }
   b.disabled = false; b.textContent = '登入'; };
-$('#logout').onclick = () => { ROLE = ''; LS.set('role', ''); LS.set('rooms', null); showLogin(); };
+let practiceCleanup = null;
+function logoutAccount() {
+  if (practiceCleanup) { practiceCleanup(); practiceCleanup = null; }
+  if (S.role && !$('#room').classList.contains('hide')) leave();
+  closeDlg();
+  ROLE = '';
+  LS.set('role', '');
+  LS.set('rooms', null);
+  document.body.classList.remove('is-student', 'is-teacher', 'is-parent', 'is-solo', 'focus');
+  const nav = document.querySelector('.nav button[data-tab="course"]');
+  if (nav) nav.click();
+  $('#lgU').value = '';
+  $('#lgP').value = '';
+  showLogin();
+  history.replaceState(null, '', location.pathname);
+}
+$('#logout').onclick = logoutAccount;
+$('#rLogout').onclick = () => {
+  dlg('<h3>要登出目前帳號嗎？</h3><p>會離開正在進行的課程並關閉鏡頭、麥克風。</p><div class="acts"><button class="btn" data-close>繼續上課</button><button class="btn pri" id="logoutConfirm">登出</button></div>');
+  $('#logoutConfirm').onclick = logoutAccount;
+};
 $('#joinRoom').onclick = () => { dlg(`<h3>進入教室</h3><p>輸入家長給你的教室代碼，或直接打開家長傳的老師連結。</p><div class="field"><input id="roomIn" placeholder="例如 7K2QX9ABCD" autocomplete="off" style="font-family:var(--num);font-size:20px;letter-spacing:.08em;text-transform:uppercase"></div>
   <div class="field"><select id="roomLv">${C.map(l => `<option value="${l.key}">${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
   <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="roomGo">以老師身分進入</button></div>`);
@@ -693,9 +717,9 @@ function pickDoc(opts) { if (!opts && !isT()) return; const inp = document.creat
 $('#rDoc') && ($('#rDoc').onclick = pickDoc);
 window.GAPI = {stopSpeech: () => { clearTimeout(spkT); try { speechSynthesis.cancel(); } catch (e) {} try { document.querySelectorAll('audio').forEach(a => a.pause()); } catch (e) {} }, SFX, speak: t => speak(t), burst: n => burst(n), sImg, who: () => { const pf = profiles[cur] || {name: '', lv: 'k'}; const lv = lvOf(pf.lv || 'k'); const pr = prog(pf.name, lv.key); const nx = lv.lessons.findIndex((_, i) => !pr[i]); const done = Object.keys(pr).map(Number); return {name: pf.name, lv: lv.key, next: nx < 0 ? null : lv.lessons[nx], doneFocus: done.map(n => lv.lessons[n] && lv.lessons[n].focus)}; }};
 /* ---- 真人錄音：家長／老師錄 37 個注音，之後都播真人的聲音（上課時傳給學生） ---- */
-function recLoad() { try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
+function recLoad() { if (ROLE === 'evie') return {}; try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
 function recApply(R) { const SM = (window.Slides && Slides.SYM) || {}; const Z = {}; Object.keys(R || {}).forEach(k => { if (SM[k]) Z[SM[k]] = R[k]; }); window.ZYA = Z; window.USE_ZYA = Object.keys(Z).length > 0; }
-function recSave(R) { try { localStorage.setItem('zyxt_rec', JSON.stringify(R)); } catch (e) { popCard(aImg('😵'), '空間不夠，錄短一點'); } recApply(R); }
+function recSave(R) { if (ROLE === 'evie') return; try { localStorage.setItem('zyxt_rec', JSON.stringify(R)); } catch (e) { popCard(aImg('😵'), '空間不夠，錄短一點'); } recApply(R); }
 recApply(recLoad());
 function recDialog() { const SM = (window.Slides && Slides.SYM) || {}; const syms = Object.keys(SM); let R = recLoad(), mr = null, chunks = [], curS = null, stopT = null;
   const draw = () => { dlg(`<h3><svg class="ico"><use href="#i-mic"/></svg> 錄注音發音</h3><p style="color:var(--soft)">按 ● 開始錄，念完再按一次（最多 3 秒）。按 ▶ 聽聽看。錄好的格子會變綠色，網站就改播你的聲音。</p>
@@ -713,7 +737,18 @@ function recDialog() { const SM = (window.Slides && Slides.SYM) || {}; const sym
         mr.start(); draw(); stopT = setTimeout(() => { if (mr && mr.state === 'recording') mr.stop(); }, 3000);
       } catch (err) { popCard(aImg('🎙️'), '需要允許使用麥克風才能錄音'); } }; };
   draw(); }
-$('#recBtn') && ($('#recBtn').onclick = recDialog);
+$('#recBtn') && ($('#recBtn').onclick = () => { if (ROLE === 'evie') return; recDialog(); });
+$('#eviePracticeBtn') && ($('#eviePracticeBtn').onclick = () => {
+  if (ROLE !== 'evie' || !window.EviePractice) return;
+  if (practiceCleanup) { practiceCleanup(); practiceCleanup = null; }
+  EviePractice.open({
+    isEvie: () => ROLE === 'evie',
+    speak: t => speak(t),
+    show: html => dlg(html),
+    close: () => { if (practiceCleanup) { practiceCleanup(); practiceCleanup = null; } closeDlg(); },
+    setCleanup: fn => { practiceCleanup = fn; }
+  });
+});
 /* 自動更新：發現網站有新版就重新載入（避免手機一直用舊版） */
 (function () { const me = document.querySelector('script[src*="app.js?v="]'); const cur = me ? +(me.getAttribute('src').match(/v=(\d+)/) || [])[1] : 0; if (!cur) return;
   const chk = () => fetch('index.html?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).then(t => { const m = t.match(/app\.js\?v=(\d+)/); if (m && +m[1] > cur && $('#room').classList.contains('hide') && !$('#gameOv.on')) { const u = new URL(location.href); u.searchParams.set('up', m[1]); location.replace(u.toString()); } }).catch(() => {});

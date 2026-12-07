@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=143">
+<link rel="stylesheet" href="slides.css?v=146">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1100,6 +1100,32 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 #rdOv.book .rd-art{background:#f5a9ad;border-radius:14px;padding:12px}
 .rd-cnt{position:absolute;left:14px;top:12px;background:#fff;color:#8a6a5a;font:700 13px system-ui;padding:3px 10px;border-radius:99px;box-shadow:0 2px 0 #0001}
 .rd-fold{position:absolute;right:0;bottom:0;width:58px;height:58px;pointer-events:none;background:linear-gradient(135deg,transparent 50%,#e7d3bd 50%,#fff 100%);border-radius:0 0 10px 0;box-shadow:-4px -4px 8px #0002;z-index:3}
+
+/* v2 更好看的圖書館 + 書頁 */
+#rdBox.magic{background:radial-gradient(ellipse 70% 40% at 50% 38%,#ffdca0aa 0,transparent 70%),linear-gradient(#6b4a35 0,#4a3022 55%,#2f1d14 100%)!important}
+#rdBox.magic:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 58px,#00000022 58px 60px),linear-gradient(transparent 55%,#0006);pointer-events:none;opacity:.55}
+#rdBox.magic>*{position:relative}
+.fl-stage{height:min(74vw,360px)!important}
+.fl-bk{width:min(42vw,200px)!important}
+.fl-bk .hb-cv{border-radius:4px 12px 12px 4px;box-shadow:0 22px 30px -8px #000b,inset 5px 0 8px #0005}
+.fl-bk:after{content:"";position:absolute;left:8%;right:-4%;bottom:-26px;height:22px;background:radial-gradient(ellipse at center,#0009,transparent 70%);transform:translateZ(-1px)}
+.fl-floor{display:none}
+.fl-title{font-size:23px!important;margin-top:2px!important}
+.fl-hint{margin-bottom:8px}
+.lib-btn{background:#fff3da!important;color:#5a3a22!important;box-shadow:0 3px 0 #c9a46a!important}
+/* 書頁：像真的繪本 */
+#rdOv.book{background:linear-gradient(#c98f55,#b97d47)!important}
+#rdOv.book .rd-top{background:transparent!important}
+#rdOv.book .rd-page{background:linear-gradient(90deg,#f6e4cc 0,#fff6e8 6%,#fff6e8 94%,#ecd3b3 100%)!important;border-radius:6px 16px 16px 6px;margin:6px auto 12px;padding:46px 18px 22px!important;box-shadow:0 0 0 3px #7a4a2a,0 3px 0 5px #e8d3b0,0 6px 0 7px #cdb48a,0 20px 30px #0006;position:relative;perspective:1200px;transform-origin:left center}
+#rdOv.book .rd-page:before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,#0003,transparent);border-radius:6px 0 0 6px;pointer-events:none}
+#rdOv.book .rd-art{background:#fff!important;padding:10px!important;border-radius:6px!important;box-shadow:0 4px 10px #0003;transform:rotate(-.6deg)}
+#rdOv.book .rd-art img.rd-pic,#rdOv.book .rd-art{border-radius:4px}
+#rdOv.book .rd-txt{background:transparent!important;box-shadow:none!important;border:0!important;padding:10px 6px!important}
+#rdOv.book .rd-line{font-size:1.25em;line-height:2.1}
+.rd-cnt{background:#7a4a2a!important;color:#fff3da!important}
+.rd-page.flipin{animation:pgin .5s ease-out}.rd-page.flipback{animation:pgbk .5s ease-out}
+@keyframes pgin{from{transform:rotateY(-70deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes pgbk{from{transform:rotateY(70deg);opacity:.2}to{transform:none;opacity:1}}
 /* ===== 圖書館：真的書與書架 ===== */
 #rdBox.magic{position:relative;margin:-6px -14px 0;padding:14px 14px 30px;min-height:calc(100vh - 190px);background:radial-gradient(ellipse at 50% -5%,#8a6a4c 0,#5a4130 45%,#3a281d 100%);color:#f3e6cf;border-radius:0}
 .lib-top{display:flex;gap:8px;justify-content:space-between;margin:0 0 10px}
@@ -1440,29 +1466,29 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=143"></script>
-<script src="scenes.js?v=143"></script>
+<script src="lessons.js?v=146"></script>
+<script src="scenes.js?v=146"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=143"></script>
-<script src="print.js?v=143"></script>
-<script src="mouth.js?v=143"></script>
-<script src="gifs.js?v=143"></script>
-<script src="slides.js?v=143"></script>
-<script src="dou.js?v=143"></script>
-<script src="gicons.js?v=143"></script>
-<script src="games.js?v=143"></script>
-<script src="phrases.js?v=143"></script>
-<script src="videos.js?v=143"></script>
-<script src="evie-practice.js?v=143"></script>
-<script src="mapart.js?v=143"></script>
-<script src="zychar.js?v=143"></script>
-<script src="reading.js?v=143"></script>
-<script src="zyaudio.js?v=143"></script>
-<script src="mapspr.js?v=143"></script>
-<script src="mapspr2.js?v=143"></script>
-<script src="mapspr3.js?v=143"></script>
-<script src="app.js?v=143"></script>
-<script src="adultui.js?v=143"></script>
+<script src="writer.js?v=146"></script>
+<script src="print.js?v=146"></script>
+<script src="mouth.js?v=146"></script>
+<script src="gifs.js?v=146"></script>
+<script src="slides.js?v=146"></script>
+<script src="dou.js?v=146"></script>
+<script src="gicons.js?v=146"></script>
+<script src="games.js?v=146"></script>
+<script src="phrases.js?v=146"></script>
+<script src="videos.js?v=146"></script>
+<script src="evie-practice.js?v=146"></script>
+<script src="mapart.js?v=146"></script>
+<script src="zychar.js?v=146"></script>
+<script src="reading.js?v=146"></script>
+<script src="zyaudio.js?v=146"></script>
+<script src="mapspr.js?v=146"></script>
+<script src="mapspr2.js?v=146"></script>
+<script src="mapspr3.js?v=146"></script>
+<script src="app.js?v=146"></script>
+<script src="adultui.js?v=146"></script>
 </body>
 </html>

@@ -107,8 +107,8 @@ function mapCurve(p) { if (p.length < 2) return ''; let d = `M${p[0][0].toFixed(
   for (let i = 0; i < p.length - 1; i++) { const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
     d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(0)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(0)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(0)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(0)} ${p2[0].toFixed(0)} ${p2[1].toFixed(0)}`; }
   const l = p[p.length - 1]; return d + ` L${l[0].toFixed(0)} ${(l[1] + 150).toFixed(0)}`; }
-const MAPTHEME = ['meadow', 'beach', 'forest', 'candy', 'meadow', 'beach'];
-const MAPSW = {meadow: [230, 230, 170, 200, 130, 110, 170, 300, 240, 120, 130, 260], beach: [230, 190, 110, 100, 95, 140, 170, 110, 250, 150, 200, 260], forest: [230, 230, 170, 200, 130, 110, 170, 300, 240, 120, 130, 260], candy: [200, 200, 200, 200, 130, 110, 170, 300, 240, 120, 130, 260]};
+const MAPTHEME = ['meadow', 'beach', 'forest', 'candy', 'snow', 'meadow'];
+const MAPSW = {meadow: [230, 230, 170, 200, 130, 110, 170, 300, 240, 120, 130, 260], beach: [230, 190, 110, 100, 95, 140, 170, 110, 250, 150, 200, 260], forest: [240, 170, 170, 170, 130, 150, 170, 260, 250, 130, 170, 260], candy: [100, 100, 140, 110, 110, 150, 230, 150, 150, 270, 260, 100], snow: [170, 200, 130, 150, 100, 170, 200, 150, 120, 110, 240, 260]};
 function mapSprites(p, units, rnd, px) { const S = window.MAPSPR || {}; let h = ''; const placed = [];
   for (let u = 0; u < units; u++) { const th = MAPTHEME[u % MAPTHEME.length]; const sp = S[th] || S.meadow; if (!sp) continue; const ws = MAPSW[th] || MAPSW.meadow; const y0 = u * UH; let tries = 0, n = 0;
     while (n < 17 && tries++ < 260) { const i = Math.floor(rnd() * sp.length); const w = ws[i] * (.85 + rnd() * .3), hh = w * sp[i][2] / sp[i][1]; const y = y0 + 330 + rnd() * (UH - 400); const cx = px(y); const side = rnd() < .5 ? -1 : 1; let x = cx + side * (200 + w / 2 + rnd() * 160); if (x - w / 2 < 14 || x + w / 2 > 986) x = cx - side * (200 + w / 2 + rnd() * 120); if (x - w / 2 < 14 || x + w / 2 > 986) continue;

@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=67">
+<link rel="stylesheet" href="slides.css?v=68">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -789,6 +789,19 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .snapc img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block;background:#f6f2ea}
 .snapc b{display:block;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.snapc small{color:var(--soft);font-size:12px}
 #snapFlash{position:fixed;inset:0;background:#fff;z-index:200;pointer-events:none;animation:snapF .45s ease-out forwards}@keyframes snapF{from{opacity:.9}to{opacity:0}}
+
+/* v68 一整張可以上下滑的地圖：第 1 單元在最下面，往上走 */
+#grid.is-map{flex-direction:column-reverse!important;gap:0!important;max-height:min(80vh,920px);overflow-y:auto;overscroll-behavior:contain;border-radius:28px;box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 36px rgba(0,0,0,.10);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#grid.is-map .mapu{border-radius:0!important;box-shadow:none!important;flex:none}
+#grid.is-map .mapu.art{margin-bottom:-7%;-webkit-mask-image:linear-gradient(to top,transparent 0,rgba(0,0,0,.6) 5%,#000 11%);mask-image:linear-gradient(to top,transparent 0,rgba(0,0,0,.6) 5%,#000 11%)}
+#grid.is-map .mapu.art:first-child{margin-bottom:0;-webkit-mask-image:none;mask-image:none}
+#grid.is-map .mapu.far::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.35))}
+#grid.is-map .mapu.far .map-sign::after{content:"🔒 還沒走到這裡";display:block;font-size:11px;color:#8a7f73;margin-top:2px}
+.mapu.art .map-img.flip{transform:scaleX(-1)}
+#grid.is-map .map-sign{top:10%}
+#grid.is-map .mapu.art:last-child .map-sign{top:14px}
+@media (max-width:760px){#grid.is-map{max-height:calc(100vh - 230px);border-radius:22px;margin:0 -4px}}
+@media (orientation:landscape) and (max-height:520px){#grid.is-map{max-height:calc(100vh - 24px)}}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -900,22 +913,22 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=67"></script>
-<script src="scenes.js?v=67"></script>
+<script src="lessons.js?v=68"></script>
+<script src="scenes.js?v=68"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=67"></script>
-<script src="print.js?v=67"></script>
-<script src="mouth.js?v=67"></script>
-<script src="gifs.js?v=67"></script>
-<script src="slides.js?v=67"></script>
-<script src="dou.js?v=67"></script>
-<script src="gicons.js?v=67"></script>
-<script src="games.js?v=67"></script>
-<script src="videos.js?v=67"></script>
-<script src="evie-practice.js?v=67"></script>
-<script src="mapart.js?v=67"></script>
-<script src="zychar.js?v=67"></script>
-<script src="app.js?v=67"></script>
+<script src="writer.js?v=68"></script>
+<script src="print.js?v=68"></script>
+<script src="mouth.js?v=68"></script>
+<script src="gifs.js?v=68"></script>
+<script src="slides.js?v=68"></script>
+<script src="dou.js?v=68"></script>
+<script src="gicons.js?v=68"></script>
+<script src="games.js?v=68"></script>
+<script src="videos.js?v=68"></script>
+<script src="evie-practice.js?v=68"></script>
+<script src="mapart.js?v=68"></script>
+<script src="zychar.js?v=68"></script>
+<script src="app.js?v=68"></script>
 </body>
 </html>

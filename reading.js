@@ -438,11 +438,32 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   function spineHTML(it, i) { const c = it.color || SPINE[i % SPINE.length], h = 150 + ((i * 37) % 5) * 9, w = 38 + ((i * 11) % 4) * 4; return `<button class="bk-sp ${it.next ? 'next' : ''} ${it.done ? 'dn' : ''}" data-k="${i}" style="--c:${c};height:${h}px;width:${w}px" aria-label="${esc(it.title)}"><i class="b1"></i><span>${esc(it.title)}</span><i class="b2"></i>${it.done ? '<em>✦</em>' : ''}</button>`; }
   function hardbackHTML(it, i) { return `<button class="bk-hb" data-k="${i}" aria-label="${esc(it.title)}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}<i class="hb-sh"></i></span><span class="hb-pg"></span></button>`; }
   function realShelf(items, onOpen, box) {
-    const rec = items.map((it, i) => ({it, i})).filter(x => !x.it.done).slice(0, 3); let rows = ''; const per = 7;
-    for (let i = 0; i < items.length; i += per) rows += `<div class="bk-row">${items.slice(i, i + per).map((it, j) => spineHTML(it, i + j)).join('')}<div class="bk-plank"></div></div>`;
-    const hb = rec.length ? `<div class="bk-rec"><h4>今天可以讀</h4><div class="bk-recrow">${rec.map(x => hardbackHTML(x.it, x.i)).join('')}</div><div class="bk-plank wide"></div></div>` : '';
-    const wrap = document.createElement('div'); wrap.className = 'bk-lib'; wrap.innerHTML = hb + `<h4 class="bk-h">書架</h4>` + rows;
-    $$('.bk-sp, .bk-hb', wrap).forEach(b => b.onclick = () => pullBook(b, items[+b.dataset.k], () => onOpen(items[+b.dataset.k], +b.dataset.k)));
+    const n = items.length, wrap = document.createElement('div'); wrap.className = 'bk-lib bk-fl';
+    wrap.innerHTML = `<div class="fl-stage">${items.map((it, i) => `<div class="fl-bk" data-k="${i}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="" draggable="false">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}<i class="hb-sh"></i></span><span class="hb-pg"></span><span class="fl-tag">${it.lang === 'en' ? 'English' : '中文'}</span></div>`).join('')}</div><div class="fl-title"></div><div class="fl-hint">滑一滑，挑一本；點中間那本打開</div><div class="fl-glow"></div>`;
+    const st = $('.fl-stage', wrap), els = $$('.fl-bk', wrap), tt = $('.fl-title', wrap);
+    const start = Math.max(0, items.findIndex(x => x.next)); let f = start, vel = 0, pause = 0, drag = null, snap = null, last = performance.now(), moved = 0;
+    const wr = d => { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };
+    const step = () => 150;
+    function draw(t) {
+      const sp = Math.min((st.clientWidth || 340) * .25, 124);
+      els.forEach((el, i) => { const d = wr(i - f), a = Math.abs(d);
+        if (a > 3.2) { el.style.display = 'none'; return; } el.style.display = '';
+        const bob = Math.sin(t / 900 + i * 1.7) * 7, sc = 1 - Math.min(a, 3) * .16;
+        el.style.transform = `translate(-50%,-50%) translateX(${d * sp}px) translateY(${bob}px) translateZ(${-a * 90}px) rotateY(${-d * 28}deg) scale(${sc})`;
+        el.style.zIndex = 100 - Math.round(a * 10); el.style.opacity = a > 2.4 ? Math.max(0, 1 - (a - 2.4) / .8) : 1; el.style.filter = a < .5 ? '' : `brightness(${1 - Math.min(a, 3) * .16})`; });
+      const c = Math.round(f) % n, ci = (c + n) % n; if (tt.dataset.k != ci) { tt.dataset.k = ci; tt.textContent = items[ci].title + (items[ci].done ? '  ✦' : ''); }
+    }
+    function loop(t) {
+      if (!wrap.isConnected) return; const dt = Math.min(50, t - last) / 1000; last = t;
+      if (!drag) { if (snap !== null) { f += (snap - f) * Math.min(1, dt * 9); if (Math.abs(snap - f) < .002) { f = snap; snap = null; pause = t + 2500; } }
+        else if (t > pause) { f += dt * .32; } else if (Math.abs(vel) > .01) { f += vel * dt; vel *= Math.pow(.02, dt); if (Math.abs(vel) < .3) { vel = 0; snap = Math.round(f); } } }
+      draw(t); requestAnimationFrame(loop); }
+    const X = e => e.clientX;
+    st.addEventListener('pointerdown', e => { drag = {x: X(e), f0: f, t: performance.now(), px: X(e), pt: performance.now()}; snap = null; vel = 0; moved = 0; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
+    st.addEventListener('pointermove', e => { if (!drag) return; const sp = Math.min((st.clientWidth || 340) * .25, 124), dx = X(e) - drag.x; moved = Math.max(moved, Math.abs(dx)); f = drag.f0 - dx / sp; const now = performance.now(), dtt = (now - drag.pt) / 1000; if (dtt > .016) { vel = -(X(e) - drag.px) / sp / dtt; drag.px = X(e); drag.pt = now; } });
+    const up = e => { if (!drag) return; const wasTap = moved < 8; drag = null; if (wasTap) { const el = e.target.closest && e.target.closest('.fl-bk'); if (el) { const k = +el.dataset.k, d = wr(k - f); if (Math.abs(d) < .5) { snap = null; const it = items[k]; sfx('pop'); pullBook(el, it, () => onOpen(it, k)); return; } snap = f + d; sfx('pop'); return; } } if (Math.abs(vel) > .6) { vel = Math.max(-6, Math.min(6, vel)); } else { vel = 0; snap = Math.round(f); } pause = performance.now() + 2500; };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    requestAnimationFrame(loop);
     return wrap; }
   function pullBook(el, it, cb) {
     sfx('card'); const o = document.createElement('div'); o.className = 'bk-pull'; o.innerHTML = `<div class="bk-stage"><div class="bk-3d"><div class="bk-back"></div><div class="bk-pages"></div><div class="bk-cov">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}</div></div><p>${esc(it.title)}</p><button class="bk-go">翻開來看</button></div>`;
@@ -635,9 +656,9 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   }
   window.Reading = {renderHub, openBook, openLesson, tiles, close: closeOv, kid};
 
-  /* 圖卡認詞：搬到功課區 */
-  (function () { const sec = document.getElementById('tabHw'); if (!sec || sec.querySelector('#hwSeg')) return;
-    const seg = document.createElement('div'); seg.id = 'hwSeg'; seg.className = 'rd-seg hw-seg'; seg.innerHTML = '<button data-h="hw" aria-pressed="true">練字單</button><button data-h="vc" aria-pressed="false">圖卡認詞</button>';
-    const host = document.createElement('div'); host.id = 'vcHost'; host.className = 'hide'; const h = sec.querySelector('.sec-h'); (h ? h.after(seg) : sec.prepend(seg)); seg.after(host);
-    seg.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const vc = b.dataset.h === 'vc'; $$('[data-h]', seg).forEach(x => x.setAttribute('aria-pressed', x === b)); ['.hwbar', '#hwRec', '#hwGrid'].forEach(q => { const el = sec.querySelector(q); if (el) el.classList.toggle('hide', vc); }); host.classList.toggle('hide', !vc); sec.querySelectorAll('.sec-h,.sec-sub,.hw-note').forEach(el => el.classList.toggle('hide', vc)); if (vc && window.Vocab) { host.innerHTML = '<div id="vcBox"></div>'; Vocab.render($('#vcBox', host)); } }; })();
+  /* 圖卡認詞 → 影片區「看圖學詞」 */
+  (function () { const sec = document.getElementById('tabVideos'), vz = document.getElementById('vzBox'); if (!sec || !vz || sec.querySelector('#vcSeg')) return;
+    const seg = document.createElement('div'); seg.id = 'vcSeg'; seg.className = 'rd-seg hw-seg'; seg.innerHTML = '<button data-h="vz" aria-pressed="true">注音動畫</button><button data-h="vc" aria-pressed="false">看圖學詞</button>';
+    const host = document.createElement('div'); host.id = 'vcHost'; host.className = 'hide'; vz.before(seg); vz.after(host);
+    seg.onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const vc = b.dataset.h === 'vc'; $$('[data-h]', seg).forEach(x => x.setAttribute('aria-pressed', x === b)); vz.classList.toggle('hide', vc); host.classList.toggle('hide', !vc); if (vc && window.Vocab) { host.innerHTML = '<div id="vcBox"></div>'; Vocab.render($('#vcBox', host)); } }; })();
 })();

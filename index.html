@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=140">
+<link rel="stylesheet" href="slides.css?v=142">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1076,8 +1076,17 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 .gz-parent{margin:22px 0 8px;color:#a0a0ae;font-size:13px}.gz-parent summary{cursor:pointer;padding:8px 2px}.gz-kgrp.small{gap:8px;margin-top:8px}.gz-kgrp.small .gz-gt{min-height:48px;border-radius:14px}.gz-kgrp.small .gz-gt b{font-size:16px}.gz-gt.on{background:color-mix(in srgb,var(--c) 14%,#fff)}
 .gz-kid{min-height:130px;border-radius:22px!important}.gz-kid b{font-size:17px}
 .vc-en{display:block;font-size:14px;font-weight:700;color:#6a7a8c;letter-spacing:.02em;margin-top:2px;font-family:system-ui,sans-serif}.vc-o .vc-en{font-size:13px}
+
+.bk-fl{padding-top:6px;text-align:center}
+.fl-stage{position:relative;height:min(64vw,340px);perspective:900px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;margin:0 -14px}
+.fl-bk{position:absolute;left:50%;top:50%;width:min(34vw,170px);aspect-ratio:3/4;will-change:transform;transform-style:preserve-3d}
+.fl-bk .hb-cv{pointer-events:none}.fl-bk img{-webkit-user-drag:none}
+.fl-tag{position:absolute;left:8px;top:8px;background:#0008;color:#f6e6bf;font-size:11px;padding:2px 8px;border-radius:99px;font-family:system-ui}
+.fl-title{margin:10px 0 2px;font:800 21px/1.3 Georgia,'Noto Serif TC',serif;color:#f6e6bf;min-height:30px;text-shadow:0 2px 6px #000a}
+.fl-hint{font-size:13px;color:#d8c39a;opacity:.85}
+.fl-glow{position:absolute;left:50%;top:60px;width:260px;height:260px;margin-left:-130px;background:radial-gradient(#ffd97a33,transparent 65%);pointer-events:none;z-index:-1}
 /* ===== 圖書館：真的書與書架 ===== */
-#rdBox.magic{position:relative;margin:-6px -14px 0;padding:14px 14px 30px;min-height:calc(100vh - 150px);background:radial-gradient(ellipse at 50% -5%,#8a6a4c 0,#5a4130 45%,#3a281d 100%);color:#f3e6cf;border-radius:0}
+#rdBox.magic{position:relative;margin:-6px -14px 0;padding:14px 14px 30px;min-height:calc(100vh - 190px);background:radial-gradient(ellipse at 50% -5%,#8a6a4c 0,#5a4130 45%,#3a281d 100%);color:#f3e6cf;border-radius:0}
 .lib-top{display:flex;gap:8px;justify-content:space-between;margin:0 0 10px}
 .lib-btn{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;background:rgba(255,240,215,.14);color:#f3e6cf;box-shadow:inset 0 0 0 1px #f3e6cf44;min-height:44px}
 #rdBox.magic .en-lv button{color:#3a2f4a}#rdBox.magic .en-stone,#rdBox.magic .en-stone .tt{color:#3a2f4a}#rdBox.magic .en-hd{background:rgba(255,236,190,.1);box-shadow:inset 0 0 0 1px #f3e6cf44}#rdBox.magic .en-hd h3,#rdBox.magic .en-hd span{color:#f3e6cf}
@@ -1416,29 +1425,29 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=140"></script>
-<script src="scenes.js?v=140"></script>
+<script src="lessons.js?v=142"></script>
+<script src="scenes.js?v=142"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=140"></script>
-<script src="print.js?v=140"></script>
-<script src="mouth.js?v=140"></script>
-<script src="gifs.js?v=140"></script>
-<script src="slides.js?v=140"></script>
-<script src="dou.js?v=140"></script>
-<script src="gicons.js?v=140"></script>
-<script src="games.js?v=140"></script>
-<script src="phrases.js?v=140"></script>
-<script src="videos.js?v=140"></script>
-<script src="evie-practice.js?v=140"></script>
-<script src="mapart.js?v=140"></script>
-<script src="zychar.js?v=140"></script>
-<script src="reading.js?v=140"></script>
-<script src="zyaudio.js?v=140"></script>
-<script src="mapspr.js?v=140"></script>
-<script src="mapspr2.js?v=140"></script>
-<script src="mapspr3.js?v=140"></script>
-<script src="app.js?v=140"></script>
-<script src="adultui.js?v=140"></script>
+<script src="writer.js?v=142"></script>
+<script src="print.js?v=142"></script>
+<script src="mouth.js?v=142"></script>
+<script src="gifs.js?v=142"></script>
+<script src="slides.js?v=142"></script>
+<script src="dou.js?v=142"></script>
+<script src="gicons.js?v=142"></script>
+<script src="games.js?v=142"></script>
+<script src="phrases.js?v=142"></script>
+<script src="videos.js?v=142"></script>
+<script src="evie-practice.js?v=142"></script>
+<script src="mapart.js?v=142"></script>
+<script src="zychar.js?v=142"></script>
+<script src="reading.js?v=142"></script>
+<script src="zyaudio.js?v=142"></script>
+<script src="mapspr.js?v=142"></script>
+<script src="mapspr2.js?v=142"></script>
+<script src="mapspr3.js?v=142"></script>
+<script src="app.js?v=142"></script>
+<script src="adultui.js?v=142"></script>
 </body>
 </html>

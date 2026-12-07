@@ -281,8 +281,8 @@ const SFX = {
   tick() { tn(1500, 0, .03, 'square', .03); },
 };
 let voice = null;
-function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => /zh[-_]TW/i.test(v.lang) && /Mei|Google|Hanhan|Yating|Zhiwei/i.test(v.name)) || vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+window.ZHV = function () { try { const vs = speechSynthesis.getVoices().filter(v => /^zh/i.test(v.lang)); if (!vs.length) return null; const sc = v => { let s = 0; const n = v.name || ''; if (/zh[-_]TW/i.test(v.lang)) s += 40; else if (/zh[-_]HK/i.test(v.lang)) s += 10; if (/Premium/i.test(n)) s += 60; if (/Enhanced/i.test(n)) s += 45; if (/Natural|Online/i.test(n)) s += 55; if (/Siri/i.test(n)) s += 35; if (/Mei-?Jia|Meijia|HsiaoChen|Hsiao|Yating|Hanhan/i.test(n)) s += 8; if (/Google/i.test(n)) s += 6; if (v.localService === false && /Google/i.test(n)) s += 2; if (/compact/i.test(v.voiceURI || '')) s -= 10; return s; }; return vs.slice().sort((x, y) => sc(y) - sc(x))[0]; } catch (e) { return null; } };
+function pickVoice() { if (!window.speechSynthesis) return; voice = window.ZHV(); }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 let spkT = 0;
 const SYMV = new Set('玻坡摸佛得特訥勒哥科喝雞七西知吃詩日資疵思衣烏迂啊喔鵝耶哀欸凹歐安恩骯嗡兒'); function isSymSay(t) { const c = [...String(t).replace(/[\s，、→]/g, '')]; return c.length > 0 && c.length <= 3 && c.every(x => SYMV.has(x)); }

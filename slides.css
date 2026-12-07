@@ -260,3 +260,6 @@ body.adult .flc .fe{color:#0E7C66}
 @keyframes moBuzz{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 
 .nudge{animation:nudge .5s ease-in-out 4}@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(255,138,61,.45)}}
+
+/* v66 手機上小一點的提示卡 */
+@media (max-width:760px),(max-height:520px){.ptiles{gap:6px}.pc{width:clamp(44px,11vw,84px)!important;height:clamp(44px,11vw,84px)!important;font-size:clamp(32px,8.4vw,66px)!important;border-width:1.5px}.pt .zy{font-size:clamp(12px,3.2vw,24px)!important}.pp{font-size:clamp(28px,7vw,50px)!important}}

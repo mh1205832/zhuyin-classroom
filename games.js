@@ -40,6 +40,9 @@
   const PLAN = {g1: 'match listen mole bubble pic simon order flash spot catch', g2: 'match listen mole bubble pic simon order flash', g3: 'match listen mole bubble pic flash',
     g4: 'match listen mole bubble pic flash', g5: 'match listen mole bubble pic flash', g6: 'match listen mole bubble pic flash', g7: 'match listen bubble pic spot',
     g8: 'match listen bubble pic catch', g9: 'match listen bubble pic catch', g10: 'match listen bubble pic catch', all: 'listen mole bubble pic simon flash spot catch'};
+  const learnedSet = () => { const st = new Set(); try { const w = G().who && G().who(); if (w) { (w.doneFocus || []).forEach(f => [...String(f || '')].forEach(c => st.add(c))); if (w.next && w.next.focus) [...w.next.focus].forEach(c => st.add(c)); } } catch (e) {} return st; };
+  const gsyms = g => { const all = [...g.s]; if (window.__gzAll || g.k === 'all') return all; const L = learnedSet(); const r = all.filter(c => L.has(c)); return r.length >= 2 ? r : all; };
+  const gState = g => { const L = learnedSet(); const a = [...g.s]; const n = a.filter(c => L.has(c)).length; return n === 0 ? 'future' : n === a.length ? 'done' : 'now'; };
   const GAMES = []; GROUPS.forEach(g => PLAN[g.k].split(' ').forEach(t => GAMES.push({id: g.k + '-' + t, g, t: TYPES.find(x => x.k === t)})));
   const gKey = () => { let n = ''; try { n = (window.GAPI && GAPI.who && GAPI.who().name) || ''; } catch (e) {} return 'zyxt_gstars' + (n ? '_' + n : ''); }; // 每個學生各自的星星
   const LSG = {get() { try { return JSON.parse(localStorage.getItem(gKey()) || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(gKey(), JSON.stringify(v)); } catch (e) {} }};
@@ -54,9 +57,9 @@
     const g0 = (GROUPS.find(x => x.k === window.__gzGrp)) || (rec.length ? rec[0].g : GROUPS[0]); const list = GAMES.filter(x => x.g === g0);
     const card = x => `<button class="gz-card gz-kid ${st[x.id] ? 'gz-done' : ''}" data-g="${x.id}" style="--c:${g0.c}"><span class="ic">${window.GICON ? GICON(x.t.k) : x.t.ic}</span><b>${x.t.name}</b><small>${'★'.repeat(st[x.id] || 0)}${'☆'.repeat(3 - (st[x.id] || 0))}</small></button>`;
     const pick = list[Math.floor(Math.random() * list.length)];
-    box.innerHTML = `<button class="gz-play big" data-g="${pick.id}" style="--c:${g0.c}"><b>玩遊戲！</b><span>▶ 隨便來一個</span></button><div class="gz-kgrid">${list.map(card).join('')}</div>
-      <details class="gz-parent"><summary>家長：換題目</summary><div class="gz-kgrp small">${GROUPS.map(g => `<button class="gz-gt ${g === g0 ? 'on' : ''}" data-grp="${g.k}" style="--c:${g.c}"><b>${g.name}</b></button>`).join('')}</div></details>`;
-    box.onclick = e => { const bk = e.target.closest('[data-back]'); if (bk) { window.__gzGrp = null; renderHub(box); window.scrollTo(0, 0); return; } const gp = e.target.closest('[data-grp]'); if (gp) { window.__gzGrp = gp.dataset.grp; renderHub(box); window.scrollTo(0, 0); return; } const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };
+    box.innerHTML = `<button class="gz-play big" data-g="${pick.id}" style="--c:${g0.c}"><b>玩遊戲！</b><span>▶ 隨便來一個</span></button><div class="gz-lvl"><div class="gz-kgrp">${GROUPS.filter(g => g.k !== 'all').concat(GROUPS.filter(g => g.k === 'all')).map(g => { const stt = g.k === 'all' ? 'all' : gState(g); return `<button class="gz-gt ${g === g0 ? 'on' : ''} s-${stt}" data-grp="${g.k}" style="--c:${g.c}"><b>${g.name}</b><i>${stt === 'done' ? '學完了' : stt === 'now' ? '正在學' : stt === 'future' ? '還沒學' : '大挑戰'}</i></button>`; }).join('')}</div><label class="gz-only"><input type="checkbox" id="gzAll" ${window.__gzAll ? '' : 'checked'}> 只玩學過的符號（${gsyms(g0).join(' ')}）</label></div><div class="gz-kgrid">${list.map(card).join('')}</div>
+      `;
+    box.onclick = e => { const bk = e.target.closest('[data-back]'); if (bk) { window.__gzGrp = null; renderHub(box); window.scrollTo(0, 0); return; } if (e.target.id === 'gzAll') { window.__gzAll = !e.target.checked; renderHub(box); return; } const gp = e.target.closest('[data-grp]'); if (gp) { window.__gzGrp = gp.dataset.grp; renderHub(box); window.scrollTo(0, 0); return; } const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };
   }
 
   /* ---------- 共用的遊戲畫面 ---------- */
@@ -98,7 +101,7 @@
   function open(id) {
     data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${window.GICON ? GICON(g.t.k) : g.t.ic}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
-    const syms = [...g.g.s].filter(s => SY[s]); tip(g.t.tip); dou('run');
+    const syms = gsyms(g.g).filter(s => SY[s]); tip(g.t.tip); dou('run');
     (ENG[g.t.k] || ENG.listen)(stg, syms);
   }
 

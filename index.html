@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=156">
+<link rel="stylesheet" href="slides.css?v=159">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1367,6 +1367,34 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 .vc-q{display:flex;flex-direction:column;align-items:center;gap:14px}.vc-q img{max-width:220px;width:60%;height:auto}.vc-hear{border:0;border-radius:999px;padding:8px 18px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.07);font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;color:#6b6b7b}
 .vc-opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.vc-o{border:0;background:#fff;border-radius:20px;padding:10px 16px;box-shadow:0 5px 0 rgba(0,0,0,.07);cursor:pointer}.vc-o .vz b{font-size:26px}.vc-o .vz i{font-size:14px}.vc-o.good{background:#D5F3DC}.vc-o.bad{background:#FFE0DC}
 .vc-end{text-align:center;padding:30px}.vc-again{border:0;border-radius:999px;padding:10px 22px;background:var(--c,#7AA7E8);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+
+/* 電腦版：橫式全寬地圖（無邊框） */
+#grid.is-map.wide{max-width:none!important;width:100vw;margin-left:calc(50% - 50vw)!important;margin-right:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible}
+.mapflow.wide{overflow:hidden;contain:layout paint}
+.mapflow.wide .mf-bg{transform:translateZ(0)}
+.mapflow.wide .stone{width:clamp(76px,6.4cqw,108px)}
+.mapflow.wide .stone .stn{font-size:clamp(24px,2.4cqw,38px)}
+.mapflow.wide .stone .stt{font-size:clamp(13px,1.1cqw,17px);max-width:16cqw}
+.mapflow.wide .stone .sme{width:clamp(60px,5cqw,84px)}
+.mapflow.wide .stone .sstar{font-size:clamp(20px,1.8cqw,28px);animation:none}
+.mapflow.wide .map-sign{max-width:22%;padding:10px 18px 12px;border-radius:20px}
+.mapflow.wide .map-sign small{font-size:clamp(12px,1cqw,16px)}.mapflow.wide .map-sign b{font-size:clamp(17px,1.6cqw,26px)}.mapflow.wide .map-sign span{font-size:clamp(13px,1.1cqw,18px)}
+.mapflow.wide .mapc{width:clamp(44px,4.2cqw,72px);animation:none!important}
+.mapflow.wide .stone.future::after{filter:none;opacity:.7}
+.mapflow.wide .stone.next::after{animation:none}
+
+.gz-lvl{margin:18px 0 6px}.gz-lvl .gz-kgrp{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}.gz-lvl .gz-kgrp::-webkit-scrollbar{display:none}
+.gz-lvl .gz-gt{flex:0 0 auto;border:0;border-radius:18px;padding:8px 16px;background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,#fff),0 4px 0 rgba(0,0,0,.06);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:84px}
+.gz-lvl .gz-gt b{font-size:17px;color:#22263A}.gz-lvl .gz-gt i{font-style:normal;font-size:11px;color:#8a7f73;font-weight:700}
+.gz-lvl .gz-gt.on{background:var(--c);box-shadow:0 4px 0 rgba(0,0,0,.14)}.gz-lvl .gz-gt.on b,.gz-lvl .gz-gt.on i{color:#fff}
+.gz-lvl .gz-gt.s-future:not(.on){opacity:.6}.gz-lvl .gz-gt.s-done i{color:#21B07A}.gz-lvl .gz-gt.s-now i{color:#F25C54}
+.gz-only{display:flex;align-items:center;gap:8px;font-size:14px;color:#6b6b7b;margin:4px 4px 0}.gz-only input{width:20px;height:20px}
+
+@media (min-width:900px){.vc-tiles{grid-template-columns:repeat(auto-fill,minmax(116px,140px))!important;gap:12px;justify-content:start}.vc-tile{padding:6px 5px 8px}.vc-tile b{font-size:14px}.vc-cv img{width:74%;height:74%}.vc-bar h3{font-size:20px}.vc-sec{max-width:1100px}}
+
+@media (min-width:900px){.gz-kgrid{grid-template-columns:repeat(auto-fill,minmax(150px,176px));gap:14px;justify-content:start}.gz-kid{padding:12px 8px 10px}.gz-kid .ic .gico{width:56px;height:56px}.gz-play.big{max-width:420px}}
+
+@media (min-width:1000px) and (min-height:760px){#rdBox.magic{height:calc(100dvh - 140px)!important;min-height:600px!important}}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1478,29 +1506,29 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=156"></script>
-<script src="scenes.js?v=156"></script>
+<script src="lessons.js?v=159"></script>
+<script src="scenes.js?v=159"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=156"></script>
-<script src="print.js?v=156"></script>
-<script src="mouth.js?v=156"></script>
-<script src="gifs.js?v=156"></script>
-<script src="slides.js?v=156"></script>
-<script src="dou.js?v=156"></script>
-<script src="gicons.js?v=156"></script>
-<script src="games.js?v=156"></script>
-<script src="phrases.js?v=156"></script>
-<script src="videos.js?v=156"></script>
-<script src="evie-practice.js?v=156"></script>
-<script src="mapart.js?v=156"></script>
-<script src="zychar.js?v=156"></script>
-<script src="reading.js?v=156"></script>
-<script src="zyaudio.js?v=156"></script>
-<script src="mapspr.js?v=156"></script>
-<script src="mapspr2.js?v=156"></script>
-<script src="mapspr3.js?v=156"></script>
-<script src="app.js?v=156"></script>
-<script src="adultui.js?v=156"></script>
+<script src="writer.js?v=159"></script>
+<script src="print.js?v=159"></script>
+<script src="mouth.js?v=159"></script>
+<script src="gifs.js?v=159"></script>
+<script src="slides.js?v=159"></script>
+<script src="dou.js?v=159"></script>
+<script src="gicons.js?v=159"></script>
+<script src="games.js?v=159"></script>
+<script src="phrases.js?v=159"></script>
+<script src="videos.js?v=159"></script>
+<script src="evie-practice.js?v=159"></script>
+<script src="mapart.js?v=159"></script>
+<script src="zychar.js?v=159"></script>
+<script src="reading.js?v=159"></script>
+<script src="zyaudio.js?v=159"></script>
+<script src="mapspr.js?v=159"></script>
+<script src="mapspr2.js?v=159"></script>
+<script src="mapspr3.js?v=159"></script>
+<script src="app.js?v=159"></script>
+<script src="adultui.js?v=159"></script>
 </body>
 </html>

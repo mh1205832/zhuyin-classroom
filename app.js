@@ -1,3 +1,5 @@
+function isWide() { return !!(window.matchMedia && matchMedia('(min-width:1000px)').matches); }
+var WW = 1600, WRH = 340;
 /* 朗讀修正：瀏覽器語音把「籠」唸成三聲；這些詞用同音的「龍」(ㄌㄨㄥˊ)來唸 */
 (function () { const U = window.SpeechSynthesisUtterance; if (!U || U.__fixed) return; const fx = t => String(t).replace(/(小|鳥|蒸|燈|雞|竹)籠/g, '$1龍').replace(/籠子/g, '龍子').replace(/籠包/g, '龍包');
   const W = function (t) { return new U(typeof t === 'string' ? fx(t) : t); }; W.prototype = U.prototype; W.__fixed = true; window.SpeechSynthesisUtterance = W; })();
@@ -64,7 +66,7 @@ function renderHome() {
   if ($('#heroScene')) $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
   let wip = {}; try { wip = ((JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[pf.name] || {})[lv.key]) || {}; } catch (e) {}
   const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : (wip[i] ? 'wip' : '')} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb" title="上過了">✓</span>` : (wip[i] ? `<span class="wipb">${lv.adult ? 'Finish me' : '上到一半'}</span>` : '')}</button>`;
-  if (!lv.adult && window.ZYC) { $('#grid').innerHTML = mapHTML(lv, pr, wip, next); $('#grid').classList.add('is-map'); if (!renderHome.scrolled || renderHome.lv !== lv.key) { renderHome.scrolled = 1; renderHome.lv = lv.key; setTimeout(() => { const st = $('#grid').querySelector('.stone.next'); if (!st || window.scrollY > 80) return; const r = st.getBoundingClientRect(); window.scrollTo({top: window.scrollY + r.top - innerHeight * .55, behavior: 'smooth'}); }, 350); } } else { $('#grid').classList.remove('is-map');
+  if (!lv.adult && window.ZYC) { const WD = isWide(); $('#grid').innerHTML = (WD ? mapHTMLWide : mapHTML)(lv, pr, wip, next); $('#grid').classList.add('is-map'); $('#grid').classList.toggle('wide', WD); if (!renderHome.scrolled || renderHome.lv !== lv.key) { renderHome.scrolled = 1; renderHome.lv = lv.key; setTimeout(() => { const st = $('#grid').querySelector('.stone.next'); if (!st || window.scrollY > 80) return; const r = st.getBoundingClientRect(); window.scrollTo({top: window.scrollY + r.top - innerHeight * .55, behavior: WD ? 'auto' : 'smooth'}); }, 350); } } else { $('#grid').classList.remove('is-map');
   $('#grid').innerHTML = (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
   }
@@ -146,6 +148,32 @@ function mapHTML(lv, pr, wip, next) { const n = (lv.lessons || []).length; const
     const fc = [...(L.focus || '').replace(/[\s＋+★、，]/g, '')]; const sym = fc.find(ch => ZYC.ALL.includes(ch)) || fc.find(ch => /[㐀-鿿]/.test(ch));
     h += `<button class="lc stone ${st}" data-n="${i}" style="left:${x / UW * 100}%;top:${y / H * 100}%;--c1:${c[0]};--c2:${c[1]};--cb:${c[2]}" aria-label="第 ${i + 1} 課 ${esc(L.title)}"><span class="stn">${i + 1}</span>${pr[i] ? '<span class="sstar">★</span>' : ''}${i === next ? `<span class="sme"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></span>` : ''}${wip[i] && !pr[i] ? '<span class="swip">上到一半</span>' : ''}<span class="stt">${esc(L.focus || L.title)}</span></button>`;
     if (sym) { const dx = x > 500 ? -170 : 170; h += `<span class="mapc" style="left:${(x + dx) / UW * 100}%;top:${(y - 20) / H * 100}%;animation-delay:${-j * .7}s">${ZYC.svg(sym, {mood: MOODS[j], pose: POSES[j]})}</span>`; } });
+  return h + '</div>'; }
+
+function mapHTMLWide(lv, pr, wip, next) { const n = (lv.lessons || []).length; const units = (lv.units || []).length; if (!units) return '';
+  const H = units * WRH, MOODS = ['happy', 'wow', 'wink', 'happy', 'wow'], POSES = ['wave', 'stand', 'jump', 'stand', 'wave'];
+  const YS = [205, 130, 215, 125, 200];
+  const pts = []; for (let i = 0; i < n; i++) { const k = Math.floor(i / 5), j = i % 5; pts.push([560 + 230 * j, k * WRH + YS[j]]); }
+  const stops = UBG.map((c, i) => `<stop offset="${((i + .5) / units).toFixed(3)}" stop-color="${UBG[i % UBG.length]}"/>`).slice(0, 0).join('');
+  const gs = []; for (let k = 0; k < units; k++) gs.push(`<stop offset="${((k + .5) / units).toFixed(3)}" stop-color="${UBG[k % UBG.length]}"/>`);
+  let d = ''; for (let k = 0; k < units; k++) { const r = pts.slice(k * 5, k * 5 + 5); if (!r.length) break; const y0 = k * WRH;
+    d += (k ? ` C560 ${y0 - 4} 520 ${y0 + 110} ${r[0][0]} ${r[0][1]}` : `M${r[0][0] - 190} ${r[0][1] + 30} C${r[0][0] - 100} ${r[0][1] + 30} ${r[0][0] - 80} ${r[0][1]} ${r[0][0]} ${r[0][1]}`);
+    for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1], m = (a[0] + b[0]) / 2; d += ` C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}`; }
+    if (k < units - 1) { const l = r[r.length - 1]; d += ` C${l[0] + 120} ${l[1]} 1590 ${y0 + 290} 1440 ${y0 + WRH - 14} L700 ${y0 + WRH - 8}`; } }
+  let sp = ''; const S = window.MAPSPR || {}; let sd = 7654321; const rnd = () => (sd = (sd * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  for (let k = 0; k < units; k++) { const th = MAPTHEME[k % MAPTHEME.length]; const arr = S[th] || S.meadow; if (!arr) continue; const ws = MAPSW[th] || MAPSW.meadow; const y0 = k * WRH; const used = [];
+    for (let t = 0, c = 0; t < 80 && c < 9; t++) { const i = Math.floor(rnd() * arr.length), w = ws[i] * (.8 + rnd() * .25) * .85, hh = w * arr[i][2] / arr[i][1]; const x = 470 + rnd() * 1080, y = y0 + 70 + rnd() * 250;
+      if (x + w / 2 > 1590 || y + hh / 2 > y0 + WRH - 4 || y - hh / 2 < y0 + 4) continue; if (pts.slice(k * 5, k * 5 + 5).some(q => Math.abs(q[0] - x) < w / 2 + 95 && Math.abs(q[1] - y) < hh / 2 + 80)) continue; if (Math.abs(y - (y0 + WRH - 10)) < hh / 2 + 18) continue;
+      if (used.some(q => Math.abs(q[0] - x) < (q[2] + w) / 2 * .9 && Math.abs(q[1] - y) < (q[3] + hh) / 2 * .9)) continue; used.push([x, y, w, hh]); c++;
+      sp += `<image href="${arr[i][0]}" x="${(x - w / 2).toFixed(0)}" y="${(y - hh / 2).toFixed(0)}" width="${w.toFixed(0)}" height="${hh.toFixed(0)}"/>`; } }
+  let h = `<div class="mapflow wide" style="aspect-ratio:${WW}/${H}"><svg class="mf-bg" viewBox="0 0 ${WW} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mfw" x1="0" y1="0" x2="0" y2="1">${gs.join('')}</linearGradient></defs><rect width="${WW}" height="${H}" fill="url(#mfw)"/>${sp}<path d="${d}" stroke="#000" stroke-opacity=".05" stroke-width="92" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 8)"/><path d="${d}" stroke="#FFF9EA" stroke-width="84" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="#F3E4C2" stroke-width="9" fill="none" stroke-dasharray="1 30" stroke-linecap="round"/></svg>`;
+  (lv.units || []).forEach((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length; const c = UCOL[k % UCOL.length];
+    h += `<div class="map-sign ms" style="top:${(k * WRH + 40) / H * 100}%;left:${60 / WW * 100}%;--c:${c[1]}"><small>第 ${k + 1} 單元</small><b>${esc(u)}</b><span>${'★'.repeat(dn)}${'☆'.repeat(5 - dn)}</span></div>`; });
+  (lv.lessons || []).forEach((L, i) => { const [x, y] = pts[i]; const k = Math.floor(i / 5), j = i % 5; const c = UCOL[k % UCOL.length];
+    const st = pr[i] ? 'done' : (i === next ? 'next' : (wip[i] ? 'wip' : (i > next && next >= 0 ? 'future' : '')));
+    const fc = [...(L.focus || '').replace(/[\s＋+★、，]/g, '')]; const sym = fc.find(ch => ZYC.ALL.includes(ch)) || fc.find(ch => /[㐀-鿿]/.test(ch));
+    h += `<button class="lc stone ${st}" data-n="${i}" style="left:${x / WW * 100}%;top:${y / H * 100}%;--c1:${c[0]};--c2:${c[1]};--cb:${c[2]}" aria-label="第 ${i + 1} 課 ${esc(L.title)}"><span class="stn">${i + 1}</span>${pr[i] ? '<span class="sstar">★</span>' : ''}${i === next ? `<span class="sme"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></span>` : ''}${wip[i] && !pr[i] ? '<span class="swip">上到一半</span>' : ''}<span class="stt">${esc(L.focus || L.title)}</span></button>`;
+    if (sym && j < 4) { h += `<span class="mapc" style="left:${(x + 115) / WW * 100}%;top:${(y + (j % 2 ? 62 : -62)) / H * 100}%">${ZYC.svg(sym, {mood: MOODS[j], pose: POSES[j]})}</span>`; } });
   return h + '</div>'; }
 function decoKids(lv) { if (!window.ZYC) return; const kid = !lv.adult;
   const icons = {course: ['ㄅ', 'wave'], games: ['ㄆ', 'jump'], videos: ['ㄇ', 'stand'], read: ['ㄊ', 'jump'], hw: ['ㄈ', 'stand'], records: ['ㄉ', 'stand']};
@@ -1000,3 +1028,5 @@ function mediaDlg(first) { const ad = lvOf(S.lv).adult; const on = MED.mic || ME
 $('#vLocal').addEventListener('click', () => { if (S.role !== 'solo') mediaDlg(false); });
 if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(false); };
 }
+
+;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();

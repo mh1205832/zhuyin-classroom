@@ -41,7 +41,7 @@
     g4: 'match listen mole bubble pic flash', g5: 'match listen mole bubble pic flash', g6: 'match listen mole bubble pic flash', g7: 'match listen bubble pic spot',
     g8: 'match listen bubble pic catch', g9: 'match listen bubble pic catch', g10: 'match listen bubble pic catch', all: 'listen mole bubble pic simon flash spot catch'};
   const learnedSet = () => { const st = new Set(); try { const w = G().who && G().who(); if (w) { (w.doneFocus || []).forEach(f => [...String(f || '')].forEach(c => st.add(c))); if (w.next && w.next.focus) [...w.next.focus].forEach(c => st.add(c)); } } catch (e) {} return st; };
-  const gsyms = g => { const all = [...g.s]; if (window.__gzAll || g.k === 'all') return all; const L = learnedSet(); const r = all.filter(c => L.has(c)); return r.length >= 2 ? r : all; };
+  const gsyms = g => { const all = [...g.s]; if (window.__gzAll || g.k === 'all') return all; const L = learnedSet(); const r = all.filter(c => L.has(c)); return r.length >= 2 ? r : all.slice(0, 2); };
   const gState = g => { const L = learnedSet(); const a = [...g.s]; const n = a.filter(c => L.has(c)).length; return n === 0 ? 'future' : n === a.length ? 'done' : 'now'; };
   const GAMES = []; GROUPS.forEach(g => PLAN[g.k].split(' ').forEach(t => GAMES.push({id: g.k + '-' + t, g, t: TYPES.find(x => x.k === t)})));
   const gKey = () => { let n = ''; try { n = (window.GAPI && GAPI.who && GAPI.who().name) || ''; } catch (e) {} return 'zyxt_gstars' + (n ? '_' + n : ''); }; // 每個學生各自的星星

@@ -1,7 +1,7 @@
 function isWide() { return !!(window.matchMedia && matchMedia('(min-width:1000px)').matches); }
 var WW = 1600, WRH = 340;
 /* 朗讀修正：瀏覽器語音把「籠」唸成三聲；這些詞用同音的「龍」(ㄌㄨㄥˊ)來唸 */
-(function () { const U = window.SpeechSynthesisUtterance; if (!U || U.__fixed) return; const fx = t => String(t).replace(/(小|鳥|蒸|燈|雞|竹)籠/g, '$1龍').replace(/籠子/g, '龍子').replace(/籠包/g, '龍包');
+(function () { const U = window.SpeechSynthesisUtterance; if (!U || U.__fixed) return; const fx = t => String(t).replace(/(小|鳥|蒸|燈|雞|竹)籠/g, '$1龍').replace(/籠子/g, '龍子').replace(/籠包/g, '龍包').replace(/棒/g, '傍');
   const W = function (t) { return new U(typeof t === 'string' ? fx(t) : t); }; W.prototype = U.prototype; W.__fixed = true; window.SpeechSynthesisUtterance = W; })();
 {
 const C = window.COURSE, STK = window.STK, Sl = window.Slides;

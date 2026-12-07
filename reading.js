@@ -264,20 +264,40 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     const s = document.createElement('script'); s.src = f + '.js?v=' + (window.ARTV || 1); s.onload = () => done(true); s.onerror = () => done(false); document.head.appendChild(s);
   }))));
   const imgOf = (set, i) => { const a = FILES[set[1]] && FILES[set[1]][set[2]]; return a && a[i] ? a[i][0] : ''; };
-  const wordH = ([w, z]) => { const zs = z.split(' '); return [...w].map((c, i) => `<span class="zc"><span class="h">${esc(c)}</span>${zyH(zs[i] || '')}</span>`).join(''); };
-  let cur = 0, view = 'cards';
+  /* 每個字上面是字、下面是注音（一定看得到） */
+  const wordH = ([w, z]) => { const zs = z.split(' '); return [...w].map((c, i) => `<span class="vz"><b>${esc(c)}</b><i>${esc(zs[i] || '')}</i></span>`).join(''); };
+  const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  /* 分區：每區一個顏色，名稱要和 SETS 的顯示名一致 */
+  const GROUPS = [
+    ['動物與自然', '#7DBE8E', ['動物', '更多動物', '海洋動物', '昆蟲小動物', '鳥類', '台灣自然', '大自然', '花草樹木', '天氣自然', '季節天氣']],
+    ['好吃的', '#F2A65A', ['水果食物', '更多水果', '蔬菜', '台灣美食', '點心咖啡館']],
+    ['家和身邊的東西', '#7AA7E8', ['家裡', '家具家電', '廚房浴室', '生活用品', '衣服', '身體', '家人', '心情']],
+    ['學校和遊戲', '#B58CE0', ['學校', '文具', '運動玩具', '歡樂玩具', '運動遊戲', '樂器', '職業用品', '動作']],
+    ['認識世界', '#E87D8E', ['交通工具', '地方', '形狀', '顏色', '數字', '節日', '台灣節慶', '太空']]
+  ];
+  let cur = -1, view = 'cards';
+  const idxOf = name => SETS.findIndex(s => s[0] === name);
   function render(box) {
     box = box || $('#vcBox'); if (!box) return;
+    if (cur < 0) return hub(box);
     const set = SETS[cur];
-    box.innerHTML = `<div class="vc-top">${SETS.map((s, i) => `<button class="vc-cat" data-i="${i}" aria-pressed="${i === cur}">${esc(s[0])}</button>`).join('')}</div>
-      <div class="vc-act"><button class="vc-m" data-v="cards" aria-pressed="${view === 'cards'}">圖卡</button><button class="vc-m" data-v="quiz" aria-pressed="${view === 'quiz'}">小測驗</button></div><div id="vcIn" class="vc-in">載入中…</div>`;
-    $$('.vc-cat', box).forEach(b => b.onclick = () => { cur = +b.dataset.i; sfx('pop'); render(box); });
+    box.innerHTML = `<div class="vc-bar"><button class="vc-back">← 全部分類</button><h3>${esc(set[0])}</h3></div>
+      <div class="vc-act"><button class="vc-m" data-v="cards" aria-pressed="${view === 'cards'}">認詞</button><button class="vc-m" data-v="quiz" aria-pressed="${view === 'quiz'}">小測驗</button></div><div id="vcIn" class="vc-in">載入中…</div>`;
+    $('.vc-back', box).onclick = () => { cur = -1; sfx('pop'); render(box); };
     $$('.vc-m', box).forEach(b => b.onclick = () => { view = b.dataset.v; sfx('pop'); render(box); });
     load(set[1]).then(() => view === 'cards' ? cards($('#vcIn', box), set) : quiz($('#vcIn', box), set));
   }
+  function hub(box) {
+    box.innerHTML = '<p class="vc-hint">點一個主題，看圖學詞語、聽發音，還可以玩小測驗。</p>' + GROUPS.map(([gn, col, names]) =>
+      `<section class="vc-sec" style="--gc:${col}"><h3>${esc(gn)}</h3><div class="vc-tiles">${names.map(n => { const i = idxOf(n); return i < 0 ? '' : `<button class="vc-tile" data-i="${i}"><span class="vc-cv"><img alt="" draggable="false"></span><b>${esc(n)}</b></button>`; }).join('')}</div></section>`).join('');
+    $$('.vc-tile', box).forEach(b => b.onclick = () => { cur = +b.dataset.i; sfx('pop'); window.scrollTo && window.scrollTo(0, 0); render(box); });
+    /* 封面圖：背景慢慢載入，載好一個顯示一個 */
+    const tiles = $$('.vc-tile', box);
+    (async () => { for (const t of tiles) { if (!t.isConnected) return; const set = SETS[+t.dataset.i]; await load(set[1]); const u = imgOf(set, 0); const im = $('img', t); if (u && im) { im.src = u; t.classList.add('has'); } } })();
+  }
   function cards(el, set) {
     if (!el) return;
-    el.innerHTML = '<div class="vc-grid">' + set[3].map((w, i) => `<button class="vc-card" data-i="${i}"><img src="${imgOf(set, i)}" alt="${esc(w[0])}" draggable="false"><div class="vc-w">${wordH(w)}</div></button>`).join('') + '</div>';
+    el.innerHTML = '<div class="vc-grid">' + set[3].map((w, i) => `<button class="vc-card" data-i="${i}"><span class="vc-pic"><img src="${imgOf(set, i)}" alt="${esc(w[0])}" draggable="false"></span><span class="vc-w">${wordH(w)}</span></button>`).join('') + '</div><p class="vc-hint">點圖片，聽聽怎麼唸。</p>';
     $$('.vc-card', el).forEach(b => b.onclick = () => { const w = set[3][+b.dataset.i]; sfx('pop'); say(w[0]); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 500); });
   }
   function quiz(el, set) {
@@ -286,7 +306,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     const one = () => {
       if (n >= qs.length) { el.innerHTML = `<div class="vc-end"><h2>${ok >= 5 ? '太厲害了！' : '做得很好！'}</h2><p>答對 ${ok} / ${qs.length}</p><button class="vc-again">再玩一次</button></div>`; sfx('ding'); $('.vc-again', el).onclick = () => quiz(el, set); return; }
       const i = qs[n], w = set[3][i], opts = shuf([i, ...shuf(set[3].map((x, j) => j).filter(j => j !== i)).slice(0, 2)]);
-      el.innerHTML = `<div class="vc-q"><img src="${imgOf(set, i)}" alt="" draggable="false"><button class="vc-hear">🔊 聽聽看</button><div class="vc-opts">${opts.map(j => `<button class="vc-o" data-j="${j}">${wordH(set[3][j])}</button>`).join('')}</div></div>`;
+      el.innerHTML = `<div class="vc-q"><img src="${imgOf(set, i)}" alt="" draggable="false"><button class="vc-hear">${SPK} 再聽一次</button><div class="vc-opts">${opts.map(j => `<button class="vc-o" data-j="${j}">${wordH(set[3][j])}</button>`).join('')}</div></div>`;
       say(w[0]); $('.vc-hear', el).onclick = () => say(w[0]);
       $$('.vc-o', el).forEach(b => b.onclick = () => { if (b.dataset.j == i) { ok++; b.classList.add('good'); sfx('ding'); setTimeout(() => { n++; one(); }, 700); } else { b.classList.add('bad'); sfx('buzz'); } });
     };
@@ -415,7 +435,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
   /* ================= English ================= */
   const enProg = () => LS.get('en_prog_' + (who().name || 'kid'), {});
   const enSave = pr => LS.set('en_prog_' + (who().name || 'kid'), pr);
-  function loadAbcPics() { if (window.ABCPIC || window.__abcLd) return; window.__abcLd = 1; const s = document.createElement('script'); s.src = 'abcpics.js?v=' + (window.ARTV || 1); document.head.appendChild(s); }
+  function loadAbcPics() { if (window.ABCPIC || window.__abcLd) return; window.__abcLd = 1; const s = document.createElement('script'); s.src = 'abcpics.js?v=' + (window.ARTV || 1); s.onload = () => { const t = document.createElement('script'); t.src = 'abcpics2.js?v=' + (window.ARTV || 1); document.head.appendChild(t); }; document.head.appendChild(s); }
   function enHub(box) {
     loadAbcPics();
     const E = window.ENC; if (!E) { box.textContent = 'Loading…'; return; }

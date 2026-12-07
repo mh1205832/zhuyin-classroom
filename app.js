@@ -98,22 +98,42 @@ function mapDeco(k, W, flip) { const set = MAPSET[W.d] || MAPSET.river;
   let h = `<svg class="map-bg" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><rect width="1000" height="500" fill="${W.g}"/>${bg}<path d="M0 400 Q250 350 500 405 T1000 385 V500 H0Z" fill="${W.g2}"/></svg>`;
   DECO_POS.forEach(([x, y, w], i) => { const [n, c] = set[(i + k) % set.length].split(':'); const X = flip ? 100 - x : x; h += `<span class="mdeco" style="left:${X}%;top:${y}%;width:${w}%;animation-delay:${-i * .6}s">${SPR[n](c)}</span>`; });
   return h; }
-// ChatGPT 畫的四張地圖插畫：每張的小路位置（百分比），跳石放在小路上
-const ARTMAP = [['river', [[8, 80], [24, 58], [45, 44], [64, 32], [87, 19]]], ['beach', [[8, 84], [22, 56], [45, 39], [70, 52], [88, 22]]],
-  ['forest', [[10, 82], [30, 64], [54, 46], [71, 32], [88, 18]]], ['candy', [[10, 84], [30, 70], [50, 53], [70, 40], [85, 25]]]];
-function mapHTML(lv, pr, wip, next) { const Z = Sl.Z; const MOODS = ['happy', 'wow', 'wink', 'happy', 'wow'], POSES = ['wave', 'stand', 'jump', 'stand', 'wave'];
-  return (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const W = MAPW[k % MAPW.length]; const flip = k % 2;
-    const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
-    const art = window.MAPART && ARTMAP[k % ARTMAP.length]; const useArt = !!(art && MAPART[art[0]]);
-    const pts = (useArt ? art[1] : STONES).map(([x, y]) => [flip ? 100 - x : x, y]).reverse();
-    const path = 'M' + pts.map(([x, y]) => `${x * 10} ${y * 5}`).join(' L');
-    let h = `<div class="mapu${flip ? ' rt' : ''}${useArt ? ' art' : ''}${next >= 0 && k > Math.floor(next / 5) + 1 ? ' far' : ''}${Math.abs(k - Math.floor(Math.max(0, next) / 5)) <= 1 ? ' near' : ''}" style="--g:${W.g}">${useArt ? `<img class="map-img${flip ? ' flip' : ''}" src="${MAPART[art[0]]}" alt="" draggable="false">` : mapDeco(k, W, flip)}<svg class="map-path" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" stroke="rgba(255,255,255,.55)" stroke-width="34" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path class="dots" d="${path}" stroke="#fff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
-    h += `<div class="map-sign"><small>第 ${k + 1} 單元</small><b>${esc(u)}</b><span>${'★'.repeat(dn)}${'☆'.repeat(5 - dn)}</span></div>`;
-    ls.forEach((L, j) => { const i = k * 5 + j, [x, y] = pts[j]; const st = pr[i] ? 'done' : (i === next ? 'next' : (wip[i] ? 'wip' : (i > next && next >= 0 ? 'future' : '')));
-      const fc = [...(L.focus || '').replace(/[\s＋+★、，]/g, '')]; const sym = fc.find(ch => ZYC.ALL.includes(ch)) || fc.find(ch => /[\u3400-\u9fff]/.test(ch));
-      h += `<button class="lc stone ${st}" data-n="${i}" style="left:${x}%;top:${y}%" aria-label="第 ${i + 1} 課 ${esc(L.title)}"><span class="stn">${i + 1}</span>${pr[i] ? '<span class="sstar">★</span>' : ''}${i === next ? `<span class="sme"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></span>` : ''}${wip[i] && !pr[i] ? '<span class="swip">上到一半</span>' : ''}<span class="stt">${esc(L.focus || L.title)}</span></button>`;
-      if (sym) h += `<span class="mapc" style="left:${x + (j === 0 ? -8 : 8) * (flip ? -1 : 1)}%;top:${useArt && y < 30 ? y + 3 : y - (useArt ? 10 : 8)}%;animation-delay:${-j * .7}s">${ZYC.svg(sym, {mood: MOODS[j], pose: POSES[j]})}</span>`; });
-    return h + '</div>'; }).join(''); }
+// 一整張連續的地圖：一條小路從第 1 課一路蜿蜒到最後，每個單元用不同顏色的跳石區分
+const UCOL = [['#6FAEFF', '#3C80F2', '#BFD0F7'], ['#FF9A9A', '#EE6670', '#F4C7C7'], ['#69D196', '#38AE70', '#C4E8D3'], ['#B197FF', '#8662EA', '#D8CEF6'], ['#FFBE5C', '#F09224', '#F6DDB8'], ['#56CFDA', '#25A8BA', '#BCE6EB']];
+const UBG = ['#E8F5D8', '#FBF0D3', '#D9F0E4', '#ECE4FA', '#DDEFFA', '#FCE5D8'];
+const UH = 1750, UW = 1000;
+function mapPts(n) { const a = []; for (let i = 0; i < n; i++) { const u = Math.floor(i / 5), j = i % 5; a.push([500 + 270 * Math.sin(i * 0.95 + 0.35), u * UH + 430 + j * 250]); } return a; }
+function mapCurve(p) { if (p.length < 2) return ''; let d = `M${p[0][0].toFixed(0)} ${(p[0][1] - 140).toFixed(0)} L${p[0][0].toFixed(0)} ${p[0][1].toFixed(0)}`;
+  for (let i = 0; i < p.length - 1; i++) { const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(0)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(0)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(0)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(0)} ${p2[0].toFixed(0)} ${p2[1].toFixed(0)}`; }
+  const l = p[p.length - 1]; return d + ` L${l[0].toFixed(0)} ${(l[1] + 150).toFixed(0)}`; }
+function mapDecoSVG(p, units) { let s = 1234567; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const px = y => { let i = 0; while (i < p.length - 2 && p[i + 1][1] < y) i++; const a = p[i], b = p[i + 1], t = Math.max(0, Math.min(1, (y - a[1]) / (b[1] - a[1]))); return a[0] + (b[0] - a[0]) * t; };
+  const tone = ['#CFE8B4', '#EBDDB0', '#BFE3CF', '#D9CCF2', '#C6E2F5', '#F6CDB8'], dark = ['#B5DB93', '#E3CF9A', '#A6D6BC', '#C7B6EC', '#AED5EF', '#F0BA9E'];
+  const F = (x, y, k, c) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-16" r="11" fill="${c}"/><circle cx="15" cy="-5" r="11" fill="${c}"/><circle cx="-15" cy="-5" r="11" fill="${c}"/><circle cx="9" cy="12" r="11" fill="${c}"/><circle cx="-9" cy="12" r="11" fill="${c}"/><circle r="9" fill="#FFF3B8"/></g>`;
+  const T = (x, y, c, c2) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="62" rx="52" ry="9" fill="#000" opacity=".05"/><rect x="-7" y="18" width="14" height="46" rx="7" fill="#D9BFA3"/><circle cx="0" cy="-6" r="46" fill="${c}"/><circle cx="-16" cy="-22" r="14" fill="#fff" opacity=".28"/></g>`;
+  const B = (x, y, c) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="26" rx="52" ry="7" fill="#000" opacity=".05"/><circle cx="-26" cy="8" r="24" fill="${c}"/><circle cx="4" cy="0" r="30" fill="${c}"/><circle cx="32" cy="10" r="22" fill="${c}"/></g>`;
+  const P = (x, y, c) => `<g transform="translate(${x} ${y})"><ellipse rx="110" ry="58" fill="${c}"/><ellipse rx="110" ry="58" fill="none" stroke="#fff" stroke-width="10" opacity=".55"/><ellipse cx="-30" cy="-12" rx="40" ry="10" fill="#fff" opacity=".5"/></g>`;
+  const C = (x, y) => `<g transform="translate(${x} ${y})" fill="#fff" opacity=".75"><circle cx="-34" cy="6" r="22"/><circle cx="0" cy="-6" r="30"/><circle cx="34" cy="8" r="20"/><rect x="-54" y="6" width="108" height="22" rx="11"/></g>`;
+  const fl = ['#FFC2D4', '#FFE08A', '#C9B8FF', '#FFFFFF', '#FFB8A0'];
+  let h = '';
+  for (let u = 0; u < units; u++) { const y0 = u * UH; const n = 11;
+    for (let q = 0; q < n; q++) { const y = y0 + 90 + rnd() * (UH - 180), side = rnd() < .5 ? -1 : 1, kind = Math.floor(rnd() * 6); const cx = px(y); let x = cx + side * (250 + rnd() * 130); if (x < 80 || x > 920) x = cx - side * (250 + rnd() * 100); if (Math.abs(x - cx) < 210 || x < 70 || x > 930) continue; if (y < y0 + 200 && x < 520 && kind !== 5) continue;
+      h += kind === 0 ? T(x, y, tone[u % 6], dark[u % 6]) : kind === 1 ? B(x, y, dark[u % 6]) : kind === 2 ? P(x, y, u % 2 ? '#CFE9F5' : '#CDE7F7') : kind === 3 ? C(x, y - 120) : F(x, y, 0, fl[Math.floor(rnd() * 5)]); } }
+  return h; }
+function mapHTML(lv, pr, wip, next) { const n = (lv.lessons || []).length; const units = (lv.units || []).length; if (!units) return '';
+  const p = mapPts(n), H = units * UH; const MOODS = ['happy', 'wow', 'wink', 'happy', 'wow'], POSES = ['wave', 'stand', 'jump', 'stand', 'wave'];
+  const stops = UBG.map((c, i) => `<stop offset="${Math.min(1, (i + .5) / UBG.length * UBG.length / units / 1) * 0 + ((i + .5) * UH / H)}" stop-color="${c}"/>`).slice(0, units).join('');
+  const d = mapCurve(p);
+  let h = `<div class="mapflow" style="aspect-ratio:${UW}/${H}"><svg class="mf-bg" viewBox="0 0 ${UW} ${H}" aria-hidden="true"><defs><linearGradient id="mfg" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient></defs><rect width="${UW}" height="${H}" fill="url(#mfg)"/>${mapDecoSVG(p, units)}<path d="${d}" stroke="#000" stroke-opacity=".05" stroke-width="112" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 8)"/><path d="${d}" stroke="#FFF9EA" stroke-width="104" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="#F3E4C2" stroke-width="10" fill="none" stroke-dasharray="1 32" stroke-linecap="round"/></svg>`;
+  (lv.units || []).forEach((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length; const c = UCOL[k % UCOL.length]; const left = (p[k * 5] || [500])[0] > 500;
+    h += `<div class="map-sign ms" style="top:${(k * UH + 30) / H * 100}%;${left ? 'left' : 'right'}:4%;--c:${c[1]}"><small>第 ${k + 1} 單元</small><b>${esc(u)}</b><span>${'★'.repeat(dn)}${'☆'.repeat(5 - dn)}</span></div>`; });
+  (lv.lessons || []).forEach((L, i) => { const [x, y] = p[i]; const k = Math.floor(i / 5), j = i % 5; const c = UCOL[k % UCOL.length];
+    const st = pr[i] ? 'done' : (i === next ? 'next' : (wip[i] ? 'wip' : (i > next && next >= 0 ? 'future' : '')));
+    const fc = [...(L.focus || '').replace(/[\s＋+★、，]/g, '')]; const sym = fc.find(ch => ZYC.ALL.includes(ch)) || fc.find(ch => /[㐀-鿿]/.test(ch));
+    h += `<button class="lc stone ${st}" data-n="${i}" style="left:${x / UW * 100}%;top:${y / H * 100}%;--c1:${c[0]};--c2:${c[1]};--cb:${c[2]}" aria-label="第 ${i + 1} 課 ${esc(L.title)}"><span class="stn">${i + 1}</span>${pr[i] ? '<span class="sstar">★</span>' : ''}${i === next ? `<span class="sme"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></span>` : ''}${wip[i] && !pr[i] ? '<span class="swip">上到一半</span>' : ''}<span class="stt">${esc(L.focus || L.title)}</span></button>`;
+    if (sym) { const dx = x > 500 ? -170 : 170; h += `<span class="mapc" style="left:${(x + dx) / UW * 100}%;top:${(y - 20) / H * 100}%;animation-delay:${-j * .7}s">${ZYC.svg(sym, {mood: MOODS[j], pose: POSES[j]})}</span>`; } });
+  return h + '</div>'; }
 function decoKids(lv) { if (!window.ZYC) return; const kid = !lv.adult;
   const icons = {course: ['ㄅ', 'wave'], games: ['ㄆ', 'jump'], videos: ['ㄇ', 'stand'], read: ['ㄊ', 'jump'], hw: ['ㄈ', 'stand'], records: ['ㄉ', 'stand']};
   $$('.nav button[data-tab]').forEach(b => { let e = b.querySelector('.zcn'); const ic = icons[b.dataset.tab]; if (b.dataset.tab === 'read') { b.classList.toggle('rd-off', !kid); if (!kid && b.getAttribute('aria-current') === 'true') { const c = $('.nav button[data-tab="course"]'); c && c.click(); } }

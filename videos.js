@@ -72,7 +72,7 @@
   const pkey = 'zyxt_phr_seen'; const pseen = () => { try { return JSON.parse(localStorage.getItem(pkey) || '{}'); } catch (e) { return {}; } };
   let aCat = 'all';
   const ptxt = p => p.toks.map(t => t[0]).join('');
-  const slow = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = .55; speechSynthesis.speak(u); } catch (e) {} };
+  const slow = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = .6; speechSynthesis.speak(u); } catch (e) {} };
   const toksHTML = (p, cls) => `<div class="ap-line ${cls || ''}">${p.toks.map((t, i) => t[1] ? `<span class="ap-t" data-i="${i}" style="--tc:${TC[toneOf(t[1])]}"><i>${esc(t[1])}</i><b>${esc(t[0])}</b></span>` : `<span class="ap-p">${esc(t[0])}</span>`).join('')}</div>`;
   function renderAdult(el) {
     const {cats, list} = window.PHR; const sn = pseen(); const done = list.filter((p, i) => sn[i]).length;

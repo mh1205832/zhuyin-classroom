@@ -61,13 +61,52 @@ function renderHome() {
   if ($('#heroScene')) $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
   let wip = {}; try { wip = ((JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[pf.name] || {})[lv.key]) || {}; } catch (e) {}
   const card = (L, i) => `<button class="lc ${pr[i] ? 'done' : (wip[i] ? 'wip' : '')} ${i === next ? 'next' : ''}" data-n="${i}"><span class="n">${i + 1}</span>${L.icon ? `<img src="${IM(L.icon)}" alt="" loading="lazy">` : ''}<b>${!lv.adult && L.tt ? Sl.rb(L.tt) : esc(L.title)}</b><span class="f">${esc(L.focus)}</span><span class="st">${pr[i] ? '★'.repeat(pr[i]) : ''}</span>${pr[i] ? `<span class="okb" title="上過了">✓</span>` : (wip[i] ? `<span class="wipb">${lv.adult ? 'Finish me' : '上到一半'}</span>` : '')}</button>`;
+  if (!lv.adult && window.ZYC) { $('#grid').innerHTML = mapHTML(lv, pr, wip, next); $('#grid').classList.add('is-map'); } else { $('#grid').classList.remove('is-map');
   $('#grid').innerHTML = (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
+  }
   const done = Object.keys(pr).length; const li = C.indexOf(lv);
   $('#levelup').innerHTML = done >= 40 && C[li + 1] ? `<div class="levelup"><img src="${sImg('🏆')}" alt=""><div><b>${esc(lv.name)} 40 課全部完成！</b><div style="opacity:.8">升級到 ${esc(C[li + 1].name)}・${esc(C[li + 1].sub)}</div></div><span class="sp"></span><button class="btn sun" id="lvUp">升級 →</button></div>`
     : `<p style="color:var(--soft);margin-top:16px">已完成 ${done} / 40 課${C[li + 1] ? `，全部完成後可升級到 ${esc(C[li + 1].name)}` : ''}。</p>`;
-  renderRecords();
+  renderRecords(); decoKids(lv);
 }
+
+/* ---- 兒童課程地圖：像遊戲關卡一樣的小路、跳石、星星和注音小精靈 ---- */
+const MAPW = [
+  {g: '#3ED68A', g2: '#2FC47A', w: '#19D3F5', d: 'river'}, {g: '#FFE0A3', g2: '#FFD27A', w: '#19D3F5', d: 'beach'},
+  {g: '#7ED957', g2: '#5FC53B', w: '#8FD3FF', d: 'forest'}, {g: '#C9B6FF', g2: '#B49CFF', w: '#FFB3D9', d: 'candy'},
+  {g: '#9BE7FF', g2: '#7DD8F5', w: '#FFFFFF', d: 'snow'}, {g: '#FFC9A8', g2: '#FFB088', w: '#FFE27A', d: 'sunset'}];
+const STONES = [[13, 74], [31, 46], [50, 70], [68, 40], [86, 62]];
+function mapDeco(k, W) { const r = (n) => ((k * 9301 + n * 49297) % 233280) / 233280;
+  const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="10" width="10" height="34" rx="5" fill="#fff"/><circle r="30" fill="${c}"/><circle cx="-10" cy="-2" r="3.5" fill="#22263A"/><circle cx="10" cy="-2" r="3.5" fill="#22263A"/><path d="M-6 8 q6 6 12 0" stroke="#22263A" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const flower = (x, y) => `<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-4" r="3.4"/><circle cx="4" r="3.4"/><circle cy="-4" r="3.4"/><circle cy="4" r="3.4"/><circle r="2.6" fill="#FFC53D"/></g>`;
+  let o = '';
+  o += W.d === 'beach' ? `<path d="M0 0 H1000 V120 Q700 190 380 110 T0 140Z" fill="${W.w}" opacity=".9"/>` : `<path d="M1000 ${60 + r(1) * 80} Q760 ${200 + r(2) * 60} 600 ${120 + r(3) * 60} T180 ${40 + r(4) * 40} T-20 ${90 + r(5) * 60}" stroke="${W.w}" stroke-width="70" fill="none" stroke-linecap="round" opacity=".95"/>`;
+  for (let i = 0; i < 9; i++) o += flower(40 + r(10 + i) * 920, 260 + r(20 + i) * 220);
+  o += tree(940, 120, 1.15, W.d === 'candy' ? '#FF8CC6' : W.d === 'snow' ? '#fff' : '#FFB347') + tree(60, 230, .9, W.d === 'forest' ? '#2FA84F' : '#FF9F43');
+  return `<svg class="map-bg" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><rect width="1000" height="500" fill="${W.g}"/><path d="M0 380 Q250 330 500 390 T1000 370 V500 H0Z" fill="${W.g2}"/>${o}</svg>`; }
+function mapHTML(lv, pr, wip, next) { const Z = Sl.Z; const MOODS = ['happy', 'wow', 'wink', 'happy', 'wow'], POSES = ['wave', 'stand', 'jump', 'stand', 'wave'];
+  return (lv.units || []).map((u, k) => { const ls = lv.lessons.slice(k * 5, k * 5 + 5); const W = MAPW[k % MAPW.length]; const flip = k % 2;
+    const dn = ls.filter((_, j) => pr[k * 5 + j]).length;
+    const pts = STONES.map(([x, y]) => [flip ? 100 - x : x, y]);
+    const path = 'M' + pts.map(([x, y]) => `${x * 10} ${y * 5}`).join(' L');
+    let h = `<div class="mapu" style="--g:${W.g}">${mapDeco(k, W)}<svg class="map-path" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" stroke="#fff" stroke-width="22" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/></svg>`;
+    h += `<div class="map-sign"><small>第 ${k + 1} 單元</small><b>${esc(u)}</b><span>${'★'.repeat(dn)}${'☆'.repeat(5 - dn)}</span></div>`;
+    ls.forEach((L, j) => { const i = k * 5 + j, [x, y] = pts[j]; const st = pr[i] ? 'done' : (i === next ? 'next' : (wip[i] ? 'wip' : (i > next && next >= 0 ? 'future' : '')));
+      const sym = [...(L.focus || '').replace(/[\s＋+★]/g, '')].find(ch => ZYC.ALL.includes(ch));
+      h += `<button class="lc stone ${st}" data-n="${i}" style="left:${x}%;top:${y}%" aria-label="第 ${i + 1} 課 ${esc(L.title)}"><span class="stn">${i + 1}</span>${pr[i] ? '<span class="sstar">★</span>' : ''}${i === next ? `<span class="sme"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></span>` : ''}${wip[i] && !pr[i] ? '<span class="swip">上到一半</span>' : ''}<span class="stt">${esc(L.focus || L.title)}</span></button>`;
+      if (sym) h += `<span class="mapc" style="left:${x + (j === 4 ? -8.5 : 8.5) * (flip ? -1 : 1)}%;top:${y - 8}%;animation-delay:${-j * .7}s">${ZYC.svg(sym, {mood: MOODS[j], pose: POSES[j]})}</span>`; });
+    return h + '</div>'; }).join(''); }
+function decoKids(lv) { if (!window.ZYC) return; const kid = !lv.adult;
+  const icons = {course: ['ㄅ', 'wave'], games: ['ㄆ', 'jump'], videos: ['ㄇ', 'stand'], hw: ['ㄈ', 'stand'], records: ['ㄉ', 'stand']};
+  $$('.nav button[data-tab]').forEach(b => { let e = b.querySelector('.zcn'); const ic = icons[b.dataset.tab];
+    if (!kid || !ic) { if (e) e.remove(); b.querySelectorAll('svg.ico').forEach(x => x.style.display = ''); return; }
+    if (!e) { e = document.createElement('span'); e.className = 'zcn'; e.innerHTML = ZYC.svg(ic[0], {pose: ic[1], mood: 'happy'}); b.prepend(e); }
+    b.querySelectorAll('svg.ico').forEach(x => x.style.display = 'none'); });
+  const art = document.querySelector('#hero .art'); if (!art) return; art.querySelectorAll('.heroc').forEach(x => x.remove()); const tiles = $('#artA') && $('#artA').closest('g[font-family]'); if (tiles) tiles.style.display = kid ? 'none' : '';
+  if (kid) { const L = lv.lessons[Math.max(0, lv.lessons.findIndex((_, i) => !prog(profiles[cur].name, lv.key)[i]))] || lv.lessons[0];
+    const syms = [...(L.focus || '')].filter(c => ZYC.ALL.includes(c)); const a1 = syms[0] || 'ㄅ', a2 = syms[1] || ZYC.ALL[(ZYC.ALL.indexOf(a1) + 1) % 37];
+    art.insertAdjacentHTML('beforeend', `<span class="heroc" style="left:2%;bottom:6%">${ZYC.svg(a1, {pose: 'wave', mood: 'happy'})}</span><span class="heroc" style="right:3%;bottom:10%;animation-delay:-1.4s">${ZYC.svg(a2, {pose: 'jump', mood: 'wow'})}</span>`); } }
 function renderRecords() {
   const pf = profiles[cur]; const rs = records.filter(r => r.name === pf.name).slice().reverse();
   $('#recWho').textContent = pf.name;
@@ -245,7 +284,7 @@ function enterRoom(o) {
   $('#praisePanel').insertAdjacentHTML('beforeend', $('#rewardStk') ? '' : `<h4 style="margin-top:12px" id="rewardStk">送貼紙</h4><div class="stk" id="stkGrid">${['🦄', '🐼', '🦖', '🍭', '🌈', '🚀', '👑', '🍓', '🐶', '🐱', '🍩', '🎈'].map(e => `<button data-g="${e}"><img src="${sImg(e)}" alt=""></button>`).join('')}</div>`);
   loadLesson(o.lv, o.n, false, o.page || 0);
   document.body.classList.toggle('is-solo', S.role === 'solo');
-  if (S.role !== 'solo') startNet(); else { stopCam(); setConn('自己練習・家長模式', false); }
+  if (S.role !== 'solo') { startNet(); if (!MED.mic && !window.__medAsked) { window.__medAsked = 1; setTimeout(() => { if (!MED.mic && S.role !== 'solo' && !$('#room').classList.contains('hide')) mediaDlg(false); }, 900); } } else { stopCam(); setConn('自己練習・家長模式', false); }
   sizeStage(); if (LS.get('big', false) && matchMedia('(orientation:landscape) and (max-height:520px)').matches) setTimeout(() => setFocus(true), 80);
 }
 function okLesson(lv, n) { if (lv === 'doc') return true; try { const L = C.find(l => l.key === lv); return !!(L && L.lessons && L.lessons[+n]); } catch (e) { return false; } }
@@ -628,7 +667,8 @@ $('#camBtn').onclick = () => setMedia(MED.mic, !MED.cam);
 $('#micBtn').onclick = () => setMedia(!MED.mic, MED.cam);
 function dropCalls(id) { (CALLS[id] || []).forEach(c => { try { c.close(); } catch (e) {} }); CALLS[id] = []; }
 function keepCall(call) { const id = call.peer; (CALLS[id] = CALLS[id] || []).push(call); const rm = () => { CALLS[id] = (CALLS[id] || []).filter(x => x !== call); }; call.on('close', rm); call.on('error', rm); }
-function callPeer(id) { if (!peer || peer.destroyed || !localStream) return; dropCalls(id); try { const call = peer.call(id, localStream); keepCall(call); bindCall(call); } catch (e) {} }
+// 只開麥克風時也要求「收對方的畫面」，不然老師的影像傳不過來
+function callPeer(id) { if (!peer || peer.destroyed || !localStream) return; dropCalls(id); try { const call = peer.call(id, localStream, {constraints: {offerToReceiveAudio: true, offerToReceiveVideo: true}}); keepCall(call); bindCall(call); } catch (e) {} }
 function answerCall(call) { call.answer(localStream || undefined); keepCall(call); bindCall(call); }
 function playRemote(v) { const p = v.play && v.play(); if (!p || !p.catch) return; p.then(() => { const b = $('#rPlay'); if (b) b.remove(); }).catch(() => { if ($('#rPlay')) return;
   $('#vRemote').insertAdjacentHTML('beforeend', '<button class="btn pri" id="rPlay" style="position:absolute;inset:auto 8px 8px 8px;z-index:5;font-size:clamp(12px,3vw,16px);padding:6px">🔊 點我打開聲音和畫面</button>');
@@ -859,6 +899,8 @@ function syncDialog() { dlg(`<h3>同步學習紀錄</h3><p style="font-size:15px
   $('#syncIn').onclick = () => $('#syncFile').click();
   $('#syncFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { try { const n = syncLoad(JSON.parse(fr.result)); $('#dlg').classList.add('hide'); popCard(aImg('⭐'), `同步好了！（${n} 項）`); setTimeout(() => location.reload(), 1200); } catch (x) { popCard(aImg('🤔'), '這個檔案不是學習紀錄'); } }; fr.readAsText(f); }; }
 $('#syncBtn') && ($('#syncBtn').onclick = syncDialog);
+// 自己練習（點課程卡片）不會開鏡頭；這顆按鈕把同一課改成線上課，才能開鏡頭和麥克風
+$('#rGoLive') && ($('#rGoLive').onclick = () => { const p = profiles[cur] || {}; linkDialog(p.name, S.lv, S.n); });
 
 /* 開鏡頭／麥克風：連線時自動問一次；之後點自己的視訊格也能打開或關掉（手機上看不到側邊按鈕） */
 function mediaDlg(first) { const ad = lvOf(S.lv).adult; const on = MED.mic || MED.cam;

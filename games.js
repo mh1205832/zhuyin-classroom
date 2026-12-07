@@ -46,6 +46,7 @@
 
   /* ---------- 遊戲區首頁 ---------- */
   function renderHub(box) {
+    if (isAd()) return renderAd(box);
     data(); const st = LSG.get(); const total = Object.values(st).reduce((a, b) => a + b, 0);
     let rec = []; try { const w = G().who && G().who(); if (w) { const f = w.next && w.next.focus; const grp = (f && GROUPS.find(g => g.k !== 'all' && g.s.includes(f))) || (w.lv === 'k' ? GROUPS[0] : GROUPS[GROUPS.length - 1]);
       const pool = GAMES.filter(x => x.g === grp); rec = pool.filter(x => (st[x.id] || 0) < 3).slice(0, 3); if (rec.length < 3) rec = rec.concat(pool.filter(x => !rec.includes(x))).slice(0, 3);
@@ -86,7 +87,7 @@
     clearT(); const stars = miss === 0 ? 3 : miss <= Math.max(1, Math.round(total * .25)) ? 2 : 1;
     const st = LSG.get(); st[cur.id] = Math.max(st[cur.id] || 0, stars); LSG.set(st);
     sfx('win'); dou('cheer'); try { G().burst && G().burst(60); } catch (e) {}
-    const g = cur; const stg = $('#gameOv .go-stage');
+    const g = cur; const stg = $('#gameOv .go-stage'); if (g.ad) return finishAd(g, stars, stg);
     stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
       <h2>${stars === 3 ? '太厲害了！全部答對！' : stars === 2 ? '好棒！再玩一次拿三顆星！' : '完成了！多練幾次會更快喔！'}</h2>
       <div class="go-btns"><button class="go-b" data-x="again"><svg class="gi"><use href="#i-undo"/></svg> 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">回遊戲區</button></div></div>`;
@@ -205,5 +206,102 @@
       if (b.dataset.s === target) { hit++; good(b, 'bubble'); score(`${hit} / ${N}`); later(() => b.remove(), 300); if (hit >= N) finish(miss, N); } else { miss++; bad(b); tip(`那是 ${b.dataset.s}`); later(() => b.remove(), 300); } };
   }
 
+
+  /* ================= 大人遊戲（英文介面；用大人課程的詞彙與句子，跟小孩的注音遊戲不同） ================= */
+  function isAd() { return document.body.classList.contains('adult'); }
+  const ATYPES = [
+    {k: 'listen', name: 'Listen & Pick', ic: '👂', tip: 'Listen, then pick the meaning'},
+    {k: 'see', name: 'Read & Match', ic: '🔤', tip: 'Read the word, pick the meaning'},
+    {k: 'hanzi', name: 'Find the Word', ic: '🔎', tip: 'Pick the Chinese for the English'},
+    {k: 'tone', name: 'Tone Trainer', ic: '🎵', tip: 'Listen — which tones do you hear?'},
+    {k: 'match', name: 'Memory Match', ic: '🃏', tip: 'Flip two cards: Chinese ↔ English'},
+    {k: 'build', name: 'Sentence Builder', ic: '🧩', tip: 'Tap the words in the right order'},
+    {k: 'speed', name: 'Quick True / False', ic: '⚡', tip: 'Does the word match the meaning?'}];
+  const AC = ['#2F7D5B', '#3D6FE0', '#C2410C', '#7C3AED', '#0E7490', '#B45309', '#BE185D', '#475569'];
+  let ADS = null;
+  function adData() {
+    let lvk = 'a1'; try { const w = G().who && G().who(); if (w && /^a\d/.test(w.lv)) lvk = w.lv; } catch (e) {}
+    if (ADS && ADS.key === lvk) return ADS;
+    const L = (window.COURSE || []).find(l => l.key === lvk) || (window.COURSE || []).find(l => l.adult); const units = [];
+    const names = (L && L.units) || [];
+    for (let k = 0; k < 8; k++) { const ls = (L ? L.lessons : []).slice(k * 5, k * 5 + 5); const words = [], sents = [], seen = {};
+      ls.forEach(x => { (x.w || []).forEach(w => { const o = avOf(w); if (o && !seen[o.zh]) { seen[o.zh] = 1; words.push(o); } }); (x.s || []).forEach(q => { const t = (q.t || []).filter(c => c[0] && c[1]); const zh = t.map(c => c[0]).join(''); if (t.length >= 2 && t.length <= 8 && q.en) sents.push({toks: t, zh, en: q.en}); }); });
+      units.push({k, name: names[k] || ('Unit ' + (k + 1)), words, sents, c: AC[k % AC.length]}); }
+    const all = {k: 'all', name: 'Mixed Review', words: units.flatMap(u => u.words), sents: units.flatMap(u => u.sents), c: '#14213A'};
+    ADS = {key: lvk, units: units.concat([all])}; ADS.games = []; ADS.units.forEach(u => ATYPES.forEach(t => { if (u.words.length >= 4 && (t.k !== 'build' || u.sents.length >= 3)) ADS.games.push({id: `ad-${lvk}-${u.k}-${t.k}`, u, t, ad: true}); })); return ADS;
+  }
+  function avOf(w) { const t = (w.t || []).filter(c => c[0]); const zh = t.map(c => c[0]).join(''); const py = t.map(c => c[2] || '').filter(Boolean).join(' '); if (!zh || !py || !w.en) return null; return {zh, py, en: w.en, toks: t}; }
+  const TM = {a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', ü: 'ǖǘǚǜ'};
+  const BASE = {}; Object.keys(TM).forEach(b => [...TM[b]].forEach(c => { BASE[c] = b; }));
+  const baseOf = c => BASE[c] || c;
+  function toneNum(syl) { for (const c of syl) { const b = BASE[c]; if (b) return TM[b].indexOf(c) + 1; } return 0; }
+  function setTone(syl, n) { const plain = [...syl].map(baseOf).join(''); const vs = [...plain].map((c, i) => 'aeiouü'.includes(c) ? i : -1).filter(i => i >= 0); if (!vs.length) return syl; let at = vs[vs.length - 1]; const a = plain.indexOf('a'), e = plain.indexOf('e'), o = plain.indexOf('o'); if (a >= 0) at = a; else if (e >= 0) at = e; else if (plain.includes('ou')) at = o; const ch = [...plain]; ch[at] = TM[ch[at]][n - 1]; return ch.join(''); }
+  const ADS_EN = {ok: ['Nice!', 'Great ear!', 'Exactly!', 'Well done!'], close: 'Not quite — listen again.'};
+  function adOpts(item, pool, n, key) { const others = shuffle(pool.filter(x => x[key] !== item[key] && x.en !== item.en)); return shuffle([item].concat(others.slice(0, n - 1))); }
+  function aquiz(stg, g, N, mk) {
+    const pool = g.u.words; let r = 0, miss = 0, wc = 0;
+    const next = () => { if (r >= N) return finish(miss, N); const it = pool[rnd(pool.length)]; const q = mk(it, pool); wc = 0; const wrong = new Set();
+      stg.innerHTML = `<div class="gq ad"><div class="gq-q">${q.q}</div><div class="gq-opts ad">${q.opts.map((h, i) => `<button class="gq-o t" data-v="${esc(q.vals[i])}" style="animation-delay:${i * .08}s">${h}</button>`).join('')}</div></div>`;
+      score(`${r + 1} / ${N}`); if (q.say) later(() => say(q.say), 250);
+      stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(q.say); const b = e.target.closest('.gq-o'); if (!b || b.disabled) return;
+        if (b.dataset.v === q.ans) { good(b); if (q.say && !q.noRep) later(() => say(q.say), 450); stg.querySelectorAll('.gq-o').forEach(x => x.disabled = true); if (q.reveal) tip(q.reveal); r++; later(next, 1100); }
+        else { if (!wc) miss++; wc++; bad(b); b.disabled = true; dou('think'); if (wc === 1) tip('Not quite — try again!'); else { tip(q.reveal || 'Look at the green answer'); const t = stg.querySelector(`.gq-o[data-v="${CSS.escape(q.ans)}"]`); if (t) { t.classList.remove('ghint'); void t.offsetWidth; t.classList.add('ghint'); } if (q.say) later(() => say(q.say), 400); } } }; };
+    next();
+  }
+  const spk = '<button class="gq-spk"><svg class="gi"><use href="#i-spk"/></svg></button>';
+  const ZH = it => `<span class="ad-zh">${esc(it.zh)}</span><span class="ad-py">${esc(it.py)}</span>`;
+  const AENG = {
+    listen(stg, g) { aquiz(stg, g, 8, (it, pool) => { const o = adOpts(it, pool, 4, 'zh'); return {q: spk + '<p>What does it mean?</p>', opts: o.map(x => esc(x.en)), vals: o.map(x => x.zh), ans: it.zh, say: it.zh, reveal: `${it.zh} · ${it.py} = ${it.en}`}; }); },
+    see(stg, g) { aquiz(stg, g, 8, (it, pool) => { const o = adOpts(it, pool, 4, 'zh'); return {q: `<div class="ad-big">${ZH(it)}</div><p>Pick the meaning</p>`, opts: o.map(x => esc(x.en)), vals: o.map(x => x.zh), ans: it.zh, say: it.zh, noRep: 0}; }); },
+    hanzi(stg, g) { aquiz(stg, g, 8, (it, pool) => { const o = adOpts(it, pool, 4, 'zh'); return {q: `<div class="ad-en">${esc(it.en)}</div><p>Which one is it in Chinese?</p>`, opts: o.map(x => ZH(x)), vals: o.map(x => x.zh), ans: it.zh, say: it.zh}; }); },
+    tone(stg, g) { const pool = g.u.words.filter(x => x.toks.length <= 2 && x.toks.some(c => toneNum(c[2]))); if (pool.length < 3) return AENG.listen(stg, g);
+      const sub = {u: Object.assign({}, g.u, {words: pool})}; aquiz(stg, sub, 8, (it) => { const sy = it.py.split(' '); const alts = new Set([it.py]); let tries = 0; while (alts.size < 4 && tries++ < 40) { const i = rnd(sy.length); const t0 = toneNum(sy[i]); let n = 1 + rnd(4); if (n === t0 && t0) continue; const a = sy.slice(); a[i] = setTone([...sy[i]].map(baseOf).join(''), n); alts.add(a.join(' ')); }
+        const o = shuffle([...alts]); return {q: spk + '<p>Which tones did you hear?</p>', opts: o.map(x => `<span class="ad-py big">${esc(x)}</span>`), vals: o, ans: it.py, say: it.zh, reveal: `${it.py} — ${it.zh} (${it.en})`}; }); },
+    match(stg, g) {
+      const use = pick(g.u.words, 6); const cards = shuffle(use.flatMap(w => [{w, k: 'zh'}, {w, k: 'en'}])); let open1 = null, lock = false, found = 0, miss = 0;
+      stg.innerHTML = `<div class="gm-grid n${cards.length} ad">${cards.map((c, i) => `<button class="gm-card" data-i="${i}"><span class="bk">?</span><span class="fr ${c.k}">${c.k === 'zh' ? ZH(c.w) : `<span class="ad-enc">${esc(c.w.en)}</span>`}</span></button>`).join('')}</div>`;
+      score(`0 / ${use.length}`);
+      stg.onclick = e => { const b = e.target.closest('.gm-card'); if (!b || lock || b.classList.contains('up')) return; const c = cards[+b.dataset.i]; b.classList.add('up'); sfx('card'); if (c.k === 'zh') say(c.w.zh);
+        if (!open1) { open1 = b; return; } const a = open1, ca = cards[+a.dataset.i]; open1 = null;
+        if (ca.w === c.w && ca.k !== c.k) { found++; later(() => { good(a); good(b); a.classList.add('done'); b.classList.add('done'); score(`${found} / ${use.length}`); if (found === use.length) later(() => finish(miss, use.length), 700); }, 350); }
+        else { miss++; lock = true; later(() => { bad(b); a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 1000); } };
+    },
+    build(stg, g) {
+      const S = pick(g.u.sents, Math.min(5, g.u.sents.length)); let r = 0, miss = 0;
+      const next = () => { if (r >= S.length) return finish(miss, S.length * 2); const sn = S[r]; let i = 0; const tiles = shuffle(sn.toks.map((t, k) => ({t, k})));
+        stg.innerHTML = `<div class="ab"><div class="ad-en">${esc(sn.en)}</div>${spk}<div class="ab-slots">${sn.toks.map(() => '<span class="ab-s">?</span>').join('')}</div><div class="ab-pile">${tiles.map(x => `<button class="ab-t" data-k="${x.k}" data-c="${esc(x.t[0])}"><i>${esc(x.t[2])}</i><b>${esc(x.t[0])}</b></button>`).join('')}</div></div>`;
+        score(`${r + 1} / ${S.length}`); later(() => say(sn.zh), 300);
+        stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(sn.zh); const b = e.target.closest('.ab-t'); if (!b || b.disabled) return;
+          if (b.dataset.c === sn.toks[i][0]) { b.disabled = true; b.classList.add('used'); const sl = stg.querySelectorAll('.ab-s')[i]; sl.innerHTML = `<i>${esc(sn.toks[i][2])}</i><b>${esc(sn.toks[i][0])}</b>`; sl.classList.add('on'); good(b); i++; if (i >= sn.toks.length) { say(sn.zh); tip(sn.en); r++; later(next, 1600); } }
+          else { miss++; bad(b); tip('Think about the word order'); } }; };
+      next();
+    },
+    speed(stg, g) {
+      const pool = g.u.words; let r = 0, miss = 0; const N = 10;
+      const next = () => { if (r >= N) return finish(miss, N); const it = pool[rnd(pool.length)]; const yes = Math.random() < .5; const other = yes ? it : pick(pool.filter(x => x.en !== it.en), 1)[0];
+        stg.innerHTML = `<div class="gf"><div class="ad-big">${ZH(it)}</div>${spk}<div class="ad-en">= ${esc(other.en)} ?</div><div class="gf-btns"><button class="gf-y"><svg class="gi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><button class="gf-n"><svg class="gi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>`;
+        score(`${r + 1} / ${N}`); later(() => say(it.zh), 250);
+        stg.onclick = e => { if (e.target.closest('.gq-spk')) return say(it.zh); const y = e.target.closest('.gf-y'), n = e.target.closest('.gf-n'); if (!y && !n) return; stg.onclick = null;
+          if ((y && yes) || (n && !yes)) { good(y || n); r++; later(next, 700); } else { miss++; bad(y || n); tip(yes ? `Yes — ${it.zh} means “${it.en}”` : `No — ${it.zh} means “${it.en}”`); r++; later(next, 1600); } }; };
+      next();
+    }
+  };
+  function renderAd(box) {
+    const D = adData(); const st = LSG.get(); const total = D.games.reduce((a, g) => a + (st[g.id] || 0), 0);
+    box.innerHTML = `<div class="gz-top"><b><svg class="ico"><use href="#i-game"/></svg> ${D.games.length} games <em class="gz-en">built from your Mandarin lessons</em></b><span>⭐ ${total} / ${D.games.length * 3}</span></div>` +
+      D.units.map(u => { const gs = D.games.filter(g => g.u === u); if (!gs.length) return ''; return `<div class="gz-grp"><h3 style="--c:${u.c}"><span>${u.k === 'all' ? '' : `Unit ${u.k + 1} · `}${esc(u.name)}</span><em class="gz-en">${u.words.length} words</em></h3><div class="gz-row">${gs.map(g => `<button class="gz-card ${st[g.id] ? 'gz-done' : ''}" data-ag="${g.id}" style="--c:${u.c}">${st[g.id] ? `<span class="gz-ok">✓ ${st[g.id] === 3 ? 'Perfect' : 'Done'}</span>` : ''}<span class="ic">${g.t.ic}</span><b>${g.t.name}</b><small>${'★'.repeat(st[g.id] || 0)}${'☆'.repeat(3 - (st[g.id] || 0))}</small></button>`).join('')}</div></div>`; }).join('');
+    box.onclick = e => { const b = e.target.closest('[data-ag]'); if (b) openAd(b.dataset.ag); };
+  }
+  function openAd(id) {
+    const D = adData(); const g = D.games.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.u.c); o.dataset.game = 'ad-' + g.t.k;
+    o.querySelector('.go-t').innerHTML = `<span class="go-ic">${g.t.ic}</span>${g.t.name}・${esc(g.u.name)}`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = ''; tip(g.t.tip); dou('run');
+    AENG[g.t.k](stg, g);
+  }
+  function finishAd(g, stars, stg) {
+    stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
+      <h2>${stars === 3 ? 'Perfect! Every one right!' : stars === 2 ? 'Great! Play again for three stars.' : 'Done! A little more practice and it will click.'}</h2>
+      <div class="go-btns"><button class="go-b" data-x="again">↻ Play again</button><button class="go-b alt" data-x="next">Next game ➜</button><button class="go-b ghost" data-x="hub">Back to games</button></div></div>`;
+    stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; const D = adData(); if (x === 'again') openAd(g.id); else if (x === 'next') { const i = D.games.findIndex(q => q.id === g.id); openAd(D.games[(i + 1) % D.games.length].id); } else close(); };
+  }
   window.Games = {renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
 })();

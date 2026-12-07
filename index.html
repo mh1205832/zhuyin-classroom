@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=79">
+<link rel="stylesheet" href="slides.css?v=80">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -795,10 +795,11 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 #snapFlash{position:fixed;inset:0;background:#fff;z-index:200;pointer-events:none;animation:snapF .45s ease-out forwards}@keyframes snapF{from{opacity:.9}to{opacity:0}}
 
 /* v69 一整張地圖：跟著整頁一起滑（不再是框中框，滑動不會卡住） */
-#grid.is-map{flex-direction:column-reverse!important;gap:0!important;border-radius:28px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 36px rgba(0,0,0,.10);transform:translateZ(0)}
+#grid.is-map{flex-direction:column!important;gap:0!important;border-radius:28px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 36px rgba(0,0,0,.10);transform:translateZ(0)}
 #grid.is-map .mapu{border-radius:0!important;box-shadow:none!important;flex:none;content-visibility:auto;contain-intrinsic-size:auto 560px}
 #grid.is-map .mapu.art{margin-bottom:-1px}
 .mapu.art .map-img.flip{transform:scaleX(-1)}
+#grid.is-map .mapu.rt .map-sign{left:auto;right:16px;transform-origin:100% 0}
 #grid.is-map .mapu.far::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:rgba(255,255,255,.42)}
 #grid.is-map .mapu.far .map-sign::after{content:"🔒 還沒走到這裡";display:block;font-size:11px;color:#8a7f73;margin-top:2px}
 #grid.is-map .mapu.far .mapc,#grid.is-map .mapu.far .zc-wave,#grid.is-map .mapu.far .zc-eye,#grid.is-map .mapu:not(.near) .mapc{animation:none}
@@ -1114,25 +1115,25 @@ body:not(.adult){background-color:#FFF9F1;background-image:radial-gradient(rgba(
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=79"></script>
-<script src="scenes.js?v=79"></script>
+<script src="lessons.js?v=80"></script>
+<script src="scenes.js?v=80"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=79"></script>
-<script src="print.js?v=79"></script>
-<script src="mouth.js?v=79"></script>
-<script src="gifs.js?v=79"></script>
-<script src="slides.js?v=79"></script>
-<script src="dou.js?v=79"></script>
-<script src="gicons.js?v=79"></script>
-<script src="games.js?v=79"></script>
-<script src="phrases.js?v=79"></script>
-<script src="videos.js?v=79"></script>
-<script src="evie-practice.js?v=79"></script>
-<script src="mapart.js?v=79"></script>
-<script src="zychar.js?v=79"></script>
-<script src="reading.js?v=79"></script>
-<script src="app.js?v=79"></script>
-<script src="adultui.js?v=79"></script>
+<script src="writer.js?v=80"></script>
+<script src="print.js?v=80"></script>
+<script src="mouth.js?v=80"></script>
+<script src="gifs.js?v=80"></script>
+<script src="slides.js?v=80"></script>
+<script src="dou.js?v=80"></script>
+<script src="gicons.js?v=80"></script>
+<script src="games.js?v=80"></script>
+<script src="phrases.js?v=80"></script>
+<script src="videos.js?v=80"></script>
+<script src="evie-practice.js?v=80"></script>
+<script src="mapart.js?v=80"></script>
+<script src="zychar.js?v=80"></script>
+<script src="reading.js?v=80"></script>
+<script src="app.js?v=80"></script>
+<script src="adultui.js?v=80"></script>
 </body>
 </html>

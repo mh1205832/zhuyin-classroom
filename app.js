@@ -350,7 +350,7 @@ const SYMV = new Set('玻坡摸佛得特訥勒哥科喝雞七西知吃詩日資�
 let zyAud = null; function playZy(t, el) { const cs = [...String(t).replace(/[\s，、→]/g, '')]; if (!window.ZYA || !cs.every(c => ZYA[c])) return false; try { if (window.speechSynthesis) speechSynthesis.cancel(); if (zyAud) zyAud.pause(); let i = 0; if (el) el.classList.add('speaking'); const nx = () => { if (i >= cs.length) { if (el) el.classList.remove('speaking'); return; } const a = zyAud = (window.__unlockA || new Audio()); a.loop = false; a.src = ZYA[cs[i++]]; a.volume = sfxVol; a.onended = () => setTimeout(nx, 180); a.onerror = () => { if (el) el.classList.remove('speaking'); speak2(t, el); }; a.play().catch(() => { if (el) el.classList.remove('speaking'); speak2(t, el); }); }; nx(); return true; } catch (e) { return false; } }
 function speak(t, el) { if (sfxVol < .05 && !speak.warned) { speak.warned = 1; try { popCard(aImg('🔇'), '「音效朗讀」音量是 0%，往右拉就有聲音'); } catch (e) {} } if (window.USE_ZYA && sndOn && t && isSymSay(t) && playZy(t, el)) return; if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
 function speak2(t, el) { try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
-  u.rate = isSymSay(t) ? .5 : .82; if (isSymSay(t)) { u.text = [...t.replace(/[\s，、→]/g, '')].join('，'); u.pitch = 1.05; } u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); } catch (e) {} }
+  u.rate = isSymSay(t) ? .5 : .82; if (isSymSay(t)) { u.text = [...t.replace(/[\s，、→]/g, '')].join('，'); u.pitch = 1.05; } u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); clearTimeout(speak2.wd); speak2.wd = setTimeout(() => { try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); if (el) el.classList.remove('speaking'); } } catch (e) {} }, 9000); } catch (e) {} }
 
 /* ================= 特效 ================= */
 function burst(n = 70) { const fx = $('#fx'); const cols = ['#FF5B4A', '#FFC63A', '#21B07A', '#3D8BFD', '#8A5CF6', '#FF8AC4'];
@@ -434,7 +434,7 @@ document.addEventListener('keydown', e => { if ($('#room').classList.contains('h
 $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;
   if (S.role === 'student' && S.lockClick) { popCard(aImg('🙌'), '先聽老師說喔'); return; }
   const a = b.dataset.act.split(':'); if (a.length > 2) a[1] = a.slice(1).join(':');
-  if (a[0] === 'say') { speak(a[1], b); b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); net({t: 'say', x: a[1]}); return; }
+  if (a[0] === 'say') { b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); net({t: 'say', x: a[1]}); setTimeout(() => { try { speak(a[1], b); } catch (e) {} }, 30); return; }
   if (a[0] === 'print') { printSheet(); return; }
   if (a[0] === 'hw') { const t = ($('#hwText') || {}).value || ''; if (!t.trim()) return; S.hw = t.trim(); net({t: 'hw', x: S.hw, name: S.name}); chatMsg(S.name, '交作業：' + S.hw, true); popCard(aImg('✅'), lvOf(S.lv).adult ? 'Sent!' : '作業交出去囉！'); SFX.star(); return; }
   if (a[0] === 'score') { if (isT()) scoreDlg(); else net({t: 'chat', name: S.name, x: '老師，請幫我評分 🙋'}); return; }
@@ -669,20 +669,20 @@ let NETSES = 0; const CALLS = {};
 function startNet() { const ses = ++NETSES;
   if (!window.Peer) { setConn('連線元件載入失敗', false); return; }
   const base = 'zyxt-v1-' + S.room;
-  const opts = {debug: 0, config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}, {urls: 'stun:global.stun.twilio.com:3478'}]}};
+  const opts = {debug: 0, config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}, {urls: 'stun:global.stun.twilio.com:3478'}, {urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject'}]}};
   if (S.role === 'teacher') {
     setConn('開啟教室中…');
     const open = () => { peer = new Peer(base + '-t', opts);
       peer.on('open', () => setConn('等待學生進入…'));
       peer.on('connection', c => setupConn(c));
-      peer.on('error', e => { if (e.type === 'unavailable-id') { setConn('教室重新連線中…'); try { peer.destroy(); } catch (x) {} setTimeout(() => { if (ses === NETSES) open(); }, 3000); } else if (e.type !== 'peer-unavailable') setConn('連線問題：' + e.type); });
+      peer.on('error', e => { if (e.type === 'unavailable-id') { setConn('教室重新連線中…'); try { peer.destroy(); } catch (x) {} setTimeout(() => { if (ses === NETSES) open(); }, 3000); } else if (/network|server-error|socket-error|socket-closed|webrtc/.test(e.type)) { setConn('教室重新連線中…'); try { peer.destroy(); } catch (x) {} setTimeout(() => { if (ses === NETSES) open(); }, 3000); } else if (e.type !== 'peer-unavailable') setConn('連線問題：' + e.type); });
       peer.on('call', answerCall); peer.on('disconnected', () => { try { peer.reconnect(); } catch (x) {} }); };
     open();
   } else {
     setConn('連線老師中…');
-    peer = new Peer(base + '-s' + myId, opts);
+    peer = new Peer(base + '-s' + myId + Math.random().toString(36).slice(2, 5), opts);
     peer.on('open', () => connectT());
-    peer.on('error', e => { if (e.type === 'peer-unavailable') setConn('等待老師上線…'); else setConn('連線問題：' + e.type); });
+    peer.on('error', e => { if (e.type === 'peer-unavailable') setConn('等待老師上線…'); else if (/network|server-error|socket-error|socket-closed|webrtc|unavailable-id/.test(e.type)) { setConn('重新連線中…'); try { peer.destroy(); } catch (x) {} setTimeout(() => { if (ses === NETSES) startNet(); }, 2500); } else setConn('連線問題：' + e.type); });
     peer.on('call', answerCall); peer.on('disconnected', () => { try { peer.reconnect(); } catch (x) {} });
   }
   function connectT() { if (ses !== NETSES || !peer || peer.destroyed) return; if (conns.some(c => c.open)) return;
@@ -695,8 +695,9 @@ function setupConn(c) {
     if (!MED.mic && !window.__medAsked) { window.__medAsked = 1; setTimeout(() => { if (!MED.mic) mediaDlg(true); }, 700); }
     c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); const RR = recLoad(); if (Object.keys(RR).length) setTimeout(() => { try { c.send({t: 'zyrec', d: RR}); } catch (e) {} }, 500); }
     if (localStream) callPeer(c.peer); });
-  c.on('data', onMsg);
-  c.on('close', () => { conns = conns.filter(x => x !== c); setConn(S.role === 'teacher' ? '學生離開了，等待中…' : '和老師斷線，重新連線中…', false); $('#remotePh').classList.remove('hide');
+  c.on('data', m => { c._last = Date.now(); if (m && m.t === 'ping') return; onMsg(m); });
+  c._last = Date.now(); c._hb = setInterval(() => { if (!c.open) { clearInterval(c._hb); return; } try { c.send({t: 'ping'}); } catch (e) {} if (Date.now() - c._last > 16000) { clearInterval(c._hb); try { c.close(); } catch (e) {} } }, 4000);
+  c.on('close', () => { clearInterval(c._hb); conns = conns.filter(x => x !== c); setConn(S.role === 'teacher' ? '學生離開了，等待中…' : '和老師斷線，重新連線中…', false); $('#remotePh').classList.remove('hide');
     if (S.role === 'student' && S._reconnect) setTimeout(S._reconnect, 2000); });
 }
 function onMsg(m) {
@@ -1027,6 +1028,16 @@ function mediaDlg(first) { const ad = lvOf(S.lv).adult; const on = MED.mic || ME
   $('#medOn').onclick = () => { closeDlg(); setMedia(true, true); }; $('#medMic').onclick = () => { closeDlg(); setMedia(true, false); }; if ($('#medOff')) $('#medOff').onclick = () => { closeDlg(); setMedia(false, false); }; }
 $('#vLocal').addEventListener('click', () => { if (S.role !== 'solo') mediaDlg(false); });
 if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(false); };
+/* 手機鎖屏／切換 App 回來、或網路恢復：自動重新連線 */
+(function () { const wake = () => { try { if (!S.room || S.role === 'solo' || document.hidden) return; if (!peer || peer.destroyed) { startNet(); return; }
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+    if (S.role !== 'teacher' && S._reconnect && !conns.some(c => c.open)) S._reconnect(); } catch (e) {} };
+  document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake); window.addEventListener('pageshow', wake); setInterval(wake, 8000); })();
+/* 手機控制面板抽屜 */
+(function () { const set = on => { document.body.classList.toggle('ctl-open', on); const b = $('#rCtl'); if (b) b.setAttribute('aria-pressed', on); };
+  const b = $('#rCtl'); if (b) b.onclick = () => set(!document.body.classList.contains('ctl-open'));
+  const x = $('#ctlClose'); if (x) x.onclick = () => set(false); const g = $('#ctlBg'); if (g) g.onclick = () => set(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); window.addEventListener('resize', () => { if (innerWidth > 900 && innerHeight > 520) set(false); }); })();
 }
 
 ;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();

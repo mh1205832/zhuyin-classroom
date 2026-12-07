@@ -13,6 +13,7 @@
   const seen = () => { try { return JSON.parse(localStorage.getItem('zyxt_vseen') || '{}'); } catch (e) { return {}; } };
 
   function renderHub(el) {
+    if (document.body.classList.contains('adult') && window.PHR) return renderAdult(el);
     const SY = (window.Games && Games.data()) || {}; const syms = Object.keys(SY); const sn = seen(); const yt = ytList();
     el.innerHTML = `<div class="vz-h"><svg class="ico"><use href="#i-film"/></svg> 注音小動畫<span>看嘴型、聽聲音、跟著唸，每支 20 秒</span></div>
       <div class="vz-grid">${syms.map((s, i) => { const w = SY[s].words[0]; return `<button class="vz-card" data-sym="${s}" style="--c:${COL[i % COL.length]}"><b>${s}</b>${w ? `<img src="${Games.img(w)}" alt="" loading="lazy">` : ''}<i>▶</i>${sn[s] ? '<em>✓</em>' : ''}</button>`; }).join('')}</div>
@@ -30,7 +31,7 @@
 
   function overlay() { let o = $('#vidOv'); if (!o) { o = document.createElement('div'); o.id = 'vidOv'; document.body.appendChild(o); } o.classList.add('on'); return o; }
   let timers = [];
-  function stop() { timers.forEach(clearTimeout); timers = []; G().stopSpeech ? G().stopSpeech() : (() => { try { speechSynthesis.cancel(); } catch (e) {} })(); const o = $('#vidOv'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } }
+  function stop() { timers.forEach(clearTimeout); timers = []; G().stopSpeech ? G().stopSpeech() : (() => { try { speechSynthesis.cancel(); } catch (e) {} })(); const o = $('#vidOv'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } const hb = $('#vzBox'); if (hb && document.body.classList.contains('adult') && window.PHR && hb.offsetParent) renderAdult(hb); }
   function playYT(id) { const o = overlay(); o.innerHTML = `<button class="vo-x" aria-label="關閉">✕</button><div class="vo-yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; o.querySelector('.vo-x').onclick = stop; }
 
   // 注音小動畫：一連串場景，每幕有動畫 + 語音
@@ -63,6 +64,60 @@
       const a = sc.querySelector('.vo-again'); if (a) a.onclick = () => { stop(); play(sym); }; }]);
     bar.style.transition = `width ${t / 1000}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '100%'; }));
     timers = scenes.map(([ms, f]) => setTimeout(() => { if ($('#vidOv.on')) f(); }, ms));
+  }
+
+  /* ===== 大人：Everyday Chinese 常用句子動畫 ===== */
+  const TC = {1: '#E5484D', 2: '#E08A00', 3: '#2F8F5B', 4: '#3D6FE0', 0: '#8A8F9C'};
+  const toneOf = p => /[āēīōūǖ]/.test(p) ? 1 : /[áéíóúǘ]/.test(p) ? 2 : /[ǎěǐǒǔǚ]/.test(p) ? 3 : /[àèìòùǜ]/.test(p) ? 4 : 0;
+  const pkey = 'zyxt_phr_seen'; const pseen = () => { try { return JSON.parse(localStorage.getItem(pkey) || '{}'); } catch (e) { return {}; } };
+  let aCat = 'all';
+  const ptxt = p => p.toks.map(t => t[0]).join('');
+  const slow = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = .55; speechSynthesis.speak(u); } catch (e) {} };
+  const toksHTML = (p, cls) => `<div class="ap-line ${cls || ''}">${p.toks.map((t, i) => t[1] ? `<span class="ap-t" data-i="${i}" style="--tc:${TC[toneOf(t[1])]}"><i>${esc(t[1])}</i><b>${esc(t[0])}</b></span>` : `<span class="ap-p">${esc(t[0])}</span>`).join('')}</div>`;
+  function renderAdult(el) {
+    const {cats, list} = window.PHR; const sn = pseen(); const done = list.filter((p, i) => sn[i]).length;
+    const vis = list.map((p, i) => [p, i]).filter(([p]) => aCat === 'all' || p.cat === aCat);
+    el.innerHTML = `<div class="vz-h"><svg class="ico"><use href="#i-film"/></svg> Everyday Chinese<span>${list.length} short clips · hear it, see the tones, say it · ${done}/${list.length} watched</span></div>
+      <div class="ap-chips"><button class="${aCat === 'all' ? 'on' : ''}" data-cat="all">All</button>${cats.map(c => `<button class="${aCat === c[0] ? 'on' : ''}" data-cat="${c[0]}">${c[2]} ${c[1]}</button>`).join('')}</div>
+      <div class="ap-bar"><button class="btn pri" data-playall="1">▶ Play these ${vis.length} in a row</button><span class="ap-leg">Tones: <i style="--tc:${TC[1]}">1 ˉ</i><i style="--tc:${TC[2]}">2 ˊ</i><i style="--tc:${TC[3]}">3 ˇ</i><i style="--tc:${TC[4]}">4 ˋ</i><i style="--tc:${TC[0]}">neutral</i></span></div>
+      <div class="ap-grid">${vis.map(([p, i]) => `<button class="ap-card" data-ap="${i}">${toksHTML(p, 'sm')}<span class="ap-en">${esc(p.en)}</span><span class="ap-go">▶</span>${sn[i] ? '<em>✓</em>' : ''}</button>`).join('')}</div>
+      <div class="vz-h"><svg class="ico"><use href="#i-tv"/></svg> Videos from your teacher<span>Paste a YouTube link — it is saved on this device</span></div>
+      <div class="vz-yt">${ytList().map((v, i) => `<div class="vz-y" data-yt="${v.id}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><b>${esc(v.t || 'YouTube video')}</b><button class="vz-del" data-ydel="${i}" title="Delete">✕</button></div>`).join('')}
+        <div class="vz-add"><input id="vzUrl" placeholder="Paste a YouTube link…" autocomplete="off"><input id="vzT" placeholder="Title (optional)" autocomplete="off"><button class="btn" id="vzAdd">＋ Add</button></div></div>`;
+    el.onclick = e => {
+      const c = e.target.closest('[data-cat]'); if (c) { aCat = c.dataset.cat; return renderAdult(el); }
+      if (e.target.closest('[data-playall]')) return playPhr(vis.map(v => v[1]), 0);
+      const a = e.target.closest('[data-ap]'); if (a) return playPhr([+a.dataset.ap], 0);
+      const d = e.target.closest('[data-ydel]'); if (d) { e.stopPropagation(); const x = ytList(); x.splice(+d.dataset.ydel, 1); ytSave(x); return renderAdult(el); }
+      const y = e.target.closest('[data-yt]'); if (y) return playYT(y.dataset.yt);
+      if (e.target.id === 'vzAdd') { const id = ytId($('#vzUrl').value); if (!id) { $('#vzUrl').style.borderColor = '#E5484D'; $('#vzUrl').placeholder = 'That is not a YouTube link'; $('#vzUrl').value = ''; return; }
+        const x = ytList(); x.unshift({id, t: $('#vzT').value.trim()}); ytSave(x); renderAdult(el); }
+    };
+  }
+  function playPhr(queue, qi) {
+    timers.forEach(clearTimeout); timers = []; try { speechSynthesis.cancel(); } catch (e) {}
+    const idx = queue[qi], p = window.PHR.list[idx]; if (!p) return stop();
+    const cat = window.PHR.cats.find(c => c[0] === p.cat) || ['', '', '']; const full = ptxt(p).replace(/[…]/g, '');
+    const o = overlay(); const say = t => G().speak && G().speak(t); const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
+    o.innerHTML = `<button class="vo-x" aria-label="Close">✕</button><div class="ap-st"><div class="vo-bar"><i></i></div><div class="ap-sc"></div><div class="ap-foot"><span>${queue.length > 1 ? `${qi + 1} / ${queue.length}` : ''}</span><span>${cat[2]} ${esc(cat[1])}</span></div></div>`;
+    o.querySelector('.vo-x').onclick = stop;
+    const sc = o.querySelector('.ap-sc'), bar = o.querySelector('.vo-bar i'); const show = h => { sc.innerHTML = `<div class="ap-f">${h}</div>`; };
+    const hl = i => sc.querySelectorAll('.ap-t').forEach(x => x.classList.toggle('hl', +x.dataset.i === i));
+    const syl = p.toks.map((t, i) => [t, i]).filter(([t]) => t[1]); const S = [];
+    S.push([0, () => { show(`<div class="ap-tag">${cat[2]} ${esc(cat[1])}</div><div class="ap-en-big">${esc(p.en)}</div><div class="ap-hint">How do you say it in Chinese?</div>`); sfx('ding'); }]);
+    S.push([2200, () => { show(toksHTML(p, 'lg') + `<div class="ap-en-s">${esc(p.en)}</div>`); say(full); }]);
+    S.push([4800, () => { show(toksHTML(p, 'lg') + `<div class="ap-en-s">Slowly, one sound at a time</div>`); }]);
+    syl.forEach(([t, i], k) => S.push([5000 + k * 700, () => hl(i)]));
+    let t = 5000 + syl.length * 700 + 300; S.push([t, () => { hl(-1); slow(full); }]); t += 3600 + syl.length * 280;
+    S.push([t, () => { show(toksHTML(p, 'lg') + `<div class="ap-say"><b>Your turn</b><span>Say it out loud ↓</span></div>`); say(full); }]); t += 3200;
+    S.push([t, () => { show(toksHTML(p, 'lg') + `<div class="ap-say"><b>Once more</b><span>Say it with me</span></div>`); say(full); }]); t += 3200;
+    S.push([t, () => { show(`${toksHTML(p, 'md')}<div class="ap-note"><small>Tip</small>${esc(p.note)}</div>`); sfx('star'); }]); t += 4200;
+    S.push([t, () => { show(`${toksHTML(p, 'md')}<div class="ap-done">✓ Got it!</div><div class="ap-btns"><button class="btn" data-a="again">↻ Replay</button>${qi + 1 < queue.length ? '<button class="btn pri" data-a="next">Next ➜</button>' : ''}</div>`); sfx('win');
+      const s = pseen(); s[idx] = 1; try { localStorage.setItem(pkey, JSON.stringify(s)); } catch (e) {}
+      sc.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'again') playPhr(queue, qi); else playPhr(queue, qi + 1); };
+      if (qi + 1 < queue.length) timers.push(setTimeout(() => { if ($('#vidOv.on')) playPhr(queue, qi + 1); }, 3500)); else { const h = $('#vzBox'); if (h) timers.push(setTimeout(() => {}, 0)); } }]);
+    bar.style.transition = `width ${t / 1000}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '100%'; }));
+    timers = timers.concat(S.map(([ms, f]) => setTimeout(() => { if ($('#vidOv.on')) f(); }, ms)));
   }
   window.Videos = {renderHub, play, stop};
 })();

@@ -3,7 +3,7 @@
   const PAL = ['#FF6B6B', '#4DABF7', '#FFC53D', '#51CF66', '#B197FC', '#FF922B', '#22B8CF', '#F783AC', '#94D82D', '#5C7CFA'];
   const ALL = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
   const dark = h => { const n = parseInt(h.slice(1), 16); const f = c => Math.max(0, Math.round(c * .62)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
-  const colorOf = s => PAL[Math.max(0, ALL.indexOf(s)) % PAL.length];
+  const colorOf = s => PAL[(ALL.indexOf(s) >= 0 ? ALL.indexOf(s) : s.codePointAt(0)) % PAL.length];
   let uid = 0;
   // mood: happy | wow | wink | sleepy ; pose: stand | wave | jump
   function svg(sym, o = {}) {

@@ -437,20 +437,28 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   const SPINE = ['#7a2e2e', '#2f5d50', '#2e4a7a', '#8a6a2a', '#5a3a6e', '#9a4a2a', '#2a6a7a', '#6a2e4a', '#4a5a2a', '#7a4a2e'];
   function spineHTML(it, i) { const c = it.color || SPINE[i % SPINE.length], h = 150 + ((i * 37) % 5) * 9, w = 38 + ((i * 11) % 4) * 4; return `<button class="bk-sp ${it.next ? 'next' : ''} ${it.done ? 'dn' : ''}" data-k="${i}" style="--c:${c};height:${h}px;width:${w}px" aria-label="${esc(it.title)}"><i class="b1"></i><span>${esc(it.title)}</span><i class="b2"></i>${it.done ? '<em>✦</em>' : ''}</button>`; }
   function hardbackHTML(it, i) { return `<button class="bk-hb" data-k="${i}" aria-label="${esc(it.title)}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}<i class="hb-sh"></i></span><span class="hb-pg"></span></button>`; }
-  function realShelf(items, onOpen, box) {
+  const ZF = ['Huninn', 'Mochiy Pop One', 'Iansui', 'Cherry Bomb One', 'Chocolate Classical Sans', 'Hachi Maru Pop', 'LXGW WenKai TC', 'Potta One', 'Yuji Mai', 'Kaisei Decol', 'Rampart One', 'Zen Kurenaido', 'Reggae One', 'DotGothic16'];
+  const EF = ['Fredoka', 'Chewy', 'Baloo 2', 'Sniglet', 'Bubblegum Sans', 'Gochi Hand', 'Pacifico', 'Lilita One', 'Shantell Sans', 'Grandstander', 'Caveat Brush', 'Patrick Hand', 'Luckiest Guy', 'Kalam', 'Comic Neue'];
+  const TC = [['#fff6c9', '#c2410c'], ['#ffffff', '#1d4ed8'], ['#fff3d6', '#9d174d'], ['#fef08a', '#166534'], ['#ffffff', '#7e22ce'], ['#ffe4e6', '#be123c'], ['#e0f2fe', '#075985'], ['#fff', '#b45309']];
+  function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f = fs[(it.fi != null ? it.fi : i) % fs.length], c = TC[(i * 3 + (en ? 1 : 0)) % TC.length], rot = ((i * 7) % 5 - 2) * 1.2, len = [...it.title].length;
+    const sz = en ? Math.max(7.5, Math.min(12.5, 150 / Math.max(len, 8) * 1.05)) : Math.max(8.5, Math.min(14, 120 / Math.max(len, 6) * 1.3));
+    return `<span class="cv-t" style="font-family:'${f}',system-ui,sans-serif;color:${c[0]};-webkit-text-stroke:0;text-shadow:0 0 0 ${c[1]},-2px 0 ${c[1]},2px 0 ${c[1]},0 -2px ${c[1]},0 2px ${c[1]},-1.5px -1.5px ${c[1]},1.5px 1.5px ${c[1]},-1.5px 1.5px ${c[1]},1.5px -1.5px ${c[1]},0 4px 0 ${c[1]}99;font-size:${sz}cqw;transform:rotate(${rot}deg)">${esc(it.title)}</span>`; }
+  function makeFl(items, onOpen) {
     const n = items.length, wrap = document.createElement('div'); wrap.className = 'bk-lib bk-fl';
-    wrap.innerHTML = `<div class="fl-stage">${items.map((it, i) => `<div class="fl-bk" data-k="${i}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="" draggable="false">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}<i class="hb-sh"></i></span><span class="hb-pg"></span><span class="fl-tag">${it.lang === 'en' ? 'English' : '中文'}</span></div>`).join('')}</div><div class="fl-floor"></div><div class="fl-title"></div><div class="fl-hint">滑一滑，挑一本；點中間那本打開</div><div class="fl-glow"></div>`;
+    wrap.innerHTML = `<div class="fl-stage">${items.map((it, i) => `<div class="fl-bk" data-k="${i}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="" draggable="false">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}${coverTitle(it, it.gi)}<i class="hb-sh"></i></span><span class="hb-pg"></span><span class="fl-tag">${it.lang === 'en' ? 'English' : '中文'}</span></div>`).join('')}</div><div class="fl-floor"></div><div class="fl-title"></div><div class="fl-hint">滑一滑，挑一本；點中間那本打開</div><div class="fl-glow"></div>`;
     const st = $('.fl-stage', wrap), els = $$('.fl-bk', wrap), tt = $('.fl-title', wrap);
     const start = Math.max(0, items.findIndex(x => x.next)); let f = start, vel = 0, pause = 0, drag = null, snap = null, last = performance.now(), moved = 0;
     const wr = d => { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };
     const step = () => 150;
+    let BW = 0;
+    const pos = (a, W) => a <= 1 ? a * W * 1.0 : W * 1.0 + (a - 1) * W * .42;
     function draw(t) {
-      const sp = Math.min((st.clientWidth || 340) * .25, 124);
-      els.forEach((el, i) => { const d = wr(i - f), a = Math.abs(d);
-        if (a > 3.2) { el.style.display = 'none'; return; } el.style.display = '';
-        const bob = Math.sin(t / 900 + i * 1.7) * 7, sc = 1 - Math.min(a, 3) * .16;
-        el.style.transform = `translate(-50%,-50%) translateX(${d * sp}px) translateY(${bob}px) translateZ(${-a * 90}px) rotateY(${-d * 28}deg) scale(${sc})`;
-        el.style.zIndex = 100 - Math.round(a * 10); el.style.opacity = a > 2.4 ? Math.max(0, 1 - (a - 2.4) / .8) : 1; el.style.filter = a < .5 ? '' : `brightness(${1 - Math.min(a, 3) * .16})`; });
+      const H = st.clientHeight || 320; const w0 = Math.max(80, Math.min(H * .5, (st.clientWidth || 600) * .36)); if (Math.abs(w0 - BW) > 1) { BW = w0; els.forEach(el => el.style.width = BW + 'px'); }
+      els.forEach((el, i) => { const d = wr(i - f), a = Math.abs(d), sg = d < 0 ? -1 : 1;
+        if (a > 3.4) { el.style.display = 'none'; return; } el.style.display = '';
+        const bob = Math.sin(t / 900 + i * 1.7) * (a < .6 ? 5 : 3), sc = a < 1 ? 1.45 - a * .72 : Math.max(.42, .73 - (a - 1) * .14);
+        el.style.transform = `translate(-50%,-50%) translateX(${sg * pos(a, BW)}px) translateY(${bob}px) translateZ(${-a * 70}px) rotateY(${-d * 22}deg) scale(${sc})`;
+        el.style.zIndex = 100 - Math.round(a * 10); el.style.opacity = a > 2.6 ? Math.max(0, 1 - (a - 2.6) / .8) : 1; el.style.filter = a < .4 ? '' : `brightness(${Math.max(.45, 1 - a * .2)})`; });
       const c = Math.round(f) % n, ci = (c + n) % n; if (tt.dataset.k != ci) { tt.dataset.k = ci; tt.textContent = items[ci].title + (items[ci].done ? '  ✦' : ''); }
     }
     function loop(t) {
@@ -460,13 +468,23 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
       draw(t); requestAnimationFrame(loop); }
     const X = e => e.clientX;
     st.addEventListener('pointerdown', e => { drag = {x: X(e), f0: f, t: performance.now(), px: X(e), pt: performance.now()}; snap = null; vel = 0; moved = 0; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
-    st.addEventListener('pointermove', e => { if (!drag) return; const sp = Math.min((st.clientWidth || 340) * .25, 124), dx = X(e) - drag.x; moved = Math.max(moved, Math.abs(dx)); f = drag.f0 - dx / sp; const now = performance.now(), dtt = (now - drag.pt) / 1000; if (dtt > .016) { vel = -(X(e) - drag.px) / sp / dtt; drag.px = X(e); drag.pt = now; } });
-    const up = e => { if (!drag) return; const wasTap = moved < 8; drag = null; if (wasTap) { const el = e.target.closest && e.target.closest('.fl-bk'); if (el) { const k = +el.dataset.k, d = wr(k - f); if (Math.abs(d) < .5) { snap = null; const it = items[k]; sfx('pop'); pullBook(el, it, () => onOpen(it, k)); return; } snap = f + d; sfx('pop'); return; } } if (Math.abs(vel) > .6) { vel = Math.max(-6, Math.min(6, vel)); } else { vel = 0; snap = Math.round(f); } pause = performance.now() + 2500; };
+    st.addEventListener('pointermove', e => { if (!drag) return; const sp = Math.max(60, BW * .5), dx = X(e) - drag.x; moved = Math.max(moved, Math.abs(dx)); f = drag.f0 - dx / sp; const now = performance.now(), dtt = (now - drag.pt) / 1000; if (dtt > .016) { vel = -(X(e) - drag.px) / sp / dtt; drag.px = X(e); drag.pt = now; } });
+    const up = e => { if (!drag) return; const wasTap = moved < 8; drag = null; if (wasTap) { const el = e.target.closest && e.target.closest('.fl-bk'); if (el) { const k = +el.dataset.k, d = wr(k - f); if (Math.abs(d) < .5) { snap = null; const it = items[k]; sfx('pop'); pullBook(el, it, () => onOpen(it, k), it.gi); return; } snap = f + d; sfx('pop'); return; } } if (Math.abs(vel) > .6) { vel = Math.max(-6, Math.min(6, vel)); } else { vel = 0; snap = Math.round(f); } pause = performance.now() + 2500; };
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
     requestAnimationFrame(loop);
     return wrap; }
-  function pullBook(el, it, cb) {
-    sfx('card'); const o = document.createElement('div'); o.className = 'bk-pull'; o.innerHTML = `<div class="bk-stage"><div class="bk-3d"><div class="bk-back"></div><div class="bk-pages"></div><div class="bk-cov">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}</div></div><p>${esc(it.title)}</p><button class="bk-go">點書打開</button></div>`;
+  const CATS = ['全部', '中文', 'English', '冒險', '動物', '節日', '美食', '日常'];
+  let curCat = '全部';
+  function realShelf(items, onOpen, box) {
+    items.forEach((it, i) => it.gi = i);
+    const wrap = document.createElement('div'); wrap.className = 'bk-shelf2';
+    const bar = document.createElement('div'); bar.className = 'cat-bar'; bar.innerHTML = CATS.map(c => `<button data-c="${c}" aria-pressed="${c === curCat}">${c}</button>`).join('');
+    const host = document.createElement('div'); host.className = 'cat-host'; wrap.append(bar, host);
+    const show = () => { const list = items.filter(it => curCat === '全部' || (curCat === '中文' ? it.lang === 'zh' : curCat === 'English' ? it.lang === 'en' : (it.cats || []).includes(curCat))); host.innerHTML = ''; if (!list.length) { host.innerHTML = '<p class="cat-empty">這一類還沒有書</p>'; return; } host.appendChild(makeFl(list, onOpen)); };
+    bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; curCat = b.dataset.c; $$('button', bar).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx('pop'); show(); };
+    show(); return wrap; }
+  function pullBook(el, it, cb, ci) {
+    sfx('card'); const o = document.createElement('div'); o.className = 'bk-pull'; o.innerHTML = `<div class="bk-stage"><div class="bk-3d"><div class="bk-back"></div><div class="bk-pages"></div><div class="bk-cov">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}${coverTitle(it, ci || 0)}</div></div><p>${esc(it.title)}</p><button class="bk-go">點書打開</button></div>`;
     document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on')); let done = 0;
     const open = () => { if (done) return; done = 1; o.classList.add('open'); sfx('flip' in {} ? 'flip' : 'pop'); setTimeout(() => { o.remove(); cb(); }, 900); };
     $('.bk-go', o).onclick = open; $('.bk-3d', o).onclick = open; o.onclick = e => { if (e.target === o) { o.classList.remove('on'); setTimeout(() => o.remove(), 250); } }; }
@@ -476,6 +494,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     const ZC = ['#7a2e2e', '#8a6a2a', '#9a4a2a', '#6a2e4a', '#7a4a2e', '#5a3a6e'], EC = ['#2f5d50', '#2e4a7a', '#2a6a7a', '#4a5a2a'];
     const items = (window.BOOKS || []).map((b, i) => ({lang: 'zh', id: b.id, title: plain(b.title, k), color: ZC[i % ZC.length], cover: art(b.id + '-cover', 'art/books/' + b.id + '-cover.webp'), done: !!done[b.id]}))
       .concat(SB ? SB.lessons.map((ls, i) => ({lang: 'en', idx: i, title: ls.t, color: EC[i % EC.length], cover: window.SBCOV && SBCOV[i], done: !!pr[i]})) : []);
+    const ZT = {boat: ['冒險'], forest: ['冒險', '動物'], candy: ['冒險', '美食'], dino: ['動物', '日常'], moon: ['動物'], crab: ['動物', '日常'], bear: ['動物', '美食'], rain: ['日常'], farm: ['動物', '日常'], cake: ['美食', '日常'], zoo: ['動物'], snow: ['節日'], elf: ['節日'], elf2: ['節日']}, ET = [['節日'], ['節日'], ['日常'], ['動物'], ['日常'], ['動物'], ['日常'], ['美食'], ['動物'], ['冒險'], ['動物'], ['冒險'], ['日常'], ['日常'], ['動物']]; items.forEach(it => it.cats = it.lang === 'zh' ? (ZT[it.id] || []) : (ET[it.idx] || []));
     const nz = items.find(x => !x.done && x.lang === 'zh'), ne = items.find(x => !x.done && x.lang === 'en'); if (nz) nz.next = true; if (ne) ne.next = true;
     box.innerHTML = `<div class="lib-top"><button class="lib-btn lib-name">${k.emo} 主角：<b>${esc(k.name)}</b> ✏️</button><button class="lib-btn lib-en">English 課程 ▸</button></div>`;
     $('.lib-name', box).onclick = () => { const n = prompt('故事主角的名字（會出現在每一本繪本裡）', k.name); if (n && n.trim()) { LS.set('rd_name_' + (who().name || k.key), n.trim().slice(0, 12)); renderHub(); } };

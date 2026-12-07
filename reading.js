@@ -408,8 +408,10 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
   function renderHub(box) {
     box = box || $('#rdBox'); if (!box) return;
     const k = kid();
+    box.classList.add('magic'); box.dataset.mode = mode;
     box.innerHTML = `<div class="rd-seg"><button data-m="books" aria-pressed="${mode === 'books'}">${em('📚', 'em s')} 中文繪本</button><button data-m="vocab" aria-pressed="${mode === 'vocab'}">${em('🖼️', 'em s')} 圖卡認詞</button><button data-m="en" aria-pressed="${mode === 'en'}">${em('🔤', 'em s')} English Reading</button>
       <span class="sp"></span><button class="rd-name${mode === 'books' ? ' show' : ''}" title="改主角名字">${k.emo} 主角：<b>${esc(k.name)}</b> ✏️</button></div><div id="rdIn"></div>`;
+    if (!$('.mg-motes', box)) { const m = document.createElement('div'); m.className = 'mg-motes'; m.innerHTML = Array.from({length: 16}, (_, i) => `<i style="left:${(i * 37 + 11) % 97}%;animation-delay:${-(i * 1.7) % 14}s;animation-duration:${9 + (i % 5) * 2}s;--s:${3 + (i % 4)}px"></i>`).join(''); box.prepend(m); }
     $$('.rd-seg [data-m]', box).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set('rd_mode', mode); sfx('pop'); renderHub(box); });
     $('.rd-name', box).onclick = () => { const n = prompt('故事主角的名字（會出現在每一本繪本裡）', k.name); if (n && n.trim()) { LS.set('rd_name_' + (who().name || k.key), n.trim().slice(0, 12)); renderHub(box); } };
     if (mode === 'vocab' && window.Vocab) { $('#rdIn', box).innerHTML = '<div id="vcBox"></div>'; Vocab.render($('#vcBox', box)); } else mode === 'en' ? enHub($('#rdIn', box)) : booksHub($('#rdIn', box));
@@ -435,14 +437,15 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
   const ruby = (arr, k) => { const tk = rubyT(arr, k); const out = []; tk.forEach((t, i) => { if (/^<span class="pu">/.test(t) && out.length) out[out.length - 1] = `<span class="nw">${out[out.length - 1]}${t}</span>`; else out.push(t); }); return out.join(''); };
   const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);
   const bookDone = () => LS.get('books_done_' + (who().name || 'kid'), {});
+  function magicOpen(el, e, cb) { try { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.className = 'mg-spark'; const a = i / 14 * 6.283, L = 50 + (i % 3) * 22; d.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * L}px;--dy:${Math.sin(a) * L}px`; document.body.appendChild(d); setTimeout(() => d.remove(), 800); } el.classList.add('mg-lift'); } catch (err) {} setTimeout(() => { el.classList.remove('mg-lift'); cb(); }, 420); }
   function booksHub(box) {
     const k = kid(), done = bookDone();
-    box.innerHTML = `<p class="rd-tip">每一本書的主角都是 <b>${esc(k.name)}</b>！點字可以聽發音，還有小任務要完成喔。</p><div class="rd-books">` + (window.BOOKS || []).map(b => {
-      const th = THEME[b.theme] || THEME.river;
-      return `<button class="rd-book" data-id="${b.id}" style="--a:${th[0]};--b:${th[1]}"><div class="rd-cv"><img src="${art(b.id + '-cover', 'art/books/' + b.id + '-cover.webp')}" alt="" onerror="this.remove()">${em(b.cover, 'em big')}${window.BOOKART['kid-' + k.key] ? `<img class="rd-kid i" src="${window.BOOKART['kid-' + k.key]}" alt="">` : `<span class="rd-kid">${k.emo}</span>`}</div>
-        <div class="rd-bt"><span class="rd-tag">${b.tag}</span>${done[b.id] ? '<span class="rd-done">⭐ 讀完了</span>' : ''}<h4>${esc(plain(b.title, k))}</h4></div></button>`; }).join('') + '</div>';
+    const bk = (window.BOOKS || []).map(b => { const th = THEME[b.theme] || THEME.river;
+      return `<button class="rd-book mg-bk" data-id="${b.id}" style="--a:${th[0]};--b:${th[1]}"><div class="rd-cv"><img src="${art(b.id + '-cover', 'art/books/' + b.id + '-cover.webp')}" alt="" onerror="this.remove()">${em(b.cover, 'em big')}${window.BOOKART['kid-' + k.key] ? `<img class="rd-kid i" src="${window.BOOKART['kid-' + k.key]}" alt="">` : `<span class="rd-kid">${k.emo}</span>`}${done[b.id] ? '<i class="mg-done">✦</i>' : ''}</div><div class="rd-bt"><h4>${esc(plain(b.title, k))}</h4></div></button>`; });
+    let rows = ''; for (let i = 0; i < bk.length; i += 3) rows += `<div class="mg-shelf">${bk.slice(i, i + 3).join('')}</div>`;
+    box.innerHTML = `<p class="mg-tip">點一本書，魔法就會把它打開 ✦ 主角是 <b>${esc(k.name)}</b></p>` + rows;
     Promise.all([pack('covers'), pack('covers2'), pack('covers3')]).then(oks => { if (!oks[0] && !oks[1] && !oks[2]) return; $$('.rd-book', box).forEach(b => { const u = window.BOOKART[b.dataset.id + '-cover']; if (!u) return; let im = b.querySelector('.rd-cv > img'); if (!im) { im = document.createElement('img'); im.alt = ''; b.querySelector('.rd-cv').prepend(im); } im.src = u; }); });
-    $$('.rd-book', box).forEach(b => b.onclick = () => { sfx('card'); openBook(b.dataset.id); });
+    $$('.rd-book', box).forEach(b => b.onclick = e => { sfx('card'); magicOpen(b, e, () => openBook(b.dataset.id)); });
   }
   function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } o.className = 'on ' + (cls || ''); document.body.classList.add('rd-open'); return o; }
   function closeOv() { stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; } document.body.classList.remove('rd-open'); renderHub(); }
@@ -515,7 +518,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
       <div class="en-hd" style="--c:${L.color}"><h3>${L.name}</h3><span>${Object.keys(pr).length} / ${L.lessons.length} lessons</span><div class="en-bar"><i style="width:${Object.keys(pr).length / L.lessons.length * 100}%"></i></div></div>
       ${shelf || ''}<div class="en-path" ${shelf ? 'hidden' : ''}>${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(ls.t)}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
     $$('.en-lv button', box).forEach(b => b.onclick = () => { LS.set('en_lv_' + (who().name || k.key), b.dataset.k); sfx('pop'); enHub(box); });
-    $$('.en-stone, .sb-book', box).forEach(b => b.onclick = () => { sfx('card'); openLesson(L, +b.dataset.i); });
+    $$('.en-stone, .sb-book', box).forEach(b => b.onclick = e => { sfx('card'); if (b.classList.contains('sb-book')) magicOpen(b, e, () => openLesson(L, +b.dataset.i)); else openLesson(L, +b.dataset.i); });
     const n = $('.en-stone.next, .sb-book.next', box); if (n) setTimeout(() => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .85) window.scrollBy({top: r.top - innerHeight * .5, behavior: 'smooth'}); }, 200);
   }
   /* 拆字成 tiles（grapheme → 發音 key） */

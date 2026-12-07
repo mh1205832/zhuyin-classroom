@@ -466,7 +466,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     requestAnimationFrame(loop);
     return wrap; }
   function pullBook(el, it, cb) {
-    sfx('card'); const o = document.createElement('div'); o.className = 'bk-pull'; o.innerHTML = `<div class="bk-stage"><div class="bk-3d"><div class="bk-back"></div><div class="bk-pages"></div><div class="bk-cov">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}</div></div><p>${esc(it.title)}</p><button class="bk-go">翻開來看</button></div>`;
+    sfx('card'); const o = document.createElement('div'); o.className = 'bk-pull'; o.innerHTML = `<div class="bk-stage"><div class="bk-3d"><div class="bk-back"></div><div class="bk-pages"></div><div class="bk-cov">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}</div></div><p>${esc(it.title)}</p><button class="bk-go">點書打開</button></div>`;
     document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on')); let done = 0;
     const open = () => { if (done) return; done = 1; o.classList.add('open'); sfx('flip' in {} ? 'flip' : 'pop'); setTimeout(() => { o.remove(); cb(); }, 900); };
     $('.bk-go', o).onclick = open; $('.bk-3d', o).onclick = open; o.onclick = e => { if (e.target === o) { o.classList.remove('on'); setTimeout(() => o.remove(), 250); } }; }
@@ -499,7 +499,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
         ${pg.nokid ? '' : (window.BOOKART['pose-' + k.key + '-' + pg.pose] ? `<img class="rd-av pose pv${(p * 3 + (pg.pose || '').length) % 4}" src="${window.BOOKART['pose-' + k.key + '-' + pg.pose]}" alt="">` : `<img class="rd-av" src="${art('kid-' + k.key, 'art/books/kid-' + k.key + '.webp')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-av e',textContent:'${k.emo}'}))">`)}${act && act.type === 'choice' ? '' : '<div class="rd-act"></div>'}</div>
         <div class="rd-txt"><p class="rd-line">${ruby(pg.t, k)}</p><div class="rd-branch">${act && act.type === 'choice' && solved[p] != null ? `<p class="rd-line">${ruby(act.opts[solved[p]].t, k)}</p>` : ''}</div>${act && act.type === 'choice' ? '<div class="rd-act ch"></div>' : ''}
         <div class="rd-ctl"><button class="rd-prev" ${p ? '' : 'disabled'} aria-label="上一頁">◀</button><button class="rd-say">🔊 唸給我聽</button><button class="rd-next ${need ? 'wait' : ''}" aria-label="下一頁">${p === pages - 1 ? '🎉' : '▶'}</button></div></div></div>`;
-      $('.rd-x', o).onclick = closeOv; const rn0 = $('.elf-rn', o); if (rn0) rn0.onclick = () => askElf(() => { closeOv(); openBook(id); }, true);
+      { const pgEl = $('.rd-page', o); if (pgEl) pgEl.insertAdjacentHTML('afterbegin', `<span class="rd-cnt">${p + 1}/${pages}</span><i class="rd-fold"></i>`); } $('.rd-x', o).onclick = closeOv; const rn0 = $('.elf-rn', o); if (rn0) rn0.onclick = () => askElf(() => { closeOv(); openBook(id); }, true);
       $('.rd-prev', o).onclick = () => { if (p) { p--; sfx('flip'); draw(); } };
       $('.rd-next', o).onclick = () => { if (b.pages[p].act && solved[p] == null) { sfx('boing'); $('.rd-act', o).classList.add('nudge'); setTimeout(() => $('.rd-act', o) && $('.rd-act', o).classList.remove('nudge'), 600); return; } if (p < pages - 1) { p++; sfx('flip'); draw(); autoRead(); } else finish(); };
       $('.rd-say', o).onclick = () => readPage();

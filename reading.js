@@ -227,6 +227,10 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
   const phon = (k, cb) => { let fired = false; const onend = () => { if (fired) return; fired = true; clearTimeout(t); cb && cb(); }; const t = setTimeout(onend, 1600); const src = window.ENA && ENA[k]; if (!src) { onend(); return; } try { try { speechSynthesis.cancel(); } catch (e) {} const a = aud = (window.__unlockA || new Audio()); a.loop = false; a.src = src; a.volume = 1; a.onended = () => onend && onend(); a.onerror = () => onend && onend(); a.play().catch(() => onend && onend()); } catch (e) { onend && onend(); } };
   const seq = (ks, gap, done) => { let i = 0; const nx = () => { if (i >= ks.length) { done && done(); return; } const k = ks[i++]; typeof k === 'function' ? (k(), setTimeout(nx, gap)) : phon(k, () => setTimeout(nx, gap)); }; nx(); };
 
+  /* ---------- GPT 插圖包：bookart/<id>.js → window.BOOKART ---------- */
+  window.BOOKART = window.BOOKART || {}; const PK = {};
+  const pack = id => PK[id] || (PK[id] = new Promise(res => { const s = document.createElement('script'); s.src = 'bookart/' + id + '.js?v=' + (window.ARTV || 1); s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); }));
+  const art = (k, fb) => window.BOOKART[k] || fb;
   /* ================= 首頁：閱讀館 ================= */
   let mode = LS.get('rd_mode', 'books');
   function renderHub(box) {
@@ -237,6 +241,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     $$('.rd-seg [data-m]', box).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set('rd_mode', mode); sfx('pop'); renderHub(box); });
     $('.rd-name', box).onclick = () => { const n = prompt('故事主角的名字（會出現在每一本繪本裡）', k.name); if (n && n.trim()) { LS.set('rd_name_' + (who().name || k.key), n.trim().slice(0, 12)); renderHub(box); } };
     mode === 'en' ? enHub($('#rdIn', box)) : booksHub($('#rdIn', box));
+    if (!renderHub.ld) { renderHub.ld = 1; Promise.all(['kids', ...(window.BOOKS || []).map(b => b.id + '-c')].map(pack)).then(r => { if (r.some(Boolean) && !$('#rdOv.on') && $('#rdBox') && mode === 'books') renderHub(); }); }
   }
   /* ---------- 繪本 ---------- */
   const THEME = {river: ['#BDEBFF', '#E8FFF4'], forest: ['#CFF3C8', '#F4FFE6'], candy: ['#FFD6EC', '#FFF3D6'], park: ['#D8F5C4', '#E6F4FF'], night: ['#2B2A6B', '#5B4BA8'], beach: ['#FFE9B8', '#BFEFFF']};
@@ -250,7 +255,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     const k = kid(), done = bookDone();
     box.innerHTML = `<p class="rd-tip">每一本書的主角都是 <b>${esc(k.name)}</b>！點字可以聽發音，還有小任務要完成喔。</p><div class="rd-books">` + (window.BOOKS || []).map(b => {
       const th = THEME[b.theme] || THEME.river;
-      return `<button class="rd-book" data-id="${b.id}" style="--a:${th[0]};--b:${th[1]}"><div class="rd-cv"><img src="art/books/${b.id}-cover.webp" alt="" onerror="this.remove()">${em(b.cover, 'em big')}<span class="rd-kid">${k.emo}</span></div>
+      return `<button class="rd-book" data-id="${b.id}" style="--a:${th[0]};--b:${th[1]}"><div class="rd-cv"><img src="${art(b.id + '-cover', 'art/books/' + b.id + '-cover.webp')}" alt="" onerror="this.remove()">${em(b.cover, 'em big')}${window.BOOKART['kid-' + k.key] ? `<img class="rd-kid i" src="${window.BOOKART['kid-' + k.key]}" alt="">` : `<span class="rd-kid">${k.emo}</span>`}</div>
         <div class="rd-bt"><span class="rd-tag">${b.tag}</span>${done[b.id] ? '<span class="rd-done">⭐ 讀完了</span>' : ''}<h4>${esc(plain(b.title, k))}</h4></div></button>`; }).join('') + '</div>';
     $$('.rd-book', box).forEach(b => b.onclick = () => { sfx('card'); openBook(b.dataset.id); });
   }
@@ -265,8 +270,8 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     function draw() {
       const pg = b.pages[p]; const act = pg.act; const need = act && solved[p] == null;
       o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button><b>${esc(plain(b.title, k))}</b><span class="sp"></span><span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
-      <div class="rd-page"><div class="rd-art ${b.theme === 'night' ? 'dark' : ''}"><img class="rd-pic" src="art/books/${b.id}-p${p + 1}.webp" alt="" onerror="this.remove()"><div class="rd-scene">${[...pg.s.matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu)].map((m, i) => `<span style="--d:${i * .15}s">${em(m[0], 'em sc')}</span>`).join('')}</div>
-        <img class="rd-av" src="art/books/kid-${k.key}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-av e',textContent:'${k.emo}'}))"><div class="rd-act"></div></div>
+      <div class="rd-page"><div class="rd-art ${b.theme === 'night' ? 'dark' : ''}"><img class="rd-pic" src="${art(b.id + '-p' + (p + 1), 'art/books/' + b.id + '-p' + (p + 1) + '.webp')}" alt="" onerror="this.remove()"><div class="rd-scene">${[...pg.s.matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu)].map((m, i) => `<span style="--d:${i * .15}s">${em(m[0], 'em sc')}</span>`).join('')}</div>
+        <img class="rd-av" src="${art('kid-' + k.key, 'art/books/kid-' + k.key + '.webp')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-av e',textContent:'${k.emo}'}))"><div class="rd-act"></div></div>
         <div class="rd-txt"><p class="rd-line">${ruby(pg.t, k)}</p><div class="rd-branch">${act && act.type === 'choice' && solved[p] != null ? `<p class="rd-line">${ruby(act.opts[solved[p]].t, k)}</p>` : ''}</div>
         <div class="rd-ctl"><button class="rd-prev" ${p ? '' : 'disabled'} aria-label="上一頁">◀</button><button class="rd-say">🔊 唸給我聽</button><button class="rd-next ${need ? 'wait' : ''}" aria-label="下一頁">${p === pages - 1 ? '🎉' : '▶'}</button></div></div></div>`;
       $('.rd-x', o).onclick = closeOv;
@@ -302,7 +307,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     function finish() { const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}
       o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">回閱讀館</button></div></div>`;
       sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
-    draw(); autoRead();
+    pack(b.id).then(() => { draw(); autoRead(); });
   }
   function swipe(el, cb) { if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { if (e.target.closest('button,.zc,.rd-act')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx > 0 ? 1 : -1); }, {passive: true}); }
 

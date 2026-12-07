@@ -124,9 +124,29 @@ function decoKids(lv) { if (!window.ZYC) return; const kid = !lv.adult;
   if (kid) { const L = lv.lessons[Math.max(0, lv.lessons.findIndex((_, i) => !prog(profiles[cur].name, lv.key)[i]))] || lv.lessons[0];
     const syms = [...(L.focus || '')].filter(c => ZYC.ALL.includes(c)); const a1 = syms[0] || 'ㄅ', a2 = syms[1] || ZYC.ALL[(ZYC.ALL.indexOf(a1) + 1) % 37];
     art.insertAdjacentHTML('beforeend', `<span class="heroc" style="left:2%;bottom:6%">${ZYC.svg(a1, {pose: 'wave', mood: 'happy'})}</span><span class="heroc" style="right:3%;bottom:10%;animation-delay:-1.4s">${ZYC.svg(a2, {pose: 'jump', mood: 'wow'})}</span>`); } }
+/* ---- 拍照：把目前這一頁（課件＋畫的內容）存成圖片，放進該學生的作品集（存在這台裝置） ---- */
+const snapDB = () => new Promise((ok, no) => { const r = indexedDB.open('zyxt_snaps', 1); r.onupgradeneeded = () => r.result.createObjectStore('snaps', {keyPath: 'id'}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const snapTx = async (mode, fn) => { const db = await snapDB(); return new Promise((ok, no) => { const tx = db.transaction('snaps', mode); const st = tx.objectStore('snaps'); const r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }); };
+let h2cP = null; const loadH2C = () => h2cP || (h2cP = new Promise((ok, no) => { if (window.html2canvas) return ok(); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = ok; sc.onerror = () => { h2cP = null; no(new Error('load')); }; document.head.appendChild(sc); }));
+async function takeSnap() { const btn = $('#rSnap'); if (btn.disabled) return; btn.disabled = true; document.body.insertAdjacentHTML('beforeend', '<div id="snapFlash"></div>'); setTimeout(() => $('#snapFlash') && $('#snapFlash').remove(), 500); try { SFX.pop(); } catch (e) {}
+  try { await loadH2C(); const st = $('#stage');
+    const c = await html2canvas(st, {useCORS: true, backgroundColor: '#ffffff', scale: 1, width: 1280, height: 800, logging: false, imageTimeout: 4000, onclone: d => { const s2 = d.getElementById('stage'); s2.style.transform = 'none'; s2.style.left = '0'; s2.style.top = '0'; } });
+    const out = document.createElement('canvas'); out.width = 1024; out.height = 640; const ox = out.getContext('2d'); ox.drawImage(c, 0, 0, 1024, 640); try { ox.drawImage($('#ink'), 0, 0, 1024, 640); } catch (e) {} // 畫的內容再疊一次，確保一定拍得到
+    const L = (lvOf(S.lv).lessons || [])[S.n] || {}; const name = S.name || (profiles[cur] || {}).name || '';
+    const it = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, lv: S.lv, n: S.n, page: S.page, title: `第 ${S.n + 1} 課・${L.title || ''}`, date: new Date().toLocaleString('zh-TW', {hour12: false}), img: out.toDataURL('image/jpeg', .82)};
+    await snapTx('readwrite', s3 => s3.put(it)); popCard(aImg('📸'), `存到 ${name} 的作品集了！`);
+  } catch (e) { console.error('snap', e); popCard(aImg('🤔'), '拍照失敗，請再按一次'); } finally { btn.disabled = false; } }
+$('#rSnap') && ($('#rSnap').onclick = takeSnap);
+async function renderSnaps() { const box = $('#snapBox'); if (!box) return; const name = (profiles[cur] || {}).name;
+  let all = []; try { all = (await snapTx('readonly', s3 => s3.getAll())) || []; } catch (e) {}
+  const mine = all.filter(x => x.name === name).sort((a, b) => b.id.localeCompare(a.id));
+  box.innerHTML = mine.length ? mine.map(x => `<button class="snapc" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy"><b>${esc(x.title)}</b><small>${esc(x.date)}</small></button>`).join('') : '<div class="empty">還沒有作品。上課時按上方的 📷 相機按鈕，就會把那一頁存到這裡。</div>';
+  box.onclick = e => { const b = e.target.closest('.snapc'); if (!b) return; const x = mine.find(y => y.id === b.dataset.id); if (!x) return;
+    dlg(`<h3>${esc(x.title)}</h3><p style="color:var(--soft)">${esc(x.date)}</p><img src="${x.img}" style="width:100%;border-radius:14px;margin:8px 0;border:1px solid var(--line)" alt=""><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn pri" href="${x.img}" download="${esc(x.name)}-${esc(x.title).replace(/[\\/:*?"<>|・ ]+/g, '-')}.jpg">⬇︎ 下載</a><button class="btn" id="snapDel">刪除</button><button class="btn ghost" data-close>關閉</button></div>`);
+    $('#snapDel').onclick = async () => { if (!confirm('確定刪除這張作品？')) return; await snapTx('readwrite', s3 => s3.delete(x.id)); closeDlg(); renderSnaps(); }; }; }
 function renderRecords() {
   const pf = profiles[cur]; const rs = records.filter(r => r.name === pf.name).slice().reverse();
-  $('#recWho').textContent = pf.name;
+  $('#recWho').textContent = pf.name; renderSnaps();
   $('#rec').innerHTML = rs.length ? rs.map(r => { const lv = lvOf(r.lv); const L = lv.lessons[r.n] || {};
     return `<div class="rc">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : '<span></span>'}<div><b>${esc(lv.name)} 第 ${r.n + 1} 課・${esc(L.title || '')}</b><div class="m">${esc(r.date)}・⭐ ${r.stars || 0}${r.stk && r.stk.length ? '・貼紙 ' + r.stk.length : ''}</div>
     <div class="sc">${Object.entries(r.sc || {}).map(([k, v]) => `<span>${esc(k)} ${'★'.repeat(v)}${'☆'.repeat(5 - v)}</span>`).join('')}</div>${r.test != null ? `<div class="m">小考 ${r.test} 分</div>` : ''}${r.hw ? `<div class="m">作業：${esc(r.hw)}</div>` : ''}${r.cm ? `<div class="cm">「${esc(r.cm)}」</div>` : ''}</div><span></span></div>`; }).join('')

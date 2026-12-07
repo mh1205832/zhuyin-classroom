@@ -38,7 +38,9 @@
   function play(sym) {
     timers.forEach(clearTimeout); timers = []; G().stopSpeech && G().stopSpeech();
     const SY = Games.data(); const d = SY[sym]; if (!d) return;
-    const ws = d.words.slice(0, 3); const say = t => G().speak && G().speak(t); const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
+    const ws = d.words.slice(0, 3); const say = t => { try { G().speak && G().speak(t); } catch (e) {} setTimeout(() => { try { const ss = window.speechSynthesis; const zy = window.__unlockA && !window.__unlockA.paused && !window.__unlockA.ended; if (!zy && ss && !ss.speaking && !ss.pending && $('#vidOv.on')) { ss.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = .8; ss.speak(u); } } catch (e) {} }, 700); }; const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
+    /* 在點擊當下先解鎖聲音（iOS 之後在計時器裡發聲會被擋） */
+    try { const ss = window.speechSynthesis; if (ss) { ss.resume(); const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; ss.speak(u0); } if (window.__unlockA) { const pr = window.__unlockA.play(); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
     const o = overlay(); const ci = Object.keys(SY).indexOf(sym);
     o.innerHTML = `<button class="vo-x" aria-label="關閉">✕</button><div class="vo-st" style="--c:${COL[ci % COL.length]}"><div class="vo-bg">${[...'✨⭐🎈🌈💫🎵'].map((x, i) => `<span style="left:${8 + i * 15}%;animation-delay:${i * .7}s">${x}</span>`).join('')}</div><div class="vo-sc"></div><div class="vo-bar"><i></i></div>${window.Dou ? Dou.svg('wave', 'vo-dou') : '<svg class="vo-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div>`;
     o.querySelector('.vo-x').onclick = stop;

@@ -107,8 +107,18 @@ function mapCurve(p) { if (p.length < 2) return ''; let d = `M${p[0][0].toFixed(
   for (let i = 0; i < p.length - 1; i++) { const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
     d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(0)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(0)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(0)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(0)} ${p2[0].toFixed(0)} ${p2[1].toFixed(0)}`; }
   const l = p[p.length - 1]; return d + ` L${l[0].toFixed(0)} ${(l[1] + 150).toFixed(0)}`; }
+const MAPTHEME = ['meadow', 'beach', 'forest', 'candy', 'meadow', 'beach'];
+const MAPSW = {meadow: [230, 230, 170, 200, 130, 110, 170, 300, 240, 120, 130, 260], beach: [230, 190, 110, 100, 95, 140, 170, 110, 250, 150, 200, 260], forest: [230, 230, 170, 200, 130, 110, 170, 300, 240, 120, 130, 260], candy: [200, 200, 200, 200, 130, 110, 170, 300, 240, 120, 130, 260]};
+function mapSprites(p, units, rnd, px) { const S = window.MAPSPR || {}; let h = ''; const placed = [];
+  for (let u = 0; u < units; u++) { const th = MAPTHEME[u % MAPTHEME.length]; const sp = S[th] || S.meadow; if (!sp) continue; const ws = MAPSW[th] || MAPSW.meadow; const y0 = u * UH; let tries = 0, n = 0;
+    while (n < 17 && tries++ < 260) { const i = Math.floor(rnd() * sp.length); const w = ws[i] * (.85 + rnd() * .3), hh = w * sp[i][2] / sp[i][1]; const y = y0 + 330 + rnd() * (UH - 400); const cx = px(y); const side = rnd() < .5 ? -1 : 1; let x = cx + side * (200 + w / 2 + rnd() * 160); if (x - w / 2 < 14 || x + w / 2 > 986) x = cx - side * (200 + w / 2 + rnd() * 120); if (x - w / 2 < 14 || x + w / 2 > 986) continue;
+      if (Math.abs(x - cx) < 150 + w / 2) continue; if (y < y0 + 330 && x < 520) continue;
+      if (placed.some(q => Math.abs(q[0] - x) < (q[2] + w) / 2 * .8 && Math.abs(q[1] - y) < (q[3] + hh) / 2 * .8)) continue; placed.push([x, y, w, hh, y]); n++;
+      h += `<image href="${sp[i][0]}" x="${(x - w / 2).toFixed(0)}" y="${(y - hh / 2).toFixed(0)}" width="${w.toFixed(0)}" height="${hh.toFixed(0)}" data-y="${y.toFixed(0)}"/>`; } }
+  return h; }
 function mapDecoSVG(p, units) { let s = 1234567; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
   const px = y => { let i = 0; while (i < p.length - 2 && p[i + 1][1] < y) i++; const a = p[i], b = p[i + 1], t = Math.max(0, Math.min(1, (y - a[1]) / (b[1] - a[1]))); return a[0] + (b[0] - a[0]) * t; };
+  if (window.MAPSPR) return mapSprites(p, units, rnd, px);
   const tone = ['#CFE8B4', '#EBDDB0', '#BFE3CF', '#D9CCF2', '#C6E2F5', '#F6CDB8'], dark = ['#B5DB93', '#E3CF9A', '#A6D6BC', '#C7B6EC', '#AED5EF', '#F0BA9E'];
   const F = (x, y, k, c) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-16" r="11" fill="${c}"/><circle cx="15" cy="-5" r="11" fill="${c}"/><circle cx="-15" cy="-5" r="11" fill="${c}"/><circle cx="9" cy="12" r="11" fill="${c}"/><circle cx="-9" cy="12" r="11" fill="${c}"/><circle r="9" fill="#FFF3B8"/></g>`;
   const T = (x, y, c, c2) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="62" rx="52" ry="9" fill="#000" opacity=".05"/><rect x="-7" y="18" width="14" height="46" rx="7" fill="#D9BFA3"/><circle cx="0" cy="-6" r="46" fill="${c}"/><circle cx="-16" cy="-22" r="14" fill="#fff" opacity=".28"/></g>`;

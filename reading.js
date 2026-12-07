@@ -237,7 +237,7 @@ window.ENC = (function () {
   ];
   const LEVELS = [
     {key: 'k', name: 'Kindergarten', zh: '幼稚園 K', color: '#FF8A3D', lessons: K},
-    {key: 'sb', lab: 'Bk', name: 'Storybooks · Grade 2 level', zh: '二年級故事書', color: '#E8734A', lessons: SB},
+    {key: 'sb', lab: 'Story', name: 'Storybooks · Grade 2 level', zh: '二年級故事書', color: '#E8734A', lessons: SB},
     {key: 'g1', name: 'Grade 1', zh: '一年級', color: '#3DBE8B', lessons: G1},
     {key: 'g2', name: 'Grade 2', zh: '二年級', color: '#4F8CFF', lessons: G2},
     {key: 'g3', name: 'Grade 3', zh: '三年級', color: '#9B6BFF', lessons: G3},
@@ -334,14 +334,14 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     box = box || $('#vcBox'); if (!box) return;
     if (cur < 0) return hub(box);
     const set = SETS[cur];
-    box.innerHTML = `<div class="vc-bar"><button class="vc-back">← 全部分類</button><h3>${esc(set[0])}</h3></div>
+    box.innerHTML = `<div class="vc-bar"><button class="vc-back">← 返回</button><h3>${esc(set[0])}</h3></div>
       <div class="vc-act"><button class="vc-m" data-v="cards" aria-pressed="${view === 'cards'}">認詞</button><button class="vc-m" data-v="quiz" aria-pressed="${view === 'quiz'}">小測驗</button></div><div id="vcIn" class="vc-in">載入中…</div>`;
     $('.vc-back', box).onclick = () => { cur = -1; sfx('pop'); render(box); };
     $$('.vc-m', box).forEach(b => b.onclick = () => { view = b.dataset.v; sfx('pop'); render(box); });
     load(set[1]).then(() => view === 'cards' ? cards($('#vcIn', box), set) : quiz($('#vcIn', box), set));
   }
   function hub(box) {
-    box.innerHTML = '<p class="vc-hint">點一個主題，看圖學詞語、聽發音，還可以玩小測驗。</p>' + GROUPS.map(([gn, col, names]) =>
+    box.innerHTML = GROUPS.map(([gn, col, names]) =>
       `<section class="vc-sec" style="--gc:${col}"><h3>${esc(gn)}</h3><div class="vc-tiles">${names.map(n => { const i = idxOf(n); return i < 0 ? '' : `<button class="vc-tile" data-i="${i}"><span class="vc-cv"><img alt="" draggable="false"></span><b>${esc(n)}</b></button>`; }).join('')}</div></section>`).join('');
     $$('.vc-tile', box).forEach(b => b.onclick = () => { cur = +b.dataset.i; sfx('pop'); window.scrollTo && window.scrollTo(0, 0); render(box); });
     /* 封面圖：背景慢慢載入，載好一個顯示一個 */
@@ -409,7 +409,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     box = box || $('#rdBox'); if (!box) return;
     const k = kid();
     box.innerHTML = `<div class="rd-seg"><button data-m="books" aria-pressed="${mode === 'books'}">${em('📚', 'em s')} 中文繪本</button><button data-m="vocab" aria-pressed="${mode === 'vocab'}">${em('🖼️', 'em s')} 圖卡認詞</button><button data-m="en" aria-pressed="${mode === 'en'}">${em('🔤', 'em s')} English Reading</button>
-      <span class="sp"></span><button class="rd-name" title="改主角名字">${k.emo} 主角：<b>${esc(k.name)}</b> ✏️</button></div><div id="rdIn"></div>`;
+      <span class="sp"></span><button class="rd-name${mode === 'books' ? ' show' : ''}" title="改主角名字">${k.emo} 主角：<b>${esc(k.name)}</b> ✏️</button></div><div id="rdIn"></div>`;
     $$('.rd-seg [data-m]', box).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set('rd_mode', mode); sfx('pop'); renderHub(box); });
     $('.rd-name', box).onclick = () => { const n = prompt('故事主角的名字（會出現在每一本繪本裡）', k.name); if (n && n.trim()) { LS.set('rd_name_' + (who().name || k.key), n.trim().slice(0, 12)); renderHub(box); } };
     if (mode === 'vocab' && window.Vocab) { $('#rdIn', box).innerHTML = '<div id="vcBox"></div>'; Vocab.render($('#vcBox', box)); } else mode === 'en' ? enHub($('#rdIn', box)) : booksHub($('#rdIn', box));
@@ -454,12 +454,12 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
     function draw() {
       const pg = b.pages[p]; const act = pg.act; const need = act && solved[p] == null; const pn = (() => { let n = pg.art || p + 1; if (act && solved[p] != null) { const o = act.opts && act.opts[solved[p]]; n = (o && o.img) || act.after || n; } return n; })();
-      o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button><b>${esc(plain(b.title, k))}</b><span class="sp"></span><span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
+      o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button><b>${esc(plain(b.title, k))}</b><span class="sp"></span>${(id === 'elf' || id === 'elf2') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
       <div class="rd-page"><div class="rd-art ${b.theme === 'night' ? 'dark' : ''}"><img class="rd-pic" src="${art(b.id + '-p' + pn, 'art/books/' + b.id + '-p' + pn + '.webp')}" alt="" onerror="this.remove()"><div class="rd-scene">${[...pg.s.matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu)].map((m, i) => `<span style="--d:${i * .15}s">${em(m[0], 'em sc')}</span>`).join('')}</div>
         ${pg.nokid ? '' : (window.BOOKART['pose-' + k.key + '-' + pg.pose] ? `<img class="rd-av pose pv${(p * 3 + (pg.pose || '').length) % 4}" src="${window.BOOKART['pose-' + k.key + '-' + pg.pose]}" alt="">` : `<img class="rd-av" src="${art('kid-' + k.key, 'art/books/kid-' + k.key + '.webp')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-av e',textContent:'${k.emo}'}))">`)}${act && act.type === 'choice' ? '' : '<div class="rd-act"></div>'}</div>
         <div class="rd-txt"><p class="rd-line">${ruby(pg.t, k)}</p><div class="rd-branch">${act && act.type === 'choice' && solved[p] != null ? `<p class="rd-line">${ruby(act.opts[solved[p]].t, k)}</p>` : ''}</div>${act && act.type === 'choice' ? '<div class="rd-act ch"></div>' : ''}
         <div class="rd-ctl"><button class="rd-prev" ${p ? '' : 'disabled'} aria-label="上一頁">◀</button><button class="rd-say">🔊 唸給我聽</button><button class="rd-next ${need ? 'wait' : ''}" aria-label="下一頁">${p === pages - 1 ? '🎉' : '▶'}</button></div></div></div>`;
-      $('.rd-x', o).onclick = closeOv;
+      $('.rd-x', o).onclick = closeOv; const rn0 = $('.elf-rn', o); if (rn0) rn0.onclick = () => askElf(() => { closeOv(); openBook(id); }, true);
       $('.rd-prev', o).onclick = () => { if (p) { p--; sfx('flip'); draw(); } };
       $('.rd-next', o).onclick = () => { if (b.pages[p].act && solved[p] == null) { sfx('boing'); $('.rd-act', o).classList.add('nudge'); setTimeout(() => $('.rd-act', o) && $('.rd-act', o).classList.remove('nudge'), 600); return; } if (p < pages - 1) { p++; sfx('flip'); draw(); autoRead(); } else finish(); };
       $('.rd-say', o).onclick = () => readPage();
@@ -509,12 +509,14 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     const E = window.ENC; if (!E) { box.textContent = 'Loading…'; return; }
     const k = kid(); let lv = LS.get('en_lv_' + (who().name || k.key), k.lv); const L = E.LEVELS.find(x => x.key === lv) || E.LEVELS[0];
     const pr = enProg()[L.key] || {}; const nx = L.lessons.findIndex((_, i) => !pr[i]);
+    const shelf = L.key === 'sb' ? `<div class="sb-shelf">${L.lessons.map((ls, i) => { const st = pr[i] || 0; const cv = window.SBCOV && SBCOV[i]; return `<button class="sb-book ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" data-g="${esc(ls.genre)}"><span class="sb-cv">${cv ? `<img src="${cv}" alt="">` : `<span class="sb-ph"><b>${esc(ls.t)}</b></span>`}${st ? `<i class="sb-st">${'★'.repeat(st)}</i>` : ''}</span><span class="sb-t">${esc(ls.t)}</span><small>${esc(ls.genre)}</small></button>`; }).join('')}</div>` : '';
+    if (L.key === 'sb' && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 1); sc.onload = () => { if (window.SBCOV && box.isConnected && box.querySelector('.sb-shelf')) enHub(box); }; document.head.appendChild(sc); }
     box.innerHTML = `<div class="en-lv">${E.LEVELS.map(x => `<button data-k="${x.key}" style="--c:${x.color}" aria-pressed="${x.key === L.key}"><b>${x.lab || (x.key === 'k' ? 'K' : x.key.slice(1))}</b><small>${x.zh}</small></button>`).join('')}</div>
       <div class="en-hd" style="--c:${L.color}"><h3>${L.name}</h3><span>${Object.keys(pr).length} / ${L.lessons.length} lessons</span><div class="en-bar"><i style="width:${Object.keys(pr).length / L.lessons.length * 100}%"></i></div></div>
-      <div class="en-path">${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(ls.t)}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
+      ${shelf || ''}<div class="en-path" ${shelf ? 'hidden' : ''}>${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(ls.t)}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
     $$('.en-lv button', box).forEach(b => b.onclick = () => { LS.set('en_lv_' + (who().name || k.key), b.dataset.k); sfx('pop'); enHub(box); });
-    $$('.en-stone', box).forEach(b => b.onclick = () => { sfx('card'); openLesson(L, +b.dataset.i); });
-    const n = $('.en-stone.next', box); if (n) setTimeout(() => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .85) window.scrollBy({top: r.top - innerHeight * .5, behavior: 'smooth'}); }, 200);
+    $$('.en-stone, .sb-book', box).forEach(b => b.onclick = () => { sfx('card'); openLesson(L, +b.dataset.i); });
+    const n = $('.en-stone.next, .sb-book.next', box); if (n) setTimeout(() => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .85) window.scrollBy({top: r.top - innerHeight * .5, behavior: 'smooth'}); }, 200);
   }
   /* 拆字成 tiles（grapheme → 發音 key） */
   const GR = ['tch', 'igh', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'nk', 'qu', 'ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'oo', 'ar', 'or', 'er', 'ir', 'ur', 'ou', 'oi', 'oy', 'aw', 'au', 'll', 'ss', 'ff', 'zz', 'ed'];
@@ -537,10 +539,10 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
     return out;
   }
   function openLesson(L, idx) {
-    const ls = L.lessons[idx]; const o = ov('en'); o.style.setProperty('--c', L.color);
+    let ls = L.lessons[idx]; if (/^elf2?$/.test(ls.book)) { if (!LS.get('elfname', null)) return askElf(() => openLesson(L, idx)); ls = JSON.parse(JSON.stringify(ls).replace(/Pip/g, elfN().en.replace(/["\\]/g, ''))); } const o = ov('en'); o.style.setProperty('--c', L.color);
     const steps = ls.abc ? ['Meet', 'Match', 'Find'] : ls.text ? ['Words', 'Read', 'Quiz'] : ['Sound', 'Blend', 'Heart', 'Read', 'Quiz'];
     let st = 0, score = 0, total = 0;
-    const shell = (inner) => { o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>${esc(ls.t)}</b><span class="sp"></span><span class="en-steps">${steps.map((s, i) => `<i class="${i === st ? 'on' : i < st ? 'dn' : ''}">${s}</i>`).join('')}</span></div><div class="en-body">${inner}</div>`; $('.rd-x', o).onclick = closeOv; return $('.en-body', o); };
+    const shell = (inner) => { o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>${esc(ls.t)}</b><span class="sp"></span>${/^elf2?$/.test(ls.book || '') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="en-steps">${steps.map((s, i) => `<i class="${i === st ? 'on' : i < st ? 'dn' : ''}">${s}</i>`).join('')}</span></div><div class="en-body">${inner}</div>`; $('.rd-x', o).onclick = closeOv; const rn = $('.elf-rn', o); if (rn) rn.onclick = () => askElf(() => { closeOv(); openLesson(L, idx); }, true); return $('.en-body', o); };
     const nextBtn = (body, lbl) => { const b = document.createElement('button'); b.className = 'en-next'; b.textContent = lbl || 'Next ▶'; b.onclick = () => { sfx('pop'); st++; st < steps.length ? run() : finish(); }; body.appendChild(b); return b; };
     function run() { stop(); const s = steps[st]; ({Meet: sMeet, Match: sMatch, Find: sFind, Sound: sSound, Blend: sBlend, Heart: sHeart, Read: ls.pages ? sBook : ls.text ? sPassage : sStory, Quiz: sQuiz, Words: sVocab})[s](); }
     /* --- ABC --- */
@@ -590,7 +592,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
         nextBtn(body, i < pgs.length - 1 ? 'Next page ▶' : 'Quiz time ▶').onclick = () => { sfx('flip'); if (++i < pgs.length) one(); else { st++; run(); } }; }; one(); }
     function sVocab() { const body = shell(`<h3 class="en-q">Words to know</h3><div class="en-vocab">${ls.vocab.map(([w, d]) => `<button><b>${esc(w)}</b><span>${esc(d)}</span></button>`).join('')}</div>`);
       $$('.en-vocab button', body).forEach((b, j) => b.onclick = () => { clearTimeout(window.__vt); sayEn(ls.vocab[j][0], .75); window.__vt = setTimeout(() => sayEn(ls.vocab[j][1], .82), 1800); b.classList.add('seen'); }); nextBtn(body, 'Start reading ▶'); }
-    function sBook() { let i = 0; const PG = /^elf2?$/.test(ls.book) ? ls.pages.map(elfEn) : ls.pages; const last = PG.length - 1; const go = () => pack(ls.book).then(() => draw()); if (/^elf2?$/.test(ls.book)) askElf(go); else go();
+    function sBook() { let i = 0; const PG = ls.pages; const last = PG.length - 1; const go = () => pack(ls.book).then(() => draw()); go();
       function draw() { const img = window.BOOKART[ls.book + '-p' + (i + 1)];
         const body = shell(`<div class="en-passage" style="text-align:center"><div style="font-size:13px;opacity:.6;margin-bottom:4px">${i + 1} / ${last + 1}</div>${img ? `<img src="${img}" alt="" style="display:block;width:min(100%,400px);margin:0 auto 10px;border-radius:18px;background:#fff">` : ''}<div class="para" style="justify-content:center"><p style="font-size:22px;line-height:1.6">${wordsHTML(PG[i])}</p></div><div class="en-btns" style="justify-content:center"><button class="pv" ${i ? '' : 'disabled'}>◀</button><button class="hr">🔊 Read to me</button><button class="nx">${i < last ? '▶' : 'Quiz time ▶'}</button></div><p class="hint">Tap any word to hear it.</p></div>`);
         bindWords(body); const say = () => karaoke($('p', body), PG[i], .8);

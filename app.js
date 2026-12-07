@@ -33,7 +33,7 @@ let progress = LS.get('progress', {});
 let records = LS.get('records', []);
 let homeLv = profiles[cur].lv;
 let sndOn = LS.get('snd', true);
-let sfxVol = LS.get('sfxVol', 80) / 100;
+let sfxVol = (v => v >= 5 && v <= 100 ? v : 80)(+LS.get('sfxVol', 80)) / 100; // 0% 或壞掉的數值一律回到 80%，避免整堂課沒聲音
 
 function theme(lv) {
   document.body.classList.toggle('adult', !!lv.adult);
@@ -179,16 +179,23 @@ $('#editProfiles').onclick = () => {
 let ac, bus = null;
 document.addEventListener('pointerdown', () => { try { if (ac && ac.state !== 'running') ac.resume(); } catch (e) {} }, true); // iPhone 播過語音後音效會被暫停，點一下就叫醒
 /* iPhone 靜音鍵打開時，網頁音效（Web Audio）會沒聲音：改成「播放」模式，再用一段無聲音檔解鎖 */
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+const ZY_RESUME = (() => { try { const r = JSON.parse(sessionStorage.getItem('zyResume') || 'null'); sessionStorage.removeItem('zyResume'); return r; } catch (e) { return null; } })();
+try { if (navigator.audioSession) navigator.audioSession.type = ZY_RESUME ? 'play-and-record' : 'playback'; } catch (e) {}
+// iPhone：要開鏡頭前，先把所有正在播的聲音停掉、關掉音效引擎，聲音系統才切得過去
+function releaseAudio() { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('audio,video').forEach(m => { if (!m.srcObject) try { m.pause(); } catch (e) {} }); try { if (zyAud) zyAud.pause(); } catch (e) {} try { if (window.__unlockA) __unlockA.pause(); } catch (e) {} try { if (ac) ac.close(); } catch (e) {} ac = null; bus = null; }
 // iPhone：audioSession 設成 playback（為了靜音鍵也有聲音）時，開鏡頭／麥克風會出現 InvalidStateError。
 // 所以每次要開鏡頭、麥克風或錄音之前先切成 play-and-record，全部關掉後再切回 playback。
 try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !navigator.mediaDevices.__zyWrap) {
   const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = async c => { try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-    try { return await gum(c); } catch (e) { if (e && e.name === 'InvalidStateError') { try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (x) {} await new Promise(r => setTimeout(r, 300)); return await gum(c); } throw e; } };
+    try { return await gum(c); } catch (e) { if (!e || e.name !== 'InvalidStateError') throw e;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      releaseAudio(); try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (x) {} await sleep(800);
+      try { return await gum(c); } catch (e2) { if (!e2 || e2.name !== 'InvalidStateError') throw e2; }
+      try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (x) {} await sleep(800); return await gum(c); } };
   navigator.mediaDevices.__zyWrap = 1; } } catch (e) {}
 window.zyAudioIdle = () => { try { if (navigator.audioSession && !(window.localStream && localStream.active)) navigator.audioSession.type = 'playback'; } catch (e) {} };
-let unlocked = false; document.addEventListener('pointerdown', () => { if (unlocked) return; unlocked = true; try { const a = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAADgAABm0ALCwsLCwsLDw8PDw8PDxNTU1NTU1NXV1dXV1dXW1tbW1tbW19fX19fX19jo6Ojo6Ojp6enp6enp6erq6urq6urr6+vr6+vr7Pz8/Pz8/P39/f39/f3+/v7+/v7+//////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDaQAAAAAAAAZtL+ircQAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='); a.volume = 0.01; a.play().catch(() => {}); } catch (e) {} }, true);
+let unlocked = false; document.addEventListener('pointerdown', () => { if (unlocked) return; unlocked = true; try { const a = window.__unlockA = new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAADgAABm0ALCwsLCwsLDw8PDw8PDxNTU1NTU1NXV1dXV1dXW1tbW1tbW19fX19fX19jo6Ojo6Ojp6enp6enp6erq6urq6urr6+vr6+vr7Pz8/Pz8/P39/f39/f3+/v7+/v7+//////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDaQAAAAAAAAZtL+ircQAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='); a.volume = 0.01; a.play().catch(() => {}); } catch (e) {} try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} if (window.__pendSay) { const t = __pendSay; window.__pendSay = null; setTimeout(() => speak(t), 300); } $('#tapSnd') && $('#tapSnd').remove(); }, true);
 function A() { if (ac && ac.state === 'closed') { ac = null; bus = null; } ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} } return ac; }
 // iPhone（尤其加到主畫面的 web app）：音效的 AudioContext 常被系統「暫停／中斷」（播語音、切 App、開麥克風後），
 // 而且只能在使用者點擊當下喚醒。所以每次點擊都檢查：沒在跑就喚醒＋播一格無聲；喚醒不了就整個重建。
@@ -242,8 +249,8 @@ function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSyn
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 let spkT = 0;
 const SYMV = new Set('玻坡摸佛得特訥勒哥科喝雞七西知吃詩日資疵思衣烏迂啊喔鵝耶哀欸凹歐安恩骯嗡兒'); function isSymSay(t) { const c = [...String(t).replace(/[\s，、→]/g, '')]; return c.length > 0 && c.length <= 3 && c.every(x => SYMV.has(x)); }
-let zyAud = null; function playZy(t, el) { const cs = [...String(t).replace(/[\s，、→]/g, '')]; if (!window.ZYA || !cs.every(c => ZYA[c])) return false; try { if (window.speechSynthesis) speechSynthesis.cancel(); if (zyAud) zyAud.pause(); let i = 0; if (el) el.classList.add('speaking'); const nx = () => { if (i >= cs.length) { if (el) el.classList.remove('speaking'); return; } const a = zyAud = new Audio(ZYA[cs[i++]]); a.volume = sfxVol; a.onended = () => setTimeout(nx, 180); a.onerror = () => { if (el) el.classList.remove('speaking'); speak2(t, el); }; a.play().catch(() => { if (el) el.classList.remove('speaking'); speak2(t, el); }); }; nx(); return true; } catch (e) { return false; } }
-function speak(t, el) { if (window.USE_ZYA && sndOn && t && isSymSay(t) && playZy(t, el)) return; if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
+let zyAud = null; function playZy(t, el) { const cs = [...String(t).replace(/[\s，、→]/g, '')]; if (!window.ZYA || !cs.every(c => ZYA[c])) return false; try { if (window.speechSynthesis) speechSynthesis.cancel(); if (zyAud) zyAud.pause(); let i = 0; if (el) el.classList.add('speaking'); const nx = () => { if (i >= cs.length) { if (el) el.classList.remove('speaking'); return; } const a = zyAud = (window.__unlockA || new Audio()); a.loop = false; a.src = ZYA[cs[i++]]; a.volume = sfxVol; a.onended = () => setTimeout(nx, 180); a.onerror = () => { if (el) el.classList.remove('speaking'); speak2(t, el); }; a.play().catch(() => { if (el) el.classList.remove('speaking'); speak2(t, el); }); }; nx(); return true; } catch (e) { return false; } }
+function speak(t, el) { if (sfxVol < .05 && !speak.warned) { speak.warned = 1; try { popCard(aImg('🔇'), '「音效朗讀」音量是 0%，往右拉就有聲音'); } catch (e) {} } if (window.USE_ZYA && sndOn && t && isSymSay(t) && playZy(t, el)) return; if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
 function speak2(t, el) { try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
   u.rate = isSymSay(t) ? .5 : .82; if (isSymSay(t)) { u.text = [...t.replace(/[\s，、→]/g, '')].join('，'); u.pitch = 1.05; } u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); } catch (e) {} }
 
@@ -271,7 +278,7 @@ const isT = () => S.role === 'teacher' || S.role === 'solo';
 const PRAISE = [['好棒！', '👍', 1], ['太厲害了！', '🏆', 1], ['答對了！', '✅', 1], ['好聰明！', '💡', 1], ['寫得真漂亮！', '✏️', 1], ['很專心！', '🌟', 1], ['加油加油！', '🔥', 0], ['再試一次', '🙌', 0]];
 const PRAISE_EN = {'好棒！': 'Great job!', '太厲害了！': 'Awesome!', '答對了！': 'Correct!', '好聰明！': 'So smart!', '寫得真漂亮！': 'Beautiful writing!', '很專心！': 'Great focus!', '加油加油！': 'You can do it!', '再試一次': 'Try again'};
 
-function enterRoom(o) {
+function enterRoom(o) { window.__lastRoom = {...o};
   Object.assign(S, {role: o.role, room: o.room || '', name: o.name || profiles[cur].name, page: 0, ps: {}, ink: {}, stars: 0, stk: [], test: null, hw: ''});
   $('#home').classList.add('hide'); $('#room').classList.remove('hide');
   $$('.tonly').forEach(e => e.classList.toggle('hide', !isT()));
@@ -401,7 +408,7 @@ function drawItem(it) {
 function drawInk() { syncGifs(); ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 1280, 800); items().forEach(drawItem); Object.values(live).forEach(it => it.page === S.page && drawItem(it));
   if (selItem && items().includes(selItem)) { const b = boxOf(selItem); ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#3D8BFD'; ctx.lineWidth = 2; ctx.strokeRect(b[0] - 8, b[1] - 8, b[2] - b[0] + 16, b[3] - b[1] + 16); ctx.restore(); } }
 const canDraw = () => !(S.role === 'student' && S.lock);
-function setTool(t) { S.tool = t; $$('#tbar [data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.classList.toggle('pass', t === 'hand');
+function setTool(t) { S.tool = t; if (t !== 'eraser') erRing(null); $$('#tbar [data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.classList.toggle('pass', t === 'hand');
   cv.style.cursor = t === 'eraser' ? 'grab' : t === 'move' ? 'move' : t === 'text' ? 'text' : 'crosshair'; $('#stampPop') && $('#stampPop').classList.toggle('hide', t !== 'stamp'); }
 $('#swatches').innerHTML = COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${c === S.color}" aria-label="顏色"></button>`).join('');
 $('#swatches').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.color = b.dataset.c; $$('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); if (S.tool === 'hand' || S.tool === 'eraser') setTool('pen'); };
@@ -409,7 +416,13 @@ const FS = [32, 48, 64, 88], FSN = ['小', '中', '大', '特大'];
 $('#fsBtn').onclick = () => { S.fs = FS[(FS.indexOf(S.fs) + 1) % FS.length]; $('#fsBtn').textContent = '字 ' + FSN[FS.indexOf(S.fs)]; const e = document.querySelector('.ink-txt'); if (e) e.style.fontSize = S.fs + 'px'; };
 $('#fsBtn').onmousedown = e => e.preventDefault();
 if (document.fonts) document.fonts.ready.then(drawInk);
-$('#sizeBtn').onclick = () => { S.size = (S.size + 1) % 3; $('#sizeDot').setAttribute('r', [2.5, 4.5, 7][S.size]); };
+$('#sizeBtn').onclick = () => { S.size = (S.size + 1) % 3; $('#sizeDot').setAttribute('r', [2.5, 4.5, 7][S.size]); if (S.tool === 'eraser') { const r = cv.getBoundingClientRect(); erRing({clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, flash: 1}); } };
+// 橡皮擦：畫面上顯示一個跟橡皮擦一樣大的圓圈，換大小時看得出來
+function erRing(e) { let g = $('#erRing'); if (S.tool !== 'eraser' || !e) { if (g) g.style.display = 'none'; return; }
+  if (!g) { document.body.insertAdjacentHTML('beforeend', '<div id="erRing" style="position:fixed;pointer-events:none;z-index:60;border:2.5px dashed #e8590c;background:rgba(255,255,255,.35);border-radius:50%;transform:translate(-50%,-50%);display:none"></div>'); g = $('#erRing'); }
+  const rc = cv.getBoundingClientRect(), d = ER[S.size] * 2 * rc.width / 1280; g.style.width = g.style.height = d + 'px'; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; g.style.display = 'block';
+  clearTimeout(erRing.t); if (e.flash) erRing.t = setTimeout(() => { g.style.display = 'none'; }, 900); }
+cv.addEventListener('pointerleave', () => { const g = $('#erRing'); if (g) g.style.display = 'none'; });
 $('#tbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 document.body.insertAdjacentHTML('beforeend', `<div id="stampPop" class="hide"><div class="sp-h">點選貼圖，再點白板貼上；用「移動」工具可以拖曳</div><input id="spQ" type="search" placeholder="搜尋動態貼圖：拍手、恐龍、cat…" autocomplete="off"><div id="spGrid"></div></div>`);
 function stampGrid() { const q = $('#spQ').value; const g = window.GIFS ? GIFS.search(q).slice(0, q ? 60 : 36) : [];
@@ -439,7 +452,7 @@ cv.addEventListener('pointerdown', e => {
   drawing = {id: myId + Date.now(), by: myId, k: S.tool, c: S.color, w: SIZES[S.size], p: [p], page: S.page};
   live[drawing.id] = drawing; try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawInk();
 });
-cv.addEventListener('pointermove', e => { if (!drawing || e.pointerId !== drawPid) return; const p = pt(e);
+cv.addEventListener('pointermove', e => { erRing(e); if (!drawing || e.pointerId !== drawPid) return; const p = pt(e);
   if (drawing.erase) return eraseAt(p);
   if (drawing.move) { const it = drawing.move; it.x = p[0] - drawing.dx; it.y = p[1] - drawing.dy; drawing.moved = true; showSel(); const now = Date.now(); if (now - lastSend > 50) { lastSend = now; net({t: 'mv', page: S.page, id: it.id, x: it.x, y: it.y}); } return; }
   if (drawing.k === 'pen' || drawing.k === 'hl') { const l = drawing.p[drawing.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) drawing.p.push(p); } else drawing.p[1] = p;
@@ -462,7 +475,8 @@ function hitItem(p) { const list = items();
     if (it.k === 'text') { ctx.save(); ctx.font = `700 ${it.sz}px "LXGW WenKai TC", "Noto Sans TC", serif`; const lines = String(it.t).split('\n'); const w = Math.max(...lines.map(l => ctx.measureText(l).width)); ctx.restore();
       if (p[0] > it.x - 12 && p[0] < it.x + w + 12 && p[1] > it.y - 12 && p[1] < it.y + lines.length * it.sz * 1.3 + 12) return it; } }
   return null; }
-function eraseAt(p) { const r = 14 + S.size * 10; applyErase(S.page, p, r, isT() ? null : myId); net({t: 'er', page: S.page, p, r, by: isT() ? null : myId}); }
+const ER = [10, 22, 40];
+function eraseAt(p) { const r = ER[S.size]; applyErase(S.page, p, r, isT() ? null : myId); net({t: 'er', page: S.page, p, r, by: isT() ? null : myId}); }
 function applyErase(page, p, r, onlyBy) {
   const list = S.ink[page] || []; const out = []; let changed = false;
   for (const it of list) {
@@ -599,7 +613,7 @@ function onMsg(m) {
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
     case 'act': applyAct(m.page, m.a, false); break;
-    case 'say': speak(m.x); break;
+    case 'say': if (!unlocked && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) { window.__pendSay = m.x; if (!$('#tapSnd')) document.body.insertAdjacentHTML('beforeend', '<button id="tapSnd" class="btn pri" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;font-size:20px;padding:12px 22px">🔊 點一下聽聲音</button>'); } else speak(m.x); break;
     case 'live': live[m.it.id] = m.it; if (m.it.page === S.page) drawInk(); break;
     case 'ink': delete live[m.it.id]; addItem(m.it, false, m.page); break;
     case 'del': delItems(m.page, m.ids); break;
@@ -654,6 +668,9 @@ async function setMedia(mic, cam) { if (S.role === 'solo') return; // 自學模�
       const msg = n === 'NotAllowedError' || n === 'SecurityError' ? (ios ? '鏡頭／麥克風被拒絕了：請到 iPhone「設定 → Safari（或 Chrome）→ 相機、麥克風」改成「允許」，再重新整理' : '鏡頭／麥克風被拒絕了：請點網址列左邊的鎖頭，把相機和麥克風改成「允許」，再重新整理')
         : n === 'NotFoundError' || n === 'OverconstrainedError' ? '找不到鏡頭或麥克風' : n === 'NotReadableError' ? '鏡頭正被其他 App（例如 FaceTime、LINE）使用中，請先關掉那個 App' : '沒辦法打開鏡頭（' + (n || '未知原因') + '）';
       if (cam && mic) { try { ns = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); popCard(aImg('🎤'), '鏡頭打不開，先只開麥克風'); cam = false; } catch (e2) { ns = null; } }
+      if (!ns && n === 'InvalidStateError' && window.__lastRoom) { MED.mic = MED.cam = false; mediaUI();
+        dlg(`<h3>再按一下就好！</h3><p>iPhone 的聲音系統卡住了，重新開一次教室就能打開鏡頭和麥克風。</p><button class="btn pri" id="zyReopen" style="font-size:20px;padding:12px 24px">🔄 重新打開鏡頭</button>`);
+        $('#zyReopen').onclick = () => { try { sessionStorage.setItem('zyResume', JSON.stringify({o: window.__lastRoom, page: S.page, mic: !!mic, cam: !!(cam || n === 'InvalidStateError'), lv: S.lv, n: S.n})); } catch (x) {} location.reload(); }; return; }
       if (!ns) { MED.mic = MED.cam = false; dlg(`<h3>鏡頭／麥克風打不開</h3><p>${msg}</p><button class="btn pri" data-close>知道了</button>`); mediaUI(); conns.filter(c => c.open).forEach(c => callPeer(c.peer)); return; } }
   }
   if (ses !== NETSES || $('#room').classList.contains('hide')) { if (ns) ns.getTracks().forEach(t => t.stop()); return; }
@@ -775,6 +792,8 @@ if (P.get('room')) {
   enterRoom({role, room: P.get('room').replace(/[^A-Za-z0-9]/g, '').slice(0, 12), name: (P.get('name') || '學生').slice(0, 20), lv, n: Math.min(39, Math.max(0, +P.get('n') || 0))});
   if (role === 'teacher') $('#tLink').textContent = '學生連結';
 } else if (ROLE && LS.get('rooms', null)) afterLogin(); else { ROLE = ''; showLogin(); }
+// 從「重新打開鏡頭」回來：直接回到同一間教室、同一頁，然後開鏡頭和麥克風
+if (ZY_RESUME && ZY_RESUME.o && ROLE) setTimeout(() => { try { const o = {...ZY_RESUME.o, lv: ZY_RESUME.lv || ZY_RESUME.o.lv, n: ZY_RESUME.n != null ? ZY_RESUME.n : ZY_RESUME.o.n, page: ZY_RESUME.page || 0}; window.__medAsked = 1; enterRoom(o); setTimeout(() => setMedia(ZY_RESUME.mic !== false, !!ZY_RESUME.cam).then(() => { if (MED.mic && $('#medOn')) closeDlg(); }), 900); } catch (e) {} }, 400);
 /* 手機橫向：把翻頁、復原、清除搬到左邊一列 */
 (function () { const mq = window.matchMedia('(orientation:landscape) and (max-height:520px)'); let L = null;
   const big = () => { let b = $('#bigBtn'); if (!b) { const t = document.createElement('button'); t.className = 'tb'; t.id = 'bigBtn'; t.title = '放大畫布'; t.innerHTML = '<svg class="ico"><use href="#i-full"/></svg><span class="bt">放大</span>'; t.onclick = () => { const on = !document.body.classList.contains('focus'); setFocus(on); LS.set('big', on); }; b = t; } return b; };

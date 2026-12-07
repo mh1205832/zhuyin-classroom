@@ -662,7 +662,7 @@ $('#chatF').onsubmit = e => { e.preventDefault(); const x = $('#chatI').value.tr
 
 /* ================= 連線（PeerJS：免登入點對點） ================= */
 let peer = null, conns = [], localStream = null;
-function setConn(t, on) { const c = $('#conn'); c.textContent = t; c.classList.toggle('on', !!on); }
+function setConn(t, on) { const c = $('#conn'); c.textContent = t + (S.room ? '・教室 ' + S.room.slice(-4) : ''); c.classList.toggle('on', !!on); }
 function net(m) { if (window.__out) window.__out.push(JSON.parse(JSON.stringify(m))); conns.forEach(c => { try { c.open && c.send(m); } catch (e) {} }); }
 function snapshot() { return {t: 'state', lv: S.lv, n: S.n, page: S.page, ps: S.ps, ink: S.ink, stars: S.stars, stk: S.stk, follow: S.follow, lock: S.lock, lockClick: S.lockClick, timerEnd: S.timerEnd, nozy: document.body.classList.contains('nozy')}; }
 let NETSES = 0; const CALLS = {};
@@ -794,7 +794,8 @@ function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (
 
 /* ================= 固定教室（每位學生一間） ================= */
 const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}];
-const rIdx = name => { const i = ROSTER.findIndex(r => r.name === name); return i >= 0 ? i : Math.min(cur, 2); };
+const RALIAS = {'Evelyn': 0, 'evelyn': 0, '妹妹': 0, 'Wade': 1, 'wade': 1, '哥哥': 1, 'Logan': 2, 'Darnell': 3, 'Evie': 4, 'Evie 麻糬': 4, '麻糬': 4};
+const rIdx = name => { const i = ROSTER.findIndex(r => r.name === name); if (i >= 0) return i; if (RALIAS[name] != null) return RALIAS[name]; return Math.min(cur, 2); };
 function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ''; }
 async function unlockRooms(u, p, role) { try {
   const enc = new TextEncoder(); const raw = Uint8Array.from(atob(AUTH.rooms[role]), c => c.charCodeAt(0));

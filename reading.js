@@ -426,7 +426,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
       const th = THEME[b.theme] || THEME.river;
       return `<button class="rd-book" data-id="${b.id}" style="--a:${th[0]};--b:${th[1]}"><div class="rd-cv"><img src="${art(b.id + '-cover', 'art/books/' + b.id + '-cover.webp')}" alt="" onerror="this.remove()">${em(b.cover, 'em big')}${window.BOOKART['kid-' + k.key] ? `<img class="rd-kid i" src="${window.BOOKART['kid-' + k.key]}" alt="">` : `<span class="rd-kid">${k.emo}</span>`}</div>
         <div class="rd-bt"><span class="rd-tag">${b.tag}</span>${done[b.id] ? '<span class="rd-done">⭐ 讀完了</span>' : ''}<h4>${esc(plain(b.title, k))}</h4></div></button>`; }).join('') + '</div>';
-    pack('covers').then(ok => { if (!ok) return; $$('.rd-book', box).forEach(b => { const u = window.BOOKART[b.dataset.id + '-cover']; if (!u) return; let im = b.querySelector('.rd-cv > img'); if (!im) { im = document.createElement('img'); im.alt = ''; b.querySelector('.rd-cv').prepend(im); } im.src = u; }); });
+    Promise.all([pack('covers'), pack('covers2')]).then(oks => { if (!oks[0] && !oks[1]) return; $$('.rd-book', box).forEach(b => { const u = window.BOOKART[b.dataset.id + '-cover']; if (!u) return; let im = b.querySelector('.rd-cv > img'); if (!im) { im = document.createElement('img'); im.alt = ''; b.querySelector('.rd-cv').prepend(im); } im.src = u; }); });
     $$('.rd-book', box).forEach(b => b.onclick = () => { sfx('card'); openBook(b.dataset.id); });
   }
   function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } o.className = 'on ' + (cls || ''); document.body.classList.add('rd-open'); return o; }

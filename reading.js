@@ -219,7 +219,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
   const pic = code => code && window.IM ? `<img class="epic" src="${IM(code)}" alt="" draggable="false" onerror="this.style.display='none'">` : '';
   /* ---------- 語音 ---------- */
   let enVoice = null;
-  const pickEn = () => { try { const vs = speechSynthesis.getVoices(); const pref = ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Ava', 'Allison']; enVoice = pref.map(p => vs.find(v => v.name.includes(p) && /^en/i.test(v.lang))).find(Boolean) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; } catch (e) {} };
+  const pickEn = () => { try { const vs = speechSynthesis.getVoices().filter(v => /^en[-_](US|GB|AU)/i.test(v.lang)); const bad = /Fred|Albert|Bad|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Junior|Kathy|Organ|Princess|Ralph|Trinoids|Whisper|Wobble|Zarvox|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Superstar|Jester|Daniel|Alex/i; const sc = v => { let n = 0; if (/premium/i.test(v.name)) n += 50; if (/enhanced/i.test(v.name)) n += 40; if (/Samantha|Ava|Allison|Susan|Zoe|Nicky|Aria|Jenny|Karen|Moira|Tessa|Serena/i.test(v.name)) n += 25; if (/Google US English/i.test(v.name)) n += 15; if (/^en[-_]US/i.test(v.lang)) n += 5; if (bad.test(v.name)) n -= 100; return n; }; enVoice = vs.slice().sort((x, y) => sc(y) - sc(x))[0] || null; } catch (e) {} };
   if (window.speechSynthesis) { pickEn(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickEn); }
   let aud = null;
   const stop = () => { try { speechSynthesis.cancel(); } catch (e) {} try { if (aud) aud.pause(); } catch (e) {} };

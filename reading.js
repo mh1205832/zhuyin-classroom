@@ -438,7 +438,7 @@ window.ENA={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2
   /* ================= English ================= */
   const enProg = () => LS.get('en_prog_' + (who().name || 'kid'), {});
   const enSave = pr => LS.set('en_prog_' + (who().name || 'kid'), pr);
-  function loadAbcPics() { if (window.ABCPIC || window.__abcLd) return; window.__abcLd = 1; const s = document.createElement('script'); s.src = 'abcpics.js?v=' + (window.ARTV || 1); s.onload = () => { const t = document.createElement('script'); t.src = 'abcpics2.js?v=' + (window.ARTV || 1); document.head.appendChild(t); }; document.head.appendChild(s); }
+  function loadAbcPics() { if (window.ABCPIC || window.__abcLd) return; window.__abcLd = 1; const s = document.createElement('script'); s.src = 'abcpics.js?v=' + (window.ARTV || 1); s.onload = () => { const t = document.createElement('script'); t.src = 'abcpics2.js?v=' + (window.ARTV || 1); t.onload = () => { const u = document.createElement('script'); u.src = 'abcpics3.js?v=' + (window.ARTV || 1); document.head.appendChild(u); }; document.head.appendChild(t); }; document.head.appendChild(s); }
   function enHub(box) {
     loadAbcPics();
     const E = window.ENC; if (!E) { box.textContent = 'Loading…'; return; }

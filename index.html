@@ -14,7 +14,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=62">
+<link rel="stylesheet" href="slides.css?v=64">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -701,6 +701,51 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 .go-end h2{color:var(--acc)}
 .go-stars span.on{text-shadow:0 0 18px #FFC63A,0 4px 0 #D79D12}
 @media (orientation:landscape) and (max-height:520px){.go-end{padding:12px 18px}.go-end h2{font-size:22px;margin:4px 0 10px}}
+
+.solo-only{display:none!important}body.is-solo:not(.is-teacher) .solo-only{display:inline-flex!important}
+
+/* ---- v64 兒童課程地圖（遊戲關卡風） ---- */
+#grid.is-map{display:flex;flex-direction:column;gap:18px}
+.mapu{position:relative;height:clamp(300px,44vw,470px);border-radius:32px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 36px rgba(0,0,0,.10);isolation:isolate}
+.mapu .map-bg,.mapu .map-path{position:absolute;inset:0;width:100%;height:100%}
+.map-path path{stroke-dasharray:1 46;stroke-width:26}
+.map-sign{position:absolute;left:16px;top:14px;z-index:4;background:#fff;border-radius:18px;padding:8px 14px 9px;box-shadow:0 5px 0 rgba(0,0,0,.12);max-width:46%}
+.map-sign small{display:block;font-size:13px;color:#8a7f73;font-weight:700}.map-sign b{display:block;font-size:clamp(15px,1.8vw,20px);line-height:1.25;color:#22263A}.map-sign span{color:#FFB400;font-size:15px;letter-spacing:1px}
+.stone{position:absolute;z-index:3;transform:translate(-50%,-50%);width:clamp(66px,8.6vw,104px);aspect-ratio:1.25;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stone::before{content:"";position:absolute;inset:18% 0 0;border-radius:50%;background:#E4E2FF;box-shadow:0 8px 0 #B9B4F2,0 14px 16px rgba(0,0,0,.18)}
+.stone::after{content:"";position:absolute;inset:0 6% 26%;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#4C93FF,#1E63E9);box-shadow:inset 0 -6px 0 rgba(0,0,0,.14)}
+.stone .stn{position:absolute;inset:0 0 26%;z-index:2;display:grid;place-items:center;color:#fff;font:900 clamp(22px,3vw,36px)/1 Fredoka,'Noto Sans TC',sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.stone:active{transform:translate(-50%,-46%)}
+.stone.future::after{background:radial-gradient(ellipse at 50% 38%,#D9DDF5,#BCC3E6)}.stone.future .stn{color:#8C93B8;text-shadow:none}
+.stone.done::after{background:radial-gradient(ellipse at 50% 38%,#4C93FF,#1E63E9)}
+.stone .sstar{position:absolute;right:2%;top:-10%;z-index:3;font-size:clamp(22px,2.8vw,34px);color:#FFC53D;text-shadow:0 2px 0 #E69A00,0 0 0 #fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));animation:zyStar 2.4s ease-in-out infinite}
+@keyframes zyStar{50%{transform:rotate(12deg) scale(1.08)}}
+.stone.next::after{content:"";top:auto;right:6%;padding:0;font-size:0;color:transparent;background:radial-gradient(ellipse at 50% 38%,#2E7BFF,#0B4FD6);animation:zyPulse 1.6s ease-in-out infinite}
+.stone::after,.stone::before{top:auto;right:auto;padding:0;font-size:0}.stone::after{inset:0 6% 26%!important}.stone::before{inset:18% 0 0!important}
+@keyframes zyPulse{50%{box-shadow:inset 0 -6px 0 rgba(0,0,0,.14),0 0 0 10px rgba(255,255,255,.55)}}
+.stone .sme{position:absolute;left:50%;bottom:92%;z-index:4;width:clamp(54px,6.6vw,80px);aspect-ratio:1;transform:translateX(-50%);background:#fff;border-radius:50%;border:4px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.2);animation:zyBob 1.8s ease-in-out infinite}
+.stone .sme::after{content:"";position:absolute;left:50%;top:94%;border:9px solid transparent;border-top-color:#fff;transform:translateX(-50%)}
+.stone .sme svg{width:100%;height:100%;border-radius:50%;background:#FFF3C4}
+@keyframes zyBob{50%{transform:translate(-50%,-8px)}}
+.stone .swip{position:absolute;left:50%;top:-14%;transform:translateX(-50%);z-index:4;white-space:nowrap;background:#FF922B;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:9px}
+.stone .stt{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:10px;z-index:4;white-space:nowrap;background:rgba(255,255,255,.92);color:#22263A;font-size:clamp(12px,1.35vw,15px);font-weight:800;padding:3px 10px;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.08);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.stone.future .stt{opacity:.75}
+.mapc{position:absolute;z-index:2;width:clamp(50px,6.4vw,82px);transform:translate(-50%,-50%);pointer-events:none;animation:zyIdle 3.2s ease-in-out infinite}
+.mapc .zc{width:100%;height:auto;display:block}
+@keyframes zyIdle{0%,100%{transform:translate(-50%,-50%) rotate(-3deg)}50%{transform:translate(-50%,-56%) rotate(3deg)}}
+.zc-wave{transform-origin:22px 50px;animation:zyWave .9s ease-in-out infinite alternate}@keyframes zyWave{to{transform:rotate(-24deg)}}
+.zc-eye{animation:zyBlink 4.5s infinite;transform-origin:50px 44px}@keyframes zyBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (orientation:landscape) and (max-height:520px){.mapu{height:330px}.map-sign{padding:5px 10px}.map-sign b{font-size:14px}.stone .stt{font-size:11px;margin-top:6px}}
+@media (max-width:600px){.mapu{height:360px}.stone{width:62px}.stone .stt{max-width:96px;font-size:11px}.mapc{width:46px}.map-sign{max-width:60%}}
+/* 導覽列：每個分頁一隻注音小精靈 */
+.nav .zcn{width:30px;height:34px;margin:-6px 4px -6px -4px;flex:none}
+.nav .zcn{display:inline-block;overflow:visible}.nav .zcn svg.zc{width:30px!important;height:34px!important;max-width:none;display:block}
+.hero .art .heroc{position:absolute;width:clamp(70px,9vw,120px);pointer-events:none;animation:zyIdle 3s ease-in-out infinite}
+.hero .art{position:relative}
+
+/* ---- v64 手機／平板觸控修正 ---- */
+@media (max-width:600px){#rGoLive span{display:none}#rGoLive{padding:0 8px!important}#rFull{display:none!important}.rbar{gap:2px!important;overflow-x:auto;scrollbar-width:none}.rbar::-webkit-scrollbar{display:none}.rbar>*{flex:none}}
+@media (pointer:coarse){.sw{min-width:34px;min-height:34px}input[type=range]{height:30px}#sfxVol{min-width:110px}.tb{min-width:42px;min-height:42px}}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -712,7 +757,7 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
     <div class="stars"><img id="starImg" alt=""><span id="starN">0</span></div>
     <button class="rb" id="rZy" aria-pressed="true" title="顯示注音／拼音">ㄅ</button>
     <button class="rb live-only" id="rHand" title="舉手"><svg class="ico"><use href="#i-hand"/></svg></button>
-    <button class="rb live-only" id="rCam" title="開鏡頭／麥克風" aria-label="開鏡頭和麥克風"><svg class="ico"><use href="#i-cam"/></svg></button><button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
+    <button class="rb solo-only" id="rGoLive" title="改成線上課（可開鏡頭）" style="width:auto;padding:0 10px;gap:4px;background:#e8590c;color:#fff;font-weight:800"><svg class="ico"><use href="#i-cam"/></svg><span>線上課</span></button><button class="rb live-only" id="rCam" title="開鏡頭／麥克風" aria-label="開鏡頭和麥克風"><svg class="ico"><use href="#i-cam"/></svg></button><button class="rb" id="rSnd" aria-pressed="true" title="音效"><svg class="ico"><use href="#i-snd"/></svg></button>
     <button class="rb" id="rDoc" title="上傳教材（PDF／圖片）"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg></button>
     <button class="rb" id="rPrint" title="列印練字單（PDF）"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg></button>
     <button class="rb" id="rFull" title="全螢幕"><svg class="ico"><use href="#i-full"/></svg></button>
@@ -811,20 +856,21 @@ body.focus .rmain{grid-template-columns:minmax(0,1fr)!important;padding:4px}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=62"></script>
-<script src="scenes.js?v=62"></script>
+<script src="lessons.js?v=64"></script>
+<script src="scenes.js?v=64"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=62"></script>
-<script src="print.js?v=62"></script>
-<script src="mouth.js?v=62"></script>
-<script src="gifs.js?v=62"></script>
-<script src="slides.js?v=62"></script>
-<script src="dou.js?v=62"></script>
-<script src="gicons.js?v=62"></script>
-<script src="games.js?v=62"></script>
-<script src="videos.js?v=62"></script>
-<script src="evie-practice.js?v=62"></script>
-<script src="app.js?v=62"></script>
+<script src="writer.js?v=64"></script>
+<script src="print.js?v=64"></script>
+<script src="mouth.js?v=64"></script>
+<script src="gifs.js?v=64"></script>
+<script src="slides.js?v=64"></script>
+<script src="dou.js?v=64"></script>
+<script src="gicons.js?v=64"></script>
+<script src="games.js?v=64"></script>
+<script src="videos.js?v=64"></script>
+<script src="evie-practice.js?v=64"></script>
+<script src="zychar.js?v=64"></script>
+<script src="app.js?v=64"></script>
 </body>
 </html>

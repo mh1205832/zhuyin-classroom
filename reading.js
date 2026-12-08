@@ -461,7 +461,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   let mode = LS.get('rd_mode', 'books');
   function renderHub(box) {
     box = box || $('#rdBox'); if (!box) return;
-    box.classList.add('magic'); box.dataset.mode = mode;
+    box.classList.add('magic'); try { window.scrollTo(0, 0); } catch (e) {} box.dataset.mode = mode;
     if (mode === 'en') { box.innerHTML = '<div class="lib-top"><button class="lib-btn lib-back">← 回圖書館</button></div><div id="rdIn"></div>'; $('.lib-back', box).onclick = () => { mode = 'books'; LS.set('rd_mode', mode); sfx('pop'); renderHub(box); }; enHub($('#rdIn', box)); return; }
     box.innerHTML = '<div id="rdIn"></div>'; booksHub($('#rdIn', box));
     if (!renderHub.ld) { renderHub.ld = 1; Promise.all(['kids', ...(window.BOOKS || []).map(b => b.id + '-c')].map(pack)).then(r => { if (r.some(Boolean) && !$('#rdOv.on') && $('#rdBox') && mode !== 'en') renderHub(); }); }

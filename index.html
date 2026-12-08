@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=209">
+<link rel="stylesheet" href="slides.css?v=210">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -368,7 +368,6 @@ body.is-teacher #accJoinRoom{display:flex!important}
     <div class="sec-h" style="margin-top:22px"><h2>📸 作品集</h2><span class="sp"></span><span style="color:var(--soft)">上課時按上方的相機按鈕，就會把那一頁存到這裡</span></div>
     <div class="snapgrid" id="snapBox"></div>
   </section>
-  <footer>插圖：Microsoft Fluent Emoji（MIT 授權）、ChatGPT 繪製插畫。筆順：教育部《國字標準字體筆順學習網》。注音依教育部標準自動標注，少數多音字請老師留意。</footer>
 </div>
 
 <!-- ============ DIALOGS ============ -->
@@ -1545,6 +1544,17 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 }
 .hb-cv b{background-image:radial-gradient(circle at 30% 20%,#fff6 0,#fff0 55%),linear-gradient(180deg,#fff3 0,#0002 100%)!important;color:#fff!important;text-shadow:0 2px 4px #0006,0 0 2px #0005;font-family:inherit!important;font-weight:900;font-size:clamp(16px,15cqw,30px)!important;border:6px solid #fff8;box-sizing:border-box}
 .stp{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px}.stp-bk{position:relative;width:min(260px,42vh);aspect-ratio:3/4;border:0;border-radius:6px 16px 16px 6px;overflow:hidden;background:linear-gradient(160deg,#f5c97a,#e58a8a);box-shadow:0 14px 26px -8px #0007,inset 5px 0 8px #0004;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.stp-bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stp-bk b{position:relative;color:#fff;font-size:26px;text-shadow:0 2px 4px #0007;padding:12px;text-align:center}.stp p{font-size:20px;font-weight:700;color:#6b4a2a;margin:0}
+.stp-bk{transform-origin:left center;transition:transform .65s cubic-bezier(.3,.9,.4,1),box-shadow .65s}.stp-bk.opening{transform:perspective(900px) rotateY(-62deg) scale(1.18);box-shadow:-26px 20px 36px -10px #0006}
+
+/* v210：手機上課——面板鈕移到畫面下方（大顆好按）；閱讀館頂部分類鈕放大、書不被切 */
+@media(max-width:900px) and (min-height:521px){body:not(.is-solo):not(.ctl-open) #room #rCtl{position:fixed!important;left:50%;transform:translateX(-50%);bottom:calc(var(--tbh,64px) + 12px);z-index:60;height:54px!important;min-width:180px;padding:0 30px!important;border-radius:27px!important;font-size:19px!important;background:#ff8a3d!important;color:#fff!important;box-shadow:0 6px 16px #0004;justify-content:center}body:not(.is-solo) #room #rCtl .ico{width:24px;height:24px}}
+@media(max-height:520px){body:not(.is-solo) #room #rCtl{min-height:44px;padding:0 16px!important;font-size:16px!important}}
+@media (orientation:landscape) and (max-height:520px){
+#rdBox.magic .cat-bar{top:calc(8px + env(safe-area-inset-top))!important;gap:10px!important}
+#rdBox.magic .cat-bar button{min-height:46px!important;padding:6px 18px!important;font-size:17px!important}
+#rdBox.magic{padding-top:60px!important;height:calc(100vh - 20px)!important;height:calc(100dvh - 20px)!important}
+#rdBox.magic .fl-bk{width:max(84px,calc((100vh - 270px)*.74))!important;width:max(84px,calc((100dvh - 270px)*.74))!important}
+}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1660,33 +1670,32 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 </svg>
 
 <script>window.AUTH={"salt": "fe9d35bbeee6ed028a8f36e576486546", "iter": 200000, "acc": [{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}, {"h": "67c8c2454d2cd9ea925301ad26116436b0d61947d6629c3a4fe2d2af3654e0bc", "r": "momo"}], "rooms": {"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "GfVmBm7KqMZRJ1vsc6UqGSiLxkVWDx7M8IVDDQlmZahK318v1pyAGpKkl4sgxP+pie/WmYGlUCyC0IfWbZ7fwPJ5EPDTCfipz8wiHZkmFz3wJ0BCbPlzbIyBg7EoRurXkZcZayVWx/DyoPBjpp8=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF", "momo": "kHmH1xcAuf1YOTYgUKrfL6KZzX/u8GHjt5FBc5v/Uvmxr1PRcy4rcB11fz0sHLW2vU+mCMWbvy03dnosyKk="}};</script>
-<script src="lessons.js?v=209"></script>
-<script src="scenes.js?v=209"></script>
+<script src="lessons.js?v=210"></script>
+<script src="scenes.js?v=210"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=209"></script>
-<script src="print.js?v=209"></script>
-<script src="mouth.js?v=209"></script>
-<script src="gifs.js?v=209"></script>
-<script src="slides.js?v=209"></script>
-<script src="dou.js?v=209"></script>
-<script src="gicons.js?v=209"></script>
-<script src="games.js?v=209"></script>
-<script src="phrases.js?v=209"></script>
-<script src="videos.js?v=209"></script>
-<script src="evie-practice.js?v=209"></script>
-<script src="mapart.js?v=209"></script>
-<script src="zychar.js?v=209"></script>
+<script src="writer.js?v=210"></script>
+<script src="print.js?v=210"></script>
+<script src="mouth.js?v=210"></script>
+<script src="gifs.js?v=210"></script>
+<script src="slides.js?v=210"></script>
+<script src="dou.js?v=210"></script>
+<script src="gicons.js?v=210"></script>
+<script src="games.js?v=210"></script>
+<script src="phrases.js?v=210"></script>
+<script src="videos.js?v=210"></script>
+<script src="evie-practice.js?v=210"></script>
+<script src="mapart.js?v=210"></script>
+<script src="zychar.js?v=210"></script>
 <script>window.MOMO_ART=[3];</script>
-<script src="reading.js?v=209"></script>
-<script src="zyaudio.js?v=209"></script>
-<script src="mapspr.js?v=209"></script>
-<script src="mapspr2.js?v=209"></script>
-<script src="mapspr3.js?v=209"></script>
-<script src="app.js?v=209"></script>
-<script src="adultui.js?v=209"></script>
-<script src="cloud.js?v=209"></script>
+<script src="reading.js?v=210"></script>
+<script src="zyaudio.js?v=210"></script>
+<script src="mapspr.js?v=210"></script>
+<script src="mapspr2.js?v=210"></script>
+<script src="mapspr3.js?v=210"></script>
+<script src="app.js?v=210"></script>
+<script src="adultui.js?v=210"></script>
+<script>(function(){var tb=document.getElementById('tbar');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
+<script src="cloud.js?v=210"></script>
 </body>
 </html>
-
-.stp-bk{transform-origin:left center;transition:transform .65s cubic-bezier(.3,.9,.4,1),box-shadow .65s}.stp-bk.opening{transform:perspective(900px) rotateY(-62deg) scale(1.18);box-shadow:-26px 20px 36px -10px #0006}

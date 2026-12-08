@@ -3,7 +3,7 @@
 <head>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Huninn&family=Mochiy+Pop+One&family=Iansui&family=Cherry+Bomb+One&family=Chocolate+Classical+Sans&family=Hachi+Maru+Pop&family=LXGW+WenKai+TC:wght@700&family=Potta+One&family=Yuji+Mai&family=Kaisei+Decol:wght@700&family=Rampart+One&family=Zen+Kurenaido&family=Reggae+One&family=DotGothic16&family=Fredoka:wght@700&family=Chewy&family=Baloo+2:wght@800&family=Sniglet:wght@800&family=Bubblegum+Sans&family=Gochi+Hand&family=Pacifico&family=Lilita+One&family=Shantell+Sans:wght@700&family=Grandstander:wght@800&family=Caveat+Brush&family=Patrick+Hand&family=Luckiest+Guy&family=Kalam:wght@700&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=211">
+<link rel="stylesheet" href="slides.css?v=213">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1555,6 +1555,8 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 #rdBox.magic{padding-top:60px!important;height:calc(100vh - 20px)!important;height:calc(100dvh - 20px)!important}
 #rdBox.magic .fl-bk{width:max(84px,calc((100vh - 270px)*.74))!important;width:max(84px,calc((100dvh - 270px)*.74))!important}
 }
+html.rd-lock,html.rd-lock body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1670,32 +1672,34 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 </svg>
 
 <script>window.AUTH={"salt": "fe9d35bbeee6ed028a8f36e576486546", "iter": 200000, "acc": [{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}, {"h": "67c8c2454d2cd9ea925301ad26116436b0d61947d6629c3a4fe2d2af3654e0bc", "r": "momo"}], "rooms": {"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "GfVmBm7KqMZRJ1vsc6UqGSiLxkVWDx7M8IVDDQlmZahK318v1pyAGpKkl4sgxP+pie/WmYGlUCyC0IfWbZ7fwPJ5EPDTCfipz8wiHZkmFz3wJ0BCbPlzbIyBg7EoRurXkZcZayVWx/DyoPBjpp8=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF", "momo": "kHmH1xcAuf1YOTYgUKrfL6KZzX/u8GHjt5FBc5v/Uvmxr1PRcy4rcB11fz0sHLW2vU+mCMWbvy03dnosyKk="}};</script>
-<script src="lessons.js?v=211"></script>
-<script src="scenes.js?v=211"></script>
+<script src="lessons.js?v=213"></script>
+<script src="scenes.js?v=213"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=211"></script>
-<script src="print.js?v=211"></script>
-<script src="mouth.js?v=211"></script>
-<script src="gifs.js?v=211"></script>
-<script src="slides.js?v=211"></script>
-<script src="dou.js?v=211"></script>
-<script src="gicons.js?v=211"></script>
-<script src="games.js?v=211"></script>
-<script src="phrases.js?v=211"></script>
-<script src="videos.js?v=211"></script>
-<script src="evie-practice.js?v=211"></script>
-<script src="mapart.js?v=211"></script>
-<script src="zychar.js?v=211"></script>
+<script src="writer.js?v=213"></script>
+<script src="print.js?v=213"></script>
+<script src="mouth.js?v=213"></script>
+<script src="gifs.js?v=213"></script>
+<script src="slides.js?v=213"></script>
+<script src="dou.js?v=213"></script>
+<script src="gicons.js?v=213"></script>
+<script src="games.js?v=213"></script>
+<script src="phrases.js?v=213"></script>
+<script src="videos.js?v=213"></script>
+<script src="evie-practice.js?v=213"></script>
+<script src="mapart.js?v=213"></script>
+<script src="zychar.js?v=213"></script>
 <script>window.MOMO_ART=[3];</script>
-<script src="reading.js?v=211"></script>
-<script src="zyaudio.js?v=211"></script>
-<script src="mapspr.js?v=211"></script>
-<script src="mapspr2.js?v=211"></script>
-<script src="mapspr3.js?v=211"></script>
-<script src="app.js?v=211"></script>
-<script src="adultui.js?v=211"></script>
+<script src="reading.js?v=213"></script>
+<script src="zyaudio.js?v=213"></script>
+<script src="mapspr.js?v=213"></script>
+<script src="mapspr2.js?v=213"></script>
+<script src="mapspr3.js?v=213"></script>
+<script src="app.js?v=213"></script>
+<script src="adultui.js?v=213"></script>
 <script>(function(){var tb=document.getElementById('tbar');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
-<script src="cloud.js?v=211"></script>
+<script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.offsetParent!==null),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>
+<script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(x){if(!/INPUT|TEXTAREA/.test(x.target.tagName))x.preventDefault()},{passive:false});document.addEventListener('selectstart',function(x){if(!/INPUT|TEXTAREA/.test((x.target.tagName||x.target.parentNode&&x.target.parentNode.tagName)||''))x.preventDefault()});document.addEventListener('touchmove',function(x){if(x.touches.length>1)x.preventDefault()},{passive:false})})();</script>
+<script src="cloud.js?v=213"></script>
 </body>
 </html>

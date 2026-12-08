@@ -517,12 +517,12 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     function loop(t) {
       if (!wrap.isConnected) return; const dt = Math.min(50, t - last) / 1000; last = t;
       if (!drag) { if (snap !== null) { f += (snap - f) * Math.min(1, dt * 9); if (Math.abs(snap - f) < .002) { f = snap; snap = null; pause = t + 2500; } }
-        else if (t > pause) { f += dt * .32; } else if (Math.abs(vel) > .01) { f += vel * dt; vel *= Math.pow(.02, dt); if (Math.abs(vel) < .3) { vel = 0; snap = Math.round(f); } } }
+        else if (t > pause) { f += dt * .07; } else if (Math.abs(vel) > .01) { f += vel * dt; vel *= Math.pow(.02, dt); if (Math.abs(vel) < .3) { vel = 0; snap = Math.round(f); } } }
       draw(t); requestAnimationFrame(loop); }
     const X = e => e.clientX;
     st.addEventListener('pointerdown', e => { drag = {x: X(e), f0: f, t: performance.now(), px: X(e), pt: performance.now()}; snap = null; vel = 0; moved = 0; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
     st.addEventListener('pointermove', e => { if (!drag) return; const sp = Math.max(60, BW * .5), dx = X(e) - drag.x; moved = Math.max(moved, Math.abs(dx)); f = drag.f0 - dx / sp; const now = performance.now(), dtt = (now - drag.pt) / 1000; if (dtt > .016) { vel = -(X(e) - drag.px) / sp / dtt; drag.px = X(e); drag.pt = now; } });
-    const up = e => { if (!drag) return; const wasTap = moved < 8; drag = null; if (wasTap) { let tg = null; try { tg = document.elementFromPoint(e.clientX, e.clientY); } catch (x) {} const el = (tg && tg.closest && tg.closest('.fl-bk')) || (e.target.closest && e.target.closest('.fl-bk')); if (el) { const k = +el.dataset.k, d = wr(k - f); if (Math.abs(d) < .5) { snap = null; const it = items[k]; sfx('pop'); pullBook(el, it, () => onOpen(it, k), it.gi); return; } snap = f + d; sfx('pop'); return; } } if (Math.abs(vel) > .6) { vel = Math.max(-6, Math.min(6, vel)); } else { vel = 0; snap = Math.round(f); } pause = performance.now() + 2500; };
+    const up = e => { if (!drag) return; const wasTap = moved < 8; drag = null; if (wasTap) { let tg = null; try { tg = document.elementFromPoint(e.clientX, e.clientY); } catch (x) {} const el = (tg && tg.closest && tg.closest('.fl-bk')) || (e.target.closest && e.target.closest('.fl-bk')); if (el) { const k = +el.dataset.k, d = wr(k - f); if (Math.abs(d) < .75) { snap = null; const it = items[k]; sfx('pop'); pullBook(el, it, () => onOpen(it, k), it.gi); return; } snap = f + d; sfx('pop'); return; } } if (Math.abs(vel) > .6) { vel = Math.max(-6, Math.min(6, vel)); } else { vel = 0; snap = Math.round(f); } pause = performance.now() + 2500; };
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
     requestAnimationFrame(loop);
     return wrap; }

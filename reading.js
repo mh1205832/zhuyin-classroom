@@ -557,8 +557,24 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     Promise.all([pack('covers'), pack('covers2'), pack('covers3')]).then(oks => { if (!oks.some(Boolean)) return; items.forEach(it => { if (it.lang === 'zh') { const u = window.BOOKART[it.id + '-cover']; if (u) it.cover = u; } }); $$('.bk-hb', box).forEach(b => { const it = items[+b.dataset.k]; const im = b.querySelector('.hb-cv img'); if (it && it.cover) { if (im) im.src = it.cover; else b.querySelector('.hb-cv').insertAdjacentHTML('afterbegin', `<img src="${it.cover}" alt="">`); } }); });
     if (SB && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 1); sc.onload = () => { if (window.SBCOV && box.isConnected && mode !== 'en' && $('.bk-lib', box)) renderHub(); }; document.head.appendChild(sc); }
   }
-  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } const hs = window.__rdClass ? document.getElementById('stage') : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : ''); if (!hs) document.body.classList.add('rd-open'); return o; }
-  function closeOv() { const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); renderHub(); }
+  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } const hs = window.__rdClass ? document.getElementById('stage') : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : '');
+    if (window.__rdClass && hs) {
+      // Keep classroom books physically inside the whiteboard, not as a viewport modal.
+      o.style.position = 'absolute';
+      o.style.inset = '0';
+      o.style.width = '1280px';
+      o.style.height = '800px';
+      o.style.zIndex = '3';
+      o.style.overflow = 'hidden';
+      document.body.classList.remove('rd-open');
+    } else {
+      o.style.removeProperty('position'); o.style.removeProperty('inset');
+      o.style.removeProperty('width'); o.style.removeProperty('height');
+      o.style.removeProperty('z-index'); o.style.removeProperty('overflow');
+      if (!hs) document.body.classList.add('rd-open');
+    }
+    return o; }
+  function closeOv() { const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; let lastInkPage = p; const solved = {};

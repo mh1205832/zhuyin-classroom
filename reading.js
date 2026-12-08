@@ -575,7 +575,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     }
     if (window.__rdClass) { document.body.classList.add('class-book-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} }
     return o; }
-  function closeOv() { const reader = document.getElementById('rdOv'); if (reader && reader._cleanup) { try { reader._cleanup(); } catch(e) {} reader._cleanup = null; } const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
+  function closeOv() { const inkCanvas = document.getElementById('ink'); if (inkCanvas) inkCanvas.classList.remove('rd-answer-taps'); const reader = document.getElementById('rdOv'); if (reader && reader._cleanup) { try { reader._cleanup(); } catch(e) {} reader._cleanup = null; } const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); o._act = null; o._go = null; let p = 0; let lastInkPage = p; let lastSentPage = null; const solved = {};
@@ -630,6 +630,11 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       $('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
       $('.rd-nm', o).forEach(r => r.onclick = () => { if (window.__rdClass) sfx('pop'); else sayZh(k.name); });
       if (act) drawAct(act);
+      // Reserve controls on interactive classroom story pages.
+      const answerActive = !!(window.__rdClass && act && solved[p] == null);
+      o.classList.toggle('rd-class-act', answerActive);
+      const inkCanvas = document.getElementById('ink');
+      if (inkCanvas && window.__rdClass) inkCanvas.classList.toggle('rd-answer-taps', answerActive);
       swipe($('.rd-page', o), d => d > 0 ? $('.rd-prev', o).click() : $('.rd-next', o).click());
       if (window.__rdClass) {
         requestAnimationFrame(fitMobileStoryText);
@@ -649,7 +654,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       textBox.style.setProperty('flex','0 0 auto','important');
       const pageHeight = page.clientHeight || 730;
       const frameSpace = 44; // page padding + illustration/text gap
-      const minArt = 160;
+      const minArt = o.classList.contains('rd-class-act') ? 110 : 160;
       const available = Math.max(300, pageHeight - frameSpace);
       let font = 42, actualTextHeight = 0;
       do {

@@ -654,7 +654,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       layer.setAttribute('aria-label', '完整故事文字');
       const storyHTML = $('.rd-line', o)?.innerHTML || '';
       const branchHTML = $('.rd-branch', o)?.innerHTML || '';
-      layer.innerHTML = '<div class="rd-fulltext-card"><header><b>' + esc(plain(b.title, k)) + '　' + (p + 1) + ' / ' + pages + '</b><button type="button" class="rd-fulltext-close">關閉 ✕</button></header><div class="rd-fulltext-copy">' + storyHTML + branchHTML + '</div></div>';
+      layer.innerHTML = '<div class="rd-fulltext-card"><header><b>' + esc(plain(b.title, k)) + '　' + (p + 1) + ' / ' + pages + '</b><button type="button" class="rd-fulltext-close">關閉 ✕</button></header><div class="rd-fulltext-copy"><p class="rd-line">' + storyHTML + '</p>' + branchHTML + '</div></div>';
       layer.onclick = e => { if (e.target === layer || e.target.closest('.rd-fulltext-close')) layer.remove(); };
       document.body.appendChild(layer);
       layer.querySelector('.rd-fulltext-close')?.focus();

@@ -578,7 +578,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
   function closeOv() { const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
-    const o = ov('book'); let p = 0; let lastInkPage = p; const solved = {};
+    const o = ov('book'); let p = 0; let lastInkPage = p; let lastSentPage = null; const solved = {};
     o.style.setProperty('--a', th[0]); o.style.setProperty('--b', th[1]);
     const pages = b.pages.length;
     function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
@@ -586,7 +586,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       const oldTextSheet = document.getElementById('rdTextSheet'); if (oldTextSheet) oldTextSheet.remove();
       if (window.__rdClass && p !== lastInkPage) { try { window.__rdClearBookInk && window.__rdClearBookInk(); } catch (e) {} }
       lastInkPage = p;
-      try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {}
+      if (lastSentPage !== p) { lastSentPage = p; try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {} }
       const pg = b.pages[p]; const act = pg.act; const need = act && solved[p] == null; const pn = (() => { let n = pg.art || p + 1; if (act && solved[p] != null) { const o = act.opts && act.opts[solved[p]]; n = (o && o.img) || act.after || n; } return n; })();
       o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button>${window.__rdClass ? '<button class="rd-back-class" type="button">回到教室教材</button>' : ''}<b>${esc(plain(b.title, k))}</b><span class="sp"></span>${(id === 'elf' || id === 'elf2') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
       <div class="rd-page"><div class="rd-art ${b.theme === 'night' ? 'dark' : ''}"><img class="rd-pic" src="${art(b.id + '-p' + pn, 'art/books/' + b.id + '-p' + pn + '.webp')}" alt="" onerror="this.remove()"><div class="rd-scene">${[...pg.s.matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu)].map((m, i) => `<span style="--d:${i * .15}s">${em(m[0], 'em sc')}</span>`).join('')}</div>
@@ -661,6 +661,34 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     }
     function readPage() { const ls = $$('.rd-txt .zc, .rd-txt .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = textOf(b.pages[p]); let i = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (i > 0 && ls[i - 1]) ls[i - 1].classList.remove('lit'); if (i >= ls.length) { clearInterval(readPage.t); return; } ls[i++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
     function autoRead() { if (!window.__rdClass && LS.get('rd_auto', true)) setTimeout(readPage, 450); }
+    // The same named tap is replayed on the peer so choices and egg taps agree.
+    function bookTap(kind, i) {
+      if (!window.__rdClass || window.__rdApply) return;
+      try { window.__rdActivity && window.__rdActivity({id: b.id, p, kind, i}); } catch (e) {}
+    }
+    function receiveBookTap(m) {
+      if (!m || !window.__rdClass || m.id !== b.id || !Number.isInteger(m.p) || m.p < 0 || m.p >= pages) return;
+      if (m.p !== p) { p = m.p; draw(); }
+      const n = +m.i;
+      if (!Number.isInteger(n) || n < 0 || n > 30) return;
+      let target = null;
+      if (m.kind === 'choice') target = $('.rd-opt', o)[n];
+      else if (m.kind === 'find') target = $('.rd-find button', o)[n];
+      else if (m.kind === 'count') target = $('.rd-count button', o)[n];
+      else if (m.kind === 'answer') target = $('.rd-opts button', o).find(el => +el.dataset.n === n);
+      if (target && !target.disabled) target.click();
+    }
+    function stableFindShuffle(items) {
+      if (!window.__rdClass) return shuf(items);
+      const a = items.slice(), key = b.id + ':' + p;
+      let seed = 2166136261;
+      for (let i = 0; i < key.length; i++) seed = Math.imul(seed ^ key.charCodeAt(i), 16777619) >>> 0;
+      for (let i = a.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
     function drawAct(a) {
       const box = $('.rd-act', o);
       if (a.type === 'choice') {
@@ -701,7 +729,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         }
       }
       if (!window.__rdClass) sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
-    Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._go = n => { if (n >= 0 && n < pages && n !== p) { p = n; draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); autoRead(); });
+    Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._act = receiveBookTap; const queued = window.__rdPendingActs || []; window.__rdPendingActs = []; queued.filter(m => m && m.id === b.id).forEach(receiveBookTap); o._go = n => { if (n >= 0 && n < pages && n !== p) { p = n; draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); autoRead(); });
   }
   function swipe(el, cb) { if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { if (e.target.closest('button,.zc,.rd-act')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx > 0 ? 1 : -1); }, {passive: true}); }
 

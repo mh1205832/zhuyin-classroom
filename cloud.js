@@ -1,0 +1,52 @@
+/* 雲端同步：學生進度依帳號存到 Firebase Realtime Database（sync/<學生編號>），換裝置登入會自動還原；老師端自動讀取所有學生進度。 */
+(function () {
+  const DB = 'https://zhuyin-classroom-sync-default-rtdb.firebaseio.com/sync';
+  const url = i => `${DB}/${i}.json`;
+  let pulled = '', lastKey = '', pushT = 0, tPoll = 0;
+  const nameNow = () => { try { return (GAPI.who() || {}).name || ''; } catch (e) { return ''; } };
+  const isStudent = () => ROLE && ROLE !== 'teacher';
+  const arr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+
+  function snap(name) {
+    const d = progSnap(name);
+    try { d.books = LS.get('books_done_' + name, {}); } catch (e) {}
+    d.t = Date.now(); return d;
+  }
+  async function push() {
+    const name = nameNow(); if (!isStudent() || !name || pulled !== ROLE + '|' + name) return;
+    try { await fetch(url(rIdx(name)), {method: 'PUT', body: JSON.stringify(snap(name))}); } catch (e) {}
+  }
+  function pushSoon() { clearTimeout(pushT); pushT = setTimeout(push, 1500); }
+
+  function mergeIn(name, d) {
+    if (!d) return;
+    let ch = false;
+    const pg = progress[name] || (progress[name] = {});
+    Object.entries(d.progress || {}).forEach(([lv, ls]) => { const m = pg[lv] || (pg[lv] = {}); Object.entries(ls || {}).forEach(([n, s]) => { if ((m[n] || 0) < s) { m[n] = s; ch = true; } }); });
+    const seen = new Set(records.map(r => [r.date, r.lv, r.n, r.name, r.t].join('|')));
+    arr(d.records).forEach(r => { const k = [r.date, r.lv, r.n, r.name, r.t].join('|'); if (!seen.has(k)) { records.push(r); seen.add(k); ch = true; } });
+    if (d.en) { const en = LS.get('en_prog_' + name, {}); Object.entries(d.en).forEach(([k, v]) => { const m = en[k] || (en[k] = {}); Object.entries(v || {}).forEach(([n, s]) => { if (m[n] == null) { m[n] = s; ch = true; } }); }); LS.set('en_prog_' + name, en); }
+    const e30 = arr(d.en30); if (e30.length) { const cur30 = LS.get('en30_' + name, []) || []; const ks = new Set(cur30.map(r => r.date + '|' + (r.stories || []).join('+'))); e30.forEach(r => { const k = r.date + '|' + arr(r.stories).join('+'); if (!ks.has(k)) { cur30.push(r); ks.add(k); ch = true; } }); LS.set('en30_' + name, cur30); }
+    if (d.books) { const b = LS.get('books_done_' + name, {}); Object.entries(d.books).forEach(([k, v]) => { if ((b[k] || 0) < v) { b[k] = v; ch = true; } }); LS.set('books_done_' + name, b); }
+    if (ch) { LS.set('progress', progress); LS.set('records', records); try { renderHome(); } catch (e) {} }
+  }
+  async function pull() {
+    const name = nameNow(); if (!isStudent() || !name) return;
+    const key = ROLE + '|' + name;
+    try { const r = await fetch(url(rIdx(name))); const d = r.ok ? await r.json() : null; mergeIn(name, d); pulled = key; push(); } catch (e) { pulled = key; }
+  }
+  async function teacherPull() {
+    try { const r = await fetch(DB + '.json'); const all = r.ok ? await r.json() : null; if (!all) return;
+      const T = tProgGet(); let ch = false;
+      Object.entries(all).forEach(([i, d]) => { if (d && (!T[i] || (T[i].t || 0) < (d.t || 0))) { d.records = arr(d.records); d.en30 = arr(d.en30); T[i] = d; ch = true; } });
+      if (ch) { LS.set('tprog', T); try { renderTeach(); } catch (e) {} } } catch (e) {}
+  }
+  setInterval(() => {
+    const key = ROLE + '|' + nameNow();
+    if (key !== lastKey) { lastKey = key; pulled = ''; if (ROLE === 'teacher') { teacherPull(); clearInterval(tPoll); tPoll = setInterval(teacherPull, 30000); } else { clearInterval(tPoll); if (isStudent()) pull(); } }
+  }, 2000);
+  setInterval(push, 60000);
+  const o = window.sendProg; window.sendProg = function () { try { o.apply(this, arguments); } catch (e) {} pushSoon(); };
+  window.addEventListener('pagehide', () => { try { push(); } catch (e) {} });
+  window.CLOUD = {push, pull, teacherPull};
+})();

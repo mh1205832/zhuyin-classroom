@@ -561,11 +561,13 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
   function closeOv() { try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
-    const o = ov('book'); let p = 0; const solved = {};
+    const o = ov('book'); let p = 0; let lastInkPage = p; const solved = {};
     o.style.setProperty('--a', th[0]); o.style.setProperty('--b', th[1]);
     const pages = b.pages.length;
     function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
     function draw() {
+      if (window.__rdClass && p !== lastInkPage) { try { window.__rdClearBookInk && window.__rdClearBookInk(); } catch (e) {} }
+      lastInkPage = p;
       try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {}
       const pg = b.pages[p]; const act = pg.act; const need = act && solved[p] == null; const pn = (() => { let n = pg.art || p + 1; if (act && solved[p] != null) { const o = act.opts && act.opts[solved[p]]; n = (o && o.img) || act.after || n; } return n; })();
       o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button>${window.__rdClass ? '<button class="rd-back-class" type="button">回到教室教材</button>' : ''}<b>${esc(plain(b.title, k))}</b><span class="sp"></span>${(id === 'elf' || id === 'elf2') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>

@@ -75,7 +75,7 @@
   const pkey = 'zyxt_phr_seen'; const pseen = () => { try { return JSON.parse(localStorage.getItem(pkey) || '{}'); } catch (e) { return {}; } };
   let aCat = 'all';
   const ptxt = p => p.toks.map(t => t[0]).join('');
-  const slow = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = .6; speechSynthesis.speak(u); } catch (e) {} };
+  const slow = (t, r) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = r || .6; speechSynthesis.speak(u); } catch (e) {} };
   const toksHTML = (p, cls) => `<div class="ap-line ${cls || ''}">${p.toks.map((t, i) => t[1] ? `<span class="ap-t" data-i="${i}" style="--tc:${TC[toneOf(t[1])]}"><i>${esc(t[1])}</i><b>${esc(t[0])}</b></span>` : `<span class="ap-p">${esc(t[0])}</span>`).join('')}</div>`;
   function renderAdult(el) {
     const {cats, list} = window.PHR; const sn = pseen(); const done = list.filter((p, i) => sn[i]).length;
@@ -110,8 +110,8 @@
     S.push([0, () => { show(`<div class="ap-tag">${cat[2]} ${esc(cat[1])}</div><div class="ap-en-big">${esc(p.en)}</div><div class="ap-hint">How do you say it in Chinese?</div>`); sfx('ding'); }]);
     S.push([2200, () => { show(toksHTML(p, 'lg') + `<div class="ap-en-s">${esc(p.en)}</div>`); say(full); }]);
     S.push([4800, () => { show(toksHTML(p, 'lg') + `<div class="ap-en-s">Slowly, one sound at a time</div>`); }]);
-    syl.forEach(([t, i], k) => S.push([5000 + k * 700, () => hl(i)]));
-    let t = 5000 + syl.length * 700 + 300; S.push([t, () => { hl(-1); slow(full); }]); t += 3600 + syl.length * 280;
+    syl.forEach(([t, i], k) => S.push([5000 + k * 1300, () => { hl(i); slow(t[0], .42); }]));
+    let t = 5000 + syl.length * 1300 + 400; S.push([t, () => { hl(-1); slow(full, .55); }]); t += 3600 + syl.length * 400;
     S.push([t, () => { show(toksHTML(p, 'lg') + `<div class="ap-say"><b>Your turn</b><span>Say it out loud ↓</span></div>`); say(full); }]); t += 3200;
     S.push([t, () => { show(toksHTML(p, 'lg') + `<div class="ap-say"><b>Once more</b><span>Say it with me</span></div>`); say(full); }]); t += 3200;
     S.push([t, () => { show(`${toksHTML(p, 'md')}<div class="ap-note"><small>Tip</small>${esc(p.note)}</div>`); sfx('star'); }]); t += 4200;

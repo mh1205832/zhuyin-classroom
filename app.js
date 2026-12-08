@@ -1092,9 +1092,29 @@ if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(fal
 (function () { const set = on => { document.body.classList.toggle('ctl-open', on); const b = $('#rCtl'); if (b) b.setAttribute('aria-pressed', on); };
   const b = $('#rCtl'); if (b) b.onclick = () => set(!document.body.classList.contains('ctl-open'));
   const x = $('#ctlClose'); if (x) x.onclick = () => set(false); const g = $('#ctlBg'); if (g) g.onclick = () => set(false);
+  // On a phone, close the control drawer after selecting an action.
+  // Keep it open while adjusting sliders, typing in chat, or using the camera.
+  const side = $('#room .side');
+  if (side) side.addEventListener('click', e => {
+    if (!document.body.classList.contains('ctl-open')) return;
+    if (!matchMedia('(max-width:900px), (max-height:520px)').matches) return;
+    const action = e.target.closest('button');
+    if (!action || action.id === 'ctlClose') return;
+    if (action.closest('.chatf') || action.closest('.vid')) return;
+    set(false);
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); window.addEventListener('resize', () => { if (innerWidth > 900 && innerHeight > 520) set(false); }); })();
 window.__ZY = {get progress() { return progress; }, get records() { return records; }, get ROLE() { return ROLE; }, LS, rIdx, progSnap, tProgGet, renderTeach, renderHome};
 /* 上課時一起讀書：老師挑書，兩邊同一間教室開同一本，翻頁同步 */
+// Book turns discard the current classroom page's annotations on both peers.
+window.__rdClearBookInk = () => {
+  if (!window.__rdClass) return;
+  S.ink[S.page] = [];
+  live = {};
+  selItem = null;
+  drawInk();
+  if (S.role === 'teacher') net({t: 'clr', page: S.page});
+};
 window.__rdPg = (id, p) => { if (window.__rdApply || !conns.length) return; net({t: 'bpg', id, p}); };
 window.__rdClose = () => { if (!window.__rdRemote && S.role === 'teacher') net({t: 'bookEnd'}); };
 (function () { const b = document.getElementById('tBook'); if (!b) return;

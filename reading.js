@@ -575,7 +575,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     }
     if (window.__rdClass) { document.body.classList.add('class-book-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} }
     return o; }
-  function closeOv() { const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
+  function closeOv() { const reader = document.getElementById('rdOv'); if (reader && reader._cleanup) { try { reader._cleanup(); } catch(e) {} reader._cleanup = null; } const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; let lastInkPage = p; let lastSentPage = null; const solved = {};
@@ -634,6 +634,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       if (window.__rdClass) {
         requestAnimationFrame(fitMobileStoryText);
         setTimeout(() => { if (o.classList.contains('on')) fitMobileStoryText(); }, 120);
+        if (document.fonts) document.fonts.ready.then(() => { if (o.classList.contains('on')) fitMobileStoryText(); });
       }
     }
     function fitMobileStoryText() {
@@ -752,6 +753,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         }
       }
       if (!window.__rdClass) sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
+    const storyResize = () => { if (o.classList.contains('on')) requestAnimationFrame(fitMobileStoryText); };
+    window.addEventListener('resize', storyResize); o._cleanup = () => window.removeEventListener('resize', storyResize);
     Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._go = n => { if (n >= 0 && n < pages && n !== p) { p = n; draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); o._act = receiveBookTap; const queued = window.__rdPendingActs || []; window.__rdPendingActs = []; queued.filter(m => m && m.id === b.id).forEach(receiveBookTap); autoRead(); });
   }
   function swipe(el, cb) { if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { if (e.target.closest('button,.zc,.rd-act')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx > 0 ? 1 : -1); }, {passive: true}); }

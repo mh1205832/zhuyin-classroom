@@ -148,15 +148,16 @@
     catch(stg, syms) { float(stg, syms, 'down'); },
     simon(stg, syms) { // 記憶接龍
       const use = pick(syms, Math.min(4, syms.length)); let seq = [], step = 0, miss = 0, level = 0, busy = true; const MAX = 6;
-      stg.innerHTML = `<div class="gs-msg">看清楚、聽清楚，再照順序按！</div><div class="gs-pads n${use.length}">${use.map((s, i) => `<button class="gs-pad" data-s="${s}" style="--h:${i * 80}">${s}</button>`).join('')}</div>`;
-      const pads = [...stg.querySelectorAll('.gs-pad')];
-      const flash = s => { const p = pads.find(x => x.dataset.s === s); p.classList.add('lit'); say(SY[s].say); later(() => p.classList.remove('lit'), 520); };
-      const play = () => { busy = true; step = 0; seq.forEach((s, i) => later(() => flash(s), 800 + i * 900)); later(() => { busy = false; stg.querySelector('.gs-msg').textContent = '換你按！'; }, 800 + seq.length * 900); stg.querySelector('.gs-msg').textContent = `第 ${level} 關：看清楚…`; };
+      stg.innerHTML = `<div class="gs-wrap"><div class="gs-msg">看清楚、聽清楚，再照順序按！</div><div class="gs-dots"></div><div class="gs-pads n${use.length}">${use.map((s, i) => `<button class="gs-pad" data-s="${s}" style="--h:${i * 80}">${s}</button>`).join('')}</div></div>`;
+      const pads = [...stg.querySelectorAll('.gs-pad')], msg = stg.querySelector('.gs-msg'), dots = stg.querySelector('.gs-dots'), wrap = stg.querySelector('.gs-wrap');
+      const dd = () => { dots.innerHTML = seq.map((_, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join(''); };
+      const flash = s => { const p = pads.find(x => x.dataset.s === s); if (!p) return; p.classList.add('lit'); say(SY[s].say); later(() => p.classList.remove('lit'), 650); };
+      const play = () => { busy = true; step = 0; wrap.classList.add('watch'); dd(); msg.textContent = `第 ${level} 關：看清楚…`; seq.forEach((s, i) => later(() => flash(s), 900 + i * 1200)); later(() => { busy = false; wrap.classList.remove('watch'); msg.textContent = '換你按！'; }, 900 + seq.length * 1200); };
       const grow = () => { level++; seq.push(use[rnd(use.length)]); score(`第 ${level} / ${MAX} 關`); play(); };
       stg.onclick = e => { const p = e.target.closest('.gs-pad'); if (!p || busy) return; flash(p.dataset.s);
-        if (p.dataset.s === seq[step]) { step++; if (step === seq.length) { good(p); busy = true; if (level >= MAX) later(() => finish(miss, MAX), 700); else later(grow, 900); } }
-        else { miss++; bad(p); busy = true; tip('沒關係，再看一次！'); later(play, 1200); } };
-      later(grow, 400);
+        if (p.dataset.s === seq[step]) { step++; dd(); if (step === seq.length) { good(p); busy = true; msg.textContent = '答對了！'; later(() => pads.forEach(x => x.classList.remove('ggood', 'gbad')), 700); if (level >= MAX) later(() => finish(miss, MAX), 800); else later(grow, 1300); } else sfx('pop'); }
+        else { miss++; bad(p); busy = true; msg.textContent = '沒關係，再看一次！'; tip('沒關係，再看一次！'); later(() => pads.forEach(x => x.classList.remove('ggood', 'gbad')), 700); later(play, 1500); } };
+      later(grow, 600);
     },
     order(stg, syms) { // 照順序點
       const list = syms.slice(0, 8); let i = 0, miss = 0; const pos = shuffle(list);

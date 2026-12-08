@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=170">
+<link rel="stylesheet" href="slides.css?v=173">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1441,6 +1441,43 @@ body.focus.ctl-open:not(.is-solo) #room .side>#vRemote,body.focus.ctl-open:not(.
 body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 /* 視訊格：logo 不要蓋住人臉；小格裡的 logo 縮小 */
 .vid .ph{pointer-events:none}.vid .ph svg{width:min(84px,40%);height:auto;max-height:60%}
+
+/* ===== 讀本手機版改版：底部大按鈕列、邊緣點擊翻頁、細進度條 ===== */
+.rd-top{flex-wrap:wrap;gap:6px 10px;padding-bottom:4px}
+.rd-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.rd-top .sp{display:none}
+.rd-dots{order:9;flex:1 0 100%;gap:4px}.rd-dots i,.rd-dots i.on{flex:1;height:6px;width:auto;border-radius:6px}
+.en-steps{order:9;flex:1 0 100%;flex-wrap:nowrap;gap:4px}.en-steps i{flex:1;text-align:center;padding:3px 0;font-size:11px}
+@media (max-width:640px){.en-steps i:not(.on){font-size:11px;width:auto;height:auto;padding:3px 0}}
+.rd-fold{display:none!important}
+.rd-cnt:not(.rd-act .rd-cnt){position:absolute;z-index:3;top:10px;right:10px;left:auto;font-size:13px;padding:2px 10px;opacity:.9}
+.rd-page>.rd-ctl{position:sticky;bottom:0;z-index:4;margin:auto -14px 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));gap:10px}
+.rd-page>.rd-ctl button{height:68px;border-radius:24px}
+.rd-page>.rd-ctl .rd-prev,.rd-page>.rd-ctl .rd-next{flex:0 0 84px;font-size:28px}
+.rd-page>.rd-ctl .rd-say{flex:1;font-size:19px}
+.rd-edge{position:absolute;top:0;bottom:0;width:22%;z-index:2;background:transparent;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.rd-edge.l{left:0;justify-content:flex-start;padding-left:6px}.rd-edge.r{right:0;justify-content:flex-end;padding-right:6px}
+.rd-edge[hidden]{display:none}
+.rd-edge i,.en-edge i{font-style:normal;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.7);color:#8a5a2b;display:grid;place-items:center;font-size:26px;line-height:1;opacity:.75}
+.rd-edge:active i,.en-edge:active i{background:#fff;opacity:1;transform:scale(1.1)}
+.rd-page>.rd-txt{flex:1}
+/* English paged reader */
+.en-body>.en-next{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;margin-top:auto;width:min(100%,420px);font-size:24px;padding:18px 20px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 70%,#000),0 14px 24px rgba(0,0,0,.12)}
+.en-bar2{position:sticky;bottom:0;z-index:4;margin:auto -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;width:calc(100% + 32px);}
+.en-bar2 button{height:68px;border-radius:24px;font-size:28px;font-weight:900;background:var(--c);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 65%,#000);flex:0 0 84px}
+.en-bar2 button.hr{flex:1;background:#EEF6FF;color:#2a4a7a;box-shadow:0 5px 0 #BFD9F7;font-size:19px}
+.en-bar2 button.nx{flex:0 0 auto;min-width:96px;padding:0 18px}
+.en-bar2 button:disabled{opacity:.35}
+.en-passage .hint,.en-pp .hint{margin:8px 0 0}
+.en-pp{width:100%;background:#fff;border-radius:28px;padding:14px 16px 18px;box-shadow:0 8px 0 rgba(0,0,0,.06);position:relative;overflow:hidden}
+.en-pbar{height:6px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-bottom:10px}.en-pbar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .3s}
+.en-ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.en-ptop .pg{color:#999;font-weight:800;font-size:14px}
+.en-pp h2{margin:4px 0 10px;font-size:26px;color:var(--c)}
+.en-pimg{position:relative;margin:0 0 12px}.en-pimg img{display:block;width:100%;max-height:44vh;object-fit:cover;border-radius:20px;background:#fff}
+.en-edge{position:absolute;top:0;bottom:0;width:24%;background:transparent;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}.en-edge.l{left:0;padding-left:6px}.en-edge.r{right:0;justify-content:flex-end;padding-right:6px}.en-edge[hidden]{display:none}
+.en-pp .para{display:block}.en-pp .para p{font-size:clamp(23px,5.6vw,32px);line-height:1.65;margin:0;font-weight:600}
+.en-sent{font-size:clamp(26px,6.4vw,42px)}
+.gs-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:10px}.gs-wrap .gs-msg{position:static;min-height:34px}.gs-dots{display:flex;gap:8px;min-height:16px}.gs-dots i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.15)}.gs-dots i.on{background:#FFB547}.gs-wrap .gs-pads{margin-top:6px}.gs-wrap.watch .gs-pad{pointer-events:none}.gs-wrap:not(.watch) .gs-pad{opacity:.95}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1556,29 +1593,29 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=170"></script>
-<script src="scenes.js?v=170"></script>
+<script src="lessons.js?v=173"></script>
+<script src="scenes.js?v=173"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=170"></script>
-<script src="print.js?v=170"></script>
-<script src="mouth.js?v=170"></script>
-<script src="gifs.js?v=170"></script>
-<script src="slides.js?v=170"></script>
-<script src="dou.js?v=170"></script>
-<script src="gicons.js?v=170"></script>
-<script src="games.js?v=170"></script>
-<script src="phrases.js?v=170"></script>
-<script src="videos.js?v=170"></script>
-<script src="evie-practice.js?v=170"></script>
-<script src="mapart.js?v=170"></script>
-<script src="zychar.js?v=170"></script>
-<script src="reading.js?v=170"></script>
-<script src="zyaudio.js?v=170"></script>
-<script src="mapspr.js?v=170"></script>
-<script src="mapspr2.js?v=170"></script>
-<script src="mapspr3.js?v=170"></script>
-<script src="app.js?v=170"></script>
-<script src="adultui.js?v=170"></script>
+<script src="writer.js?v=173"></script>
+<script src="print.js?v=173"></script>
+<script src="mouth.js?v=173"></script>
+<script src="gifs.js?v=173"></script>
+<script src="slides.js?v=173"></script>
+<script src="dou.js?v=173"></script>
+<script src="gicons.js?v=173"></script>
+<script src="games.js?v=173"></script>
+<script src="phrases.js?v=173"></script>
+<script src="videos.js?v=173"></script>
+<script src="evie-practice.js?v=173"></script>
+<script src="mapart.js?v=173"></script>
+<script src="zychar.js?v=173"></script>
+<script src="reading.js?v=173"></script>
+<script src="zyaudio.js?v=173"></script>
+<script src="mapspr.js?v=173"></script>
+<script src="mapspr2.js?v=173"></script>
+<script src="mapspr3.js?v=173"></script>
+<script src="app.js?v=173"></script>
+<script src="adultui.js?v=173"></script>
 </body>
 </html>

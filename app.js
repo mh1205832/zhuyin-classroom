@@ -1107,6 +1107,18 @@ if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(fal
 window.__ZY = {get progress() { return progress; }, get records() { return records; }, get ROLE() { return ROLE; }, LS, rIdx, progSnap, tProgGet, renderTeach, renderHome};
 /* 上課時一起讀書：老師挑書，兩邊同一間教室開同一本，翻頁同步 */
 // Book turns discard the current classroom page's annotations on both peers.
+// Reuse the classroom's existing whiteboard canvas over the current story illustration.
+window.__rdMountInk = root => {
+  const art = root && root.querySelector('.rd-art');
+  if (!art || !window.__rdClass) return;
+  if (cv.parentNode !== art) art.appendChild(cv);
+  drawInk();
+};
+window.__rdUnMountInk = () => {
+  const stage = document.getElementById('stage');
+  if (stage && cv.parentNode !== stage) stage.appendChild(cv);
+  drawInk();
+};
 window.__rdClearBookInk = () => {
   if (!window.__rdClass) return;
   S.ink[S.page] = [];

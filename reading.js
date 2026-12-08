@@ -696,20 +696,20 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         let lock = 0;
         $$('.rd-opt', box).forEach(btn => btn.onclick = e => { const i = +btn.dataset.i; const hear = e.target.closest('.rd-hear'); if (lock || solved[p] != null) return;
           if (hear) { e.stopPropagation(); sayZh(plain(a.opts[i].l, k)); return; }
-          lock = 1; btn.classList.add('sel'); sfx('pop'); sayZh(plain(a.opts[i].l, k));
-          setTimeout(() => { solved[p] = i; sfx('ok'); draw(); setTimeout(() => sayZh(plain(a.opts[i].t, k)), 250); }, 1500); });
+          lock = 1; bookTap('choice', i); btn.classList.add('sel'); sfx('pop');
+          setTimeout(() => { solved[p] = i; sfx('ok'); draw(); }, 1500); });
       } else if (a.type === 'find') {
         if (solved[p] != null) { box.innerHTML = `<div class="rd-found">${em(a.target, 'em m')} × ${a.n} ✓</div>`; return; }
         const items = []; for (let i = 0; i < a.n; i++) items.push({e: a.target, t: 1}); const am = [...a.among.matchAll(/\p{Extended_Pictographic}(️)?/gu)].map(m => m[0]); for (let i = 0; i < 9 - a.n; i++) items.push({e: am[i % am.length], t: 0});
         let got = 0;
-        box.innerHTML = `<div class="rd-find">${shuf(items).map((x, i) => `<button class="${x.t ? 'tg' : ''}" style="--r:${(i * 37) % 22 - 11}deg">${em(x.e, 'em m')}</button>`).join('')}</div><div class="rd-cnt">0 / ${a.n}</div>`;
-        $$('.rd-find button', box).forEach(btn => btn.onclick = () => { if (btn.classList.contains('got')) return; if (btn.classList.contains('tg')) { btn.classList.add('got'); got++; sfx('star'); $('.rd-cnt', box).textContent = got + ' / ' + a.n; if (got >= a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} setTimeout(() => { draw(); }, 700); } } else { sfx('boing'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 400); } });
+        box.innerHTML = `<div class="rd-find">${stableFindShuffle(items).map((x, i) => `<button class="${x.t ? 'tg' : ''}" style="--r:${(i * 37) % 22 - 11}deg">${em(x.e, 'em m')}</button>`).join('')}</div><div class="rd-cnt">0 / ${a.n}</div>`;
+        $$('.rd-find button', box).forEach(btn => btn.onclick = () => { if (btn.classList.contains('got')) return; bookTap('find', [...btn.parentNode.children].indexOf(btn)); if (btn.classList.contains('tg')) { btn.classList.add('got'); got++; sfx('star'); $('.rd-cnt', box).textContent = got + ' / ' + a.n; if (got >= a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} setTimeout(() => { draw(); }, 700); } } else { sfx('boing'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 400); } });
       } else if (a.type === 'count') {
         if (solved[p] != null) { box.innerHTML = `<div class="rd-found">${em(a.item, 'em m')} = ${a.n} ✓</div>`; return; }
         let c = 0;
         box.innerHTML = `<div class="rd-count">${Array.from({length: a.n}, () => `<button>${em(a.item, 'em m')}<i></i></button>`).join('')}</div><div class="rd-opts">${a.opts.map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
-        $$('.rd-count button', box).forEach(btn => btn.onclick = () => { if (btn.classList.contains('got')) return; c++; btn.classList.add('got'); $('i', btn).textContent = c; sfx('pop'); sayZh(['', '一', '二', '三', '四', '五', '六', '七', '八', '九'][c]); });
-        $$('.rd-opts button', box).forEach(btn => btn.onclick = () => { if (+btn.dataset.n === a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} sayZh('答對了！有' + ['', '一', '兩', '三', '四', '五', '六'][a.n] + '個'); setTimeout(draw, 900); } else { sfx('bad'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 500); } });
+        $$('.rd-count button', box).forEach(btn => btn.onclick = () => { if (btn.classList.contains('got')) return; bookTap('count', [...btn.parentNode.children].indexOf(btn)); c++; btn.classList.add('got'); $('i', btn).textContent = c; sfx('pop'); });
+        $('.rd-opts button', box).forEach(btn => btn.onclick = () => { bookTap('answer', +btn.dataset.n); if (+btn.dataset.n === a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} setTimeout(draw, 900); } else { sfx('bad'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 500); } });
       }
     }
     function finish() { const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}

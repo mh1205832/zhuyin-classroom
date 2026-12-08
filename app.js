@@ -739,6 +739,9 @@ function onMsg(m) {
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
+    case 'book': if (S.role !== 'teacher' && window.Reading) { window.__rdPend = null; window.__rdRemote = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
+    case 'bpg': { const o = document.getElementById('rdOv'); if (o && o._go) { window.__rdApply = 1; try { o._go(m.p); } catch (e) {} window.__rdApply = 0; } else window.__rdPend = m.p; break; }
+    case 'bookEnd': if (S.role !== 'teacher' && window.Reading) { window.__rdRemote = 1; try { Reading.close(); } catch (e) {} window.__rdRemote = 0; } break;
     case 'act': applyAct(m.page, m.a, false); break;
     case 'say': if (!unlocked && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) { window.__pendSay = m.x; if (!$('#tapSnd')) document.body.insertAdjacentHTML('beforeend', '<button id="tapSnd" class="btn pri" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;font-size:20px;padding:12px 22px">🔊 點一下聽聲音</button>'); } else speak(m.x); break;
     case 'live': live[m.it.id] = m.it; if (m.it.page === S.page) drawInk(); break;
@@ -1086,8 +1089,22 @@ if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(fal
   const x = $('#ctlClose'); if (x) x.onclick = () => set(false); const g = $('#ctlBg'); if (g) g.onclick = () => set(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); window.addEventListener('resize', () => { if (innerWidth > 900 && innerHeight > 520) set(false); }); })();
 window.__ZY = {get progress() { return progress; }, get records() { return records; }, get ROLE() { return ROLE; }, LS, rIdx, progSnap, tProgGet, renderTeach, renderHome};
+/* 上課時一起讀書：老師挑書，兩邊同一間教室開同一本，翻頁同步 */
+window.__rdPg = (id, p) => { if (window.__rdApply || !conns.length) return; net({t: 'bpg', id, p}); };
+window.__rdClose = () => { if (!window.__rdRemote && S.role === 'teacher') net({t: 'bookEnd'}); };
+(function () { const b = document.getElementById('tBook'); if (!b) return;
+  b.onclick = () => { const bs = (window.BOOKS || []); if (!bs.length) return;
+    const tt = x => (Array.isArray(x) ? x.map(c => c[0]).join('') : String(x)).replace('{N}', S.name || '');
+    const o = document.createElement('div'); o.id = 'bkPick';
+    o.innerHTML = `<div class="bp"><h3>📚 選一本書一起讀</h3><div class="bg">${bs.map(x => `<button data-id="${x.id}"><b>${x.cover || '📖'}</b>${tt(x.title).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]))}</button>`).join('')}</div><button class="btn x">取消</button></div>`;
+    document.body.appendChild(o);
+    o.onclick = e => { if (e.target === o || e.target.closest('.x')) return o.remove(); const g = e.target.closest('[data-id]'); if (!g) return; o.remove(); const id = g.dataset.id; net({t: 'book', id}); window.__rdRemote = 1; try { Reading.openBook(id); } finally { window.__rdRemote = 0; } }; };
+})();
+
 }
 
 ;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();
 
 ;(function () { const b = document.querySelector('.brand'); if (!b) return; b.style.cursor = 'pointer'; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.setAttribute('aria-label', 'Home'); const go = () => { const n = document.querySelector('.nav button[data-tab="course"]'); if (n) n.click(); try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (e) { window.scrollTo(0, 0); } }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; })();
+
+

@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=231">
+<link rel="stylesheet" href="slides.css?v=232">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -155,7 +155,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 #vcSeg .a{display:none}body.adult #vcSeg .k{display:none}body.adult #vcSeg .a{display:inline}
 .acct-item .a{display:none}body.adult .acct-item .k{display:none}body.adult .acct-item .a{display:inline}
 #rotHint .a{display:none}body.adult #rotHint .k{display:none}body.adult #rotHint .a{display:inline}
-</style>
+body.adult #tBook{display:none}#bkPick{position:fixed;inset:0;z-index:140;background:#0007;display:flex;align-items:center;justify-content:center}#bkPick .bp{background:#fff;border-radius:24px;padding:16px;width:min(92vw,560px);max-height:86vh;overflow:auto}#bkPick h3{margin:0 0 10px}#bkPick .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}#bkPick .bg button{border:0;border-radius:16px;background:#FFF4E6;padding:12px 6px;font:inherit;font-weight:800;cursor:pointer}#bkPick .bg button b{display:block;font-size:34px}#bkPick .x{margin-top:12px;width:100%}</style>
 </head>
 <body>
 
@@ -1599,7 +1599,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
           <button class="btn" id="tFollow" aria-pressed="true" style="font-size:13px">學生跟隨</button>
           <button class="btn" id="tLock" style="font-size:13px">鎖住畫筆</button>
           <button class="btn" id="tLockC" style="font-size:13px">鎖住點選</button><button class="btn" id="tTimer" style="font-size:13px">計時 3 分</button>
-          <button class="btn" id="tLink" style="font-size:13px">分享連結</button>
+          <button class="btn" id="tLink" style="font-size:13px">分享連結</button><button class="btn" id="tBook" style="flex:1 1 100%;font-size:14px">📚 一起讀書</button>
         </div></div>
       <div class="panel tool"><h4>聊天</h4><div class="chat" id="chat"></div><form class="chatf" id="chatF"><input id="chatI" placeholder="打字…" autocomplete="off"><button class="btn" style="padding:0 12px">送出</button></form></div>
     </aside>
@@ -1679,35 +1679,35 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 </svg>
 
 <script>window.AUTH={"salt": "fe9d35bbeee6ed028a8f36e576486546", "iter": 200000, "acc": [{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}, {"h": "67c8c2454d2cd9ea925301ad26116436b0d61947d6629c3a4fe2d2af3654e0bc", "r": "momo"}], "rooms": {"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "GfVmBm7KqMZRJ1vsc6UqGSiLxkVWDx7M8IVDDQlmZahK318v1pyAGpKkl4sgxP+pie/WmYGlUCyC0IfWbZ7fwPJ5EPDTCfipz8wiHZkmFz3wJ0BCbPlzbIyBg7EoRurXkZcZayVWx/DyoPBjpp8=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF", "momo": "kHmH1xcAuf1YOTYgUKrfL6KZzX/u8GHjt5FBc5v/Uvmxr1PRcy4rcB11fz0sHLW2vU+mCMWbvy03dnosyKk="}};</script>
-<script src="lessons.js?v=231"></script>
-<script src="scenes.js?v=231"></script>
+<script src="lessons.js?v=232"></script>
+<script src="scenes.js?v=232"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=231"></script>
-<script src="print.js?v=231"></script>
-<script src="mouth.js?v=231"></script>
-<script src="gifs.js?v=231"></script>
-<script src="slides.js?v=231"></script>
-<script src="dou.js?v=231"></script>
-<script src="gicons.js?v=231"></script>
-<script src="games.js?v=231"></script>
-<script src="phrases.js?v=231"></script>
-<script src="videos.js?v=231"></script>
-<script src="evie-practice.js?v=231"></script>
-<script src="mapart.js?v=231"></script>
+<script src="writer.js?v=232"></script>
+<script src="print.js?v=232"></script>
+<script src="mouth.js?v=232"></script>
+<script src="gifs.js?v=232"></script>
+<script src="slides.js?v=232"></script>
+<script src="dou.js?v=232"></script>
+<script src="gicons.js?v=232"></script>
+<script src="games.js?v=232"></script>
+<script src="phrases.js?v=232"></script>
+<script src="videos.js?v=232"></script>
+<script src="evie-practice.js?v=232"></script>
+<script src="mapart.js?v=232"></script>
 <script>(function(){function f(){try{var t=document.querySelector('#room .tbar');var r=document.getElementById('room');if(!t||!r||r.classList.contains('hide')||!t.getClientRects().length)return;var b=Math.max(0,Math.round(innerHeight-t.getBoundingClientRect().top));if(b>40&&b<400)document.documentElement.style.setProperty('--ctlb',b+'px')}catch(e){}}setInterval(f,500);addEventListener('resize',f)})()</script>
-<script src="zychar.js?v=231"></script>
+<script src="zychar.js?v=232"></script>
 <script>window.MOMO_ART=[3];</script>
-<script src="reading.js?v=231"></script>
-<script src="zyaudio.js?v=231"></script>
-<script src="mapspr.js?v=231"></script>
-<script src="mapspr2.js?v=231"></script>
-<script src="mapspr3.js?v=231"></script>
-<script src="app.js?v=231"></script>
-<script src="adultui.js?v=231"></script>
+<script src="reading.js?v=232"></script>
+<script src="zyaudio.js?v=232"></script>
+<script src="mapspr.js?v=232"></script>
+<script src="mapspr2.js?v=232"></script>
+<script src="mapspr3.js?v=232"></script>
+<script src="app.js?v=232"></script>
+<script src="adultui.js?v=232"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>
 <script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(x){if(!/INPUT|TEXTAREA/.test(x.target.tagName))x.preventDefault()},{passive:false});document.addEventListener('selectstart',function(x){if(!/INPUT|TEXTAREA/.test((x.target.tagName||x.target.parentNode&&x.target.parentNode.tagName)||''))x.preventDefault()});document.addEventListener('touchmove',function(x){if(x.touches.length>1)x.preventDefault()},{passive:false})})();</script>
-<script src="cloud.js?v=231"></script>
+<script src="cloud.js?v=232"></script>
 </body>
 </html>

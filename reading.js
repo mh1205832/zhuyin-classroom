@@ -558,7 +558,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     if (SB && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 1); sc.onload = () => { if (window.SBCOV && box.isConnected && mode !== 'en' && $('.bk-lib', box)) renderHub(); }; document.head.appendChild(sc); }
   }
   function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } o.className = 'on ' + (cls || ''); document.body.classList.add('rd-open'); return o; }
-  function closeOv() { stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; } document.body.classList.remove('rd-open'); renderHub(); }
+  function closeOv() { try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; } document.body.classList.remove('rd-open'); renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; const solved = {};
@@ -566,6 +566,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     const pages = b.pages.length;
     function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
     function draw() {
+      try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {}
       const pg = b.pages[p]; const act = pg.act; const need = act && solved[p] == null; const pn = (() => { let n = pg.art || p + 1; if (act && solved[p] != null) { const o = act.opts && act.opts[solved[p]]; n = (o && o.img) || act.after || n; } return n; })();
       o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button><b>${esc(plain(b.title, k))}</b><span class="sp"></span>${(id === 'elf' || id === 'elf2') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
       <div class="rd-page"><div class="rd-art ${b.theme === 'night' ? 'dark' : ''}"><img class="rd-pic" src="${art(b.id + '-p' + pn, 'art/books/' + b.id + '-p' + pn + '.webp')}" alt="" onerror="this.remove()"><div class="rd-scene">${[...pg.s.matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu)].map((m, i) => `<span style="--d:${i * .15}s">${em(m[0], 'em sc')}</span>`).join('')}</div>
@@ -609,7 +610,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     function finish() { const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}
       o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">回閱讀館</button></div></div>`;
       sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
-    Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { draw(); autoRead(); });
+    Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._go = n => { if (n >= 0 && n < pages && n !== p) { p = n; draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); autoRead(); });
   }
   function swipe(el, cb) { if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { if (e.target.closest('button,.zc,.rd-act')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx > 0 ? 1 : -1); }, {passive: true}); }
 

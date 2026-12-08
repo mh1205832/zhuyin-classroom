@@ -627,8 +627,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           }
         }
       }
-      $('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
-      $('.rd-nm', o).forEach(r => r.onclick = () => { if (window.__rdClass) sfx('pop'); else sayZh(k.name); });
+      $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
+      $$('.rd-nm', o).forEach(r => r.onclick = () => { if (window.__rdClass) sfx('pop'); else sayZh(k.name); });
       if (act) drawAct(act);
       // Reserve controls on interactive classroom story pages.
       const answerActive = !!(window.__rdClass && act && solved[p] == null);
@@ -741,7 +741,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         let c = 0;
         box.innerHTML = `<div class="rd-count">${Array.from({length: a.n}, () => `<button>${em(a.item, 'em m')}<i></i></button>`).join('')}</div><div class="rd-opts">${a.opts.map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
         $$('.rd-count button', box).forEach(btn => btn.onclick = () => { if (btn.classList.contains('got')) return; bookTap('count', [...btn.parentNode.children].indexOf(btn)); c++; btn.classList.add('got'); $('i', btn).textContent = c; sfx('pop'); });
-        $('.rd-opts button', box).forEach(btn => btn.onclick = () => { bookTap('answer', +btn.dataset.n); if (+btn.dataset.n === a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} setTimeout(draw, 900); } else { sfx('bad'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 500); } });
+        $$('.rd-opts button', box).forEach(btn => btn.onclick = () => { bookTap('answer', +btn.dataset.n); if (+btn.dataset.n === a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} setTimeout(draw, 900); } else { sfx('bad'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 500); } });
       }
     }
     function finish() { const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}

@@ -46,7 +46,7 @@ function theme(lv) {
 }
 const prog = (name, lv) => ((progress[name] || {})[lv] || {});
 function markDone(name, lv, n, stars) { progress[name] = progress[name] || {}; const p = progress[name][lv] = progress[name][lv] || {};
-  p[n] = Math.max(p[n] || 0, stars); LS.set('progress', progress); }
+  p[n] = Math.max(p[n] || 0, stars); LS.set('progress', progress); try { setTimeout(sendProg, 300); } catch (e) {} }
 
 /* ================= 首頁 ================= */
 function renderHome() {
@@ -693,15 +693,23 @@ function setupConn(c) {
   c.on('open', () => { conns = conns.filter(x => x.open || x === c); if (!conns.includes(c)) conns.push(c);
     setConn(S.role === 'teacher' ? `已連線：${S.name}` : '已連線：老師', true); SFX.ding();
     if (!MED.mic && !window.__medAsked) { window.__medAsked = 1; setTimeout(() => { if (!MED.mic) mediaDlg(true); }, 700); }
-    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); const RR = recLoad(); if (Object.keys(RR).length) setTimeout(() => { try { c.send({t: 'zyrec', d: RR}); } catch (e) {} }, 500); }
+    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role !== 'teacher') setTimeout(sendProg, 600); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); const RR = recLoad(); if (Object.keys(RR).length) setTimeout(() => { try { c.send({t: 'zyrec', d: RR}); } catch (e) {} }, 500); }
     if (localStream) callPeer(c.peer); });
   c.on('data', m => { c._last = Date.now(); if (m && m.t === 'ping') return; onMsg(m); });
   c._last = Date.now(); c._hb = setInterval(() => { if (!c.open) { clearInterval(c._hb); return; } try { c.send({t: 'ping'}); } catch (e) {} if (Date.now() - c._last > 16000) { clearInterval(c._hb); try { c.close(); } catch (e) {} } }, 4000);
   c.on('close', () => { clearInterval(c._hb); conns = conns.filter(x => x !== c); setConn(S.role === 'teacher' ? '學生離開了，等待中…' : '和老師斷線，重新連線中…', false); $('#remotePh').classList.remove('hide');
     if (S.role === 'student' && S._reconnect) setTimeout(S._reconnect, 2000); });
 }
+/* 學生進度 → 老師（學生連上老師時、完成課程時自動送；老師端存在自己的裝置上） */
+function progSnap(name) { const d = {t: Date.now(), name, progress: (progress[name] || {}), records: (records || []).filter(r => r.name === name).slice(-30)};
+  try { d.en = LS.get('en_prog_' + name, {}); d.en30 = (LS.get('en30_' + name, []) || []).map(r => { const c = Object.assign({}, r); delete c.audio; if (c.answers) c.answers = c.answers.map(x => { const y = Object.assign({}, x); delete y.audio; return y; }); return c; }); } catch (e) {}
+  try { d.wip = (JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[name]) || {}; } catch (e) {}
+  return d; }
+function sendProg() { if (S.role === 'teacher' || !S.name) return; try { const m = {t: 'prog', name: S.name, d: progSnap(S.name)}; conns.forEach(c => { try { c.open && c.send(m); } catch (e) {} }); } catch (e) {} }
+function tProgGet() { return LS.get('tprog', {}); }
 function onMsg(m) {
   switch (m.t) {
+    case 'prog': if (S.role === 'teacher' && m.d) { const T = tProgGet(); T[rIdx(m.name)] = m.d; LS.set('tprog', T); try { renderTeach(); } catch (e) {} } break;
     case 'hello': if (m.role === 'student' && m.name) { S.name = m.name; $('#remoteNm').textContent = m.name; setConn(`已連線：${m.name}`, true); } break;
     case 'state': if (!okLesson(m.lv, m.n)) { setConn('課程版本不同，請雙方重新整理', false); break; } S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
       $('#starN').textContent = S.stars; S.page = Math.max(0, Math.min((S.pages || [1]).length - 1, +m.page || 0)); document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
@@ -802,14 +810,24 @@ async function unlockRooms(u, p, role) { try {
   const base = await crypto.subtle.importKey('raw', enc.encode(u.trim().toLowerCase() + '\n' + p), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(AUTH.rooms.s2.match(/../g).map(x => parseInt(x, 16))), iterations: 150000}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12)); LS.set('rooms', JSON.parse(new TextDecoder().decode(pt))); } catch (e) { LS.set('rooms', null); } }
+function progBlock(i) { const T = tProgGet()[i]; if (!T) return `<div class="tprog"><small>學生進度：學生上線（連到老師教室）後會自動同步到這裡</small></div>`;
+  const nz = Object.values(T.progress || {}).reduce((a, l) => a + Object.keys(l).length, 0), ne = Object.values(T.en || {}).reduce((a, l) => a + Object.keys(l).length, 0); const dt = new Date(T.t);
+  return `<div class="tprog"><b>已完成 ${nz} 課${ne ? ' · 英文 ' + ne + ' 篇' : ''}</b><small>更新：${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}</small><button class="btn" data-prog="${i}" style="margin:6px 0">看詳細進度</button></div>`; }
+function progDialog(i) { const T = tProgGet()[i]; if (!T) return; const r = ROSTER[i];
+  const rows = C.map(l => { const p = (T.progress || {})[l.key] || {}; const ks = Object.keys(p); if (!ks.length) return ''; return `<div style="margin:6px 0"><b>${esc(l.name)}・${esc(l.sub)}</b>：${ks.map(n => `第${+n + 1}課${'★'.repeat(p[n])}`).join('、')}</div>`; }).join('');
+  const en = Object.entries(T.en || {}).map(([k, v]) => { const ks = Object.keys(v); return ks.length ? `<div style="margin:6px 0"><b>英文 ${esc(k)}</b>：${ks.length} 篇完成</div>` : ''; }).join('');
+  const e30 = (T.en30 || []).slice(-5).reverse().map(x => `<div style="margin:4px 0;font-size:14px">${esc(x.date || '')} · ${esc((x.stories || []).join(' + '))} · ${x.mins != null ? x.mins + ' 分鐘 · ' : ''}測驗 ${x.quiz ? x.quiz[0] + '/' + x.quiz[1] : ''}${(x.answers || []).filter(y => y.text).map(y => `<br><span style="opacity:.75">${esc(y.text)}</span>`).join('')}</div>`).join('');
+  const rc = (T.records || []).slice(-5).reverse().map(x => `<div style="margin:4px 0;font-size:14px">${esc(x.date || '')} · ${esc((lvOf(x.lv).name) || '')} 第${(x.n || 0) + 1}課 ⭐${x.stars || 0}${x.cm ? ' · 「' + esc(x.cm) + '」' : ''}</div>`).join('');
+  dlg(`<h3>${esc(r.name)} 的學習進度</h3><div style="text-align:left;max-height:60vh;overflow:auto;font-size:15px;line-height:1.6">${rows || '<p>還沒有完成的課</p>'}${en}${e30 ? '<h4 style="margin:10px 0 2px">英文 30 分鐘課</h4>' + e30 : ''}${rc ? '<h4 style="margin:10px 0 2px">老師評語紀錄</h4>' + rc : ''}</div><div style="display:flex;justify-content:center;margin-top:10px"><button class="btn pri" id="pgOk">關閉</button></div>`); const b = $('#pgOk'); if (b) b.onclick = closeDlg; }
 function renderTeach() {
   $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>${roomFor(i) ? '教室代碼 ' + roomFor(i) : (r.name === 'Evie 麻糬' ? '請用 Evie 帳號分享老師連結，或輸入她的教室代碼' : '新學生：請登出再登入老師帳號')}</small></div></div>
     <select data-lv="${i}">${C.map(l => `<option value="${l.key}" ${l.key === (LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select>
     <select data-n="${i}">${lvOf(LS.get('tlv' + i, r.lv)).lessons.map((L, n) => `<option value="${n}" ${n === LS.get('tn' + i, 0) ? 'selected' : ''}>第 ${n + 1} 課・${esc(L.title)}</option>`).join('')}</select>
+    ${progBlock(i)}
     <button class="btn pri" data-go="${i}" ${roomFor(i) ? '' : 'disabled'}>進入教室，等待學生</button></div>`).join('');
 }
 $('#tgrid').addEventListener('change', e => { const t = e.target; if (t.dataset.lv != null) { LS.set('tlv' + t.dataset.lv, t.value); LS.set('tn' + t.dataset.lv, 0); renderTeach(); } if (t.dataset.n != null) LS.set('tn' + t.dataset.n, +t.value); });
-$('#tgrid').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const i = +b.dataset.go; const r = ROSTER[i];
+$('#tgrid').addEventListener('click', e => { const pb = e.target.closest('[data-prog]'); if (pb) return progDialog(+pb.dataset.prog); const b = e.target.closest('[data-go]'); if (!b) return; const i = +b.dataset.go; const r = ROSTER[i];
   const room = roomFor(i); history.replaceState(null, '', `${location.pathname}?room=${room}&role=teacher`);
   enterRoom({role: 'teacher', room, name: r.name, lv: LS.get('tlv' + i, r.lv), n: LS.get('tn' + i, 0)}); });
 

@@ -427,8 +427,9 @@ function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send
 $('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);
 $('#dots').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
 document.addEventListener('pointerdown', () => { try { if (window.speechSynthesis && !window.__warm) { window.__warm = 1; pickVoice(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } A(); } catch (e) {} }, {once: true, capture: true});
-document.addEventListener('keydown', e => { if ($('#room').classList.contains('hide') || /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
-  if (e.key === 'ArrowRight') go(S.page + 1); if (e.key === 'ArrowLeft') go(S.page - 1); });
+document.addEventListener('keydown', e => { if ($('#room').classList.contains('hide') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+  const nx = e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === '>' || e.key === '.' || e.key === '。', pv = e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === '<' || e.key === ',' || e.key === '，';
+  if (nx) { e.preventDefault(); go(S.page + 1); } else if (pv) { e.preventDefault(); go(S.page - 1); } });
 
 /* ---- 課件互動 ---- */
 $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;

@@ -4,6 +4,8 @@ var WW = 1600, WRH = 340;
 (function () { const U = window.SpeechSynthesisUtterance; if (!U || U.__fixed) return; const fx = t => String(t).replace(/(小|鳥|蒸|燈|雞|竹)籠/g, '$1龍').replace(/籠子/g, '龍子').replace(/籠包/g, '龍包').replace(/棒/g, '傍');
   const W = function (t) { return new U(typeof t === 'string' ? fx(t) : t); }; W.prototype = U.prototype; W.__fixed = true; window.SpeechSynthesisUtterance = W; })();
 {
+try { if (JSON.parse(localStorage.getItem('zyxt_role') || '""') === 'darnell') { let j = JSON.stringify(window.COURSE); j = j.split('["美","ㄇㄟˇ","měi"],["國"').join('["英","ㄧㄥ","yīng"],["國"').split('美國').join('英國').split("I'm American").join("I'm British").split('American').join('British').split('USA').join('UK').split('1f1fa-1f1f8').join('1f1ec-1f1e7').split('měiguó').join('yīngguó'); window.COURSE = JSON.parse(j); } } catch (e) {}
+try { window.__GB = JSON.parse(localStorage.getItem('zyxt_role') || '""') === 'darnell'; } catch (e) {}
 const C = window.COURSE, STK = window.STK, Sl = window.Slides;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = Sl.esc;
@@ -58,7 +60,7 @@ function renderHome() {
   $('#heroTitle').innerHTML = lv.adult ? esc(`${pf.name}, ready for lesson ${ni + 1}?`) : `${Z(pf.name)}${Z('，今天學')}「${foc}」！`;
   const dn = Object.keys(pr).length;
   $('#heroSub').innerHTML = (lv.adult ? esc(`Next: Lesson ${ni + 1} · ${L.title}`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」`) + `<span class="hprog"><span class="hbar"><i style="width:${dn / lv.lessons.length * 100}%"></i></span><small>${dn} / ${lv.lessons.length}</small></span>`;
-  { const art = document.querySelector('#hero .art'); if (art) art.innerHTML = `<div class="hart"><div class="hart-c">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : ''}<b>${esc([...L.focus.replace(/[\s＋+★]/g, '')][0] || '字')}</b></div><span class="hart-n">${lv.adult ? 'Lesson' : '第'} ${ni + 1} ${lv.adult ? '' : '課'}</span></div>`; }
+  { const art = document.querySelector('#hero .art'); if (art) art.innerHTML = `<div class="hart"><div class="hart-c">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : ''}${(() => { const f = [...(L.focus || '').split(/[\s＋+★、，]/)[0]]; const t = lv.adult && f.length === 2 ? f.join('') : (f[0] || '字'); return `<b${t.length > 1 ? ' class="b2"' : ''}>${esc(t)}</b>`; })()}</div><span class="hart-n">${lv.adult ? 'Lesson' : '第'} ${ni + 1} ${lv.adult ? '' : '課'}</span></div>`; }
   $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(p.grade ? p.grade + '・課程：' + lvOf(p.lv).name : lvOf(p.lv).name)}</small></button>`).join('');
   $('#levels').innerHTML = levelsFor(pf).map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
     return `${l.elective ? '<span class="lv-sep">Elective 選修</span>' : ''}<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.elective ? 'Zhuyin ㄅㄆㄇ' : l.name)}</b><small>${esc(l.elective ? 'Elective · 注音入門' : l.sub)}</small><span class="bar"><i style="width:${d / l.lessons.length * 100}%"></i></span></button>`; }).join('');
@@ -240,7 +242,23 @@ $('#goSolo').onclick = () => enterRoom({role: 'solo', lv: homeLv, n: nextOf()});
 $('#goLive').onclick = () => linkDialog(profiles[cur].name, homeLv, nextOf(), true);
 
 /* ---- 對話框 ---- */
-function dlg(html) { $('#dlgBox').innerHTML = html; $('#dlg').classList.remove('hide'); }
+const DLG_BI = [
+ ['清除學習紀錄？','Clear learning records? 清除學習紀錄？'],
+ ['這台裝置上所有人的「上過的課、上到一半、遊戲星星、老師評分」都會清掉，學生名單和錄音會保留。','This clears everyone\'s completed lessons, in-progress lessons, game stars and teacher ratings on this device. The student list and recordings are kept.<br><small>這台裝置上所有人的上課進度、遊戲星星、老師評分都會清掉，學生名單和錄音會保留。</small>'],
+ ['>取消<','>Cancel 取消<'],['>清除<','>Clear 清除<'],['>知道了<','>Got it 知道了<'],['>關閉<','>Close 關閉<'],
+ ['同步學習紀錄','Sync records 同步學習紀錄'],
+ ['iPhone「加到主畫面的 App」和「Safari 網頁」是分開存紀錄的。<br>① 在有星星的那邊按「匯出」，存到「檔案」。<br>② 到另一邊按「匯入」，選那個檔案。<br>星星會取兩邊最高的，紀錄會合併，不會被蓋掉。','The Home Screen app and Safari keep separate records on iPhone.<br>① Where your progress is, tap Export and save to Files.<br>② On the other side, tap Import and pick that file.<br>The higher stars are kept and records merge — nothing is overwritten.<br><small>主畫面 App 和 Safari 的紀錄是分開的：先在有紀錄的那邊「匯出」，再到另一邊「匯入」。</small>'],
+ ['⬇︎ 匯出紀錄','⬇︎ Export 匯出'],['⬆︎ 匯入紀錄','⬆︎ Import 匯入'],
+ ['再按一下就好！','One more tap! 再按一下就好！'],
+ ['iPhone 的聲音系統卡住了，重新開一次教室就能打開鏡頭和麥克風。','The iPhone audio system is stuck. Reopen the classroom to turn on camera and mic.<br><small>重新開一次教室就能打開鏡頭和麥克風。</small>'],
+ ['🔄 重新打開鏡頭','🔄 Reopen camera 重新打開'],
+ ['鏡頭／麥克風打不開','Camera / mic can\'t start 鏡頭／麥克風打不開'],
+ ['進入教室','Join class 進入教室'],
+ ['輸入家長給你的教室代碼，或直接打開家長傳的老師連結。','Enter the room code, or open the teacher link you were sent.<br><small>輸入教室代碼，或直接打開老師連結。</small>'],
+ ['以老師身分進入','Join as teacher 以老師身分進入'],
+];
+function dlgBi(html) { try { if (!document.body.classList.contains('adult')) return html; DLG_BI.forEach(([z, e]) => { html = html.split(z).join(e); }); } catch (x) {} return html; }
+function dlg(html) { html = dlgBi(html); $('#dlgBox').innerHTML = html; $('#dlg').classList.remove('hide'); }
 function closeDlg() { if (typeof practiceCleanup !== 'undefined' && practiceCleanup) { const fn = practiceCleanup; practiceCleanup = null; fn(); } $('#dlg').classList.add('hide'); }
 $('#dlg').onclick = e => { if (e.target.id === 'dlg' || e.target.dataset.close != null) closeDlg(); };
 function copy(t, btn) { const done = () => { if (btn) { const o = btn.innerHTML; btn.textContent = '已複製 ✓'; setTimeout(() => btn.innerHTML = o, 1500); } };
@@ -853,15 +871,14 @@ function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.
   recApply(recLoad()); // 麻糬沒有自己的示範音 → 用媽媽／老師錄的預設示範
   $('#recBtn').classList.toggle('hide', ROLE === 'evie');
   $('#eviePracticeBtn').classList.toggle('hide', ROLE !== 'evie');
-  $('#accountName').textContent = ROLE === 'teacher' ? '老師帳號' : ROLE === 'parent' ? '家長帳號' : (profiles[cur] && profiles[cur].name) || '學生帳號';
-  $('#accountType').textContent = ROLE === 'teacher' ? '教師管理' : ROLE === 'parent' ? '家庭帳號' : '個人學習帳號';
+  const setAcct = () => { const ad = document.body.classList.contains('adult'); $('#accountName').textContent = ROLE === 'teacher' ? (ad ? 'Teacher account 老師帳號' : '老師帳號') : ROLE === 'parent' ? (ad ? 'Parent account 家長帳號' : '家長帳號') : (profiles[cur] && profiles[cur].name) || '學生帳號'; $('#accountType').textContent = ROLE === 'teacher' ? (ad ? 'Teacher tools 教師管理' : '教師管理') : ROLE === 'parent' ? (ad ? 'Family account 家庭帳號' : '家庭帳號') : (ad ? 'Personal account 個人學習帳號' : '個人學習帳號'); }; setAcct(); try { new MutationObserver(setAcct).observe(document.body, {attributes: true, attributeFilter: ['class']}); } catch (e) {}
   closeAccountMenu();
   renderHome(); if (ROLE === 'teacher') renderTeach(); }
-$('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中…'; $('#lgErr').textContent = '';
+$('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中… Signing in…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);
-    if (m) { ROLE = m.r; LS.set('role', ROLE); await unlockRooms($('#lgU').value, $('#lgP').value, m.r); $('#lgP').value = ''; afterLogin(); } else $('#lgErr').textContent = '帳號或密碼不正確'; }
-  catch (err) { $('#lgErr').textContent = '這個瀏覽器無法登入（需要 https 網址）'; }
-  b.disabled = false; b.textContent = '登入'; };
+    if (m) { ROLE = m.r; LS.set('role', ROLE); await unlockRooms($('#lgU').value, $('#lgP').value, m.r); $('#lgP').value = ''; afterLogin(); } else $('#lgErr').textContent = '帳號或密碼不正確 Wrong username or password'; }
+  catch (err) { $('#lgErr').textContent = '這個瀏覽器無法登入（需要 https 網址）This browser can\'t sign in (https required)'; }
+  b.disabled = false; b.textContent = '登入 Sign in'; };
 let practiceCleanup = null;
 function logoutAccount() {
   if (practiceCleanup) { practiceCleanup(); practiceCleanup = null; }

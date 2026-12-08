@@ -101,7 +101,7 @@
     timers.forEach(clearTimeout); timers = []; try { speechSynthesis.cancel(); } catch (e) {}
     const idx = queue[qi], p = window.PHR.list[idx]; if (!p) return stop();
     const cat = window.PHR.cats.find(c => c[0] === p.cat) || ['', '', '']; const full = ptxt(p).replace(/[…]/g, '');
-    const o = overlay(); const say = t => G().speak && G().speak(t); const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
+    const o = overlay(); const say = t => { try { G().speak && G().speak(t); } catch (e) {} setTimeout(() => { try { const ss = window.speechSynthesis; if (ss && !ss.speaking && !ss.pending && $('#vidOv.on')) { ss.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = .8; u.volume = 1; ss.speak(u); } } catch (e) {} }, 600); }; try { const ss = window.speechSynthesis; if (ss) { ss.resume(); const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; ss.speak(u0); } } catch (e) {} const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
     o.innerHTML = `<button class="vo-x" aria-label="Close">✕</button><div class="ap-st"><div class="vo-bar"><i></i></div><div class="ap-sc"></div><div class="ap-foot"><span>${queue.length > 1 ? `${qi + 1} / ${queue.length}` : ''}</span><span>${cat[2]} ${esc(cat[1])}</span></div></div>`;
     o.querySelector('.vo-x').onclick = stop;
     const sc = o.querySelector('.ap-sc'), bar = o.querySelector('.vo-bar i'); const show = h => { sc.innerHTML = `<div class="ap-f">${h}</div>`; };

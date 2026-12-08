@@ -530,7 +530,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     const open = () => { if (done) return; done = 1; o.classList.add('open'); sfx('flip' in {} ? 'flip' : 'pop'); setTimeout(() => { o.remove(); cb(); }, 900); };
     $('.bk-go', o).onclick = open; $('.bk-3d', o).onclick = open; o.onclick = e => { if (e.target === o) { o.classList.remove('on'); setTimeout(() => o.remove(), 250); } }; }
   function magicOpen(el, e, cb) { try { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; for (let i = 0; i < 0; i++) { const d = document.createElement('i'); d.className = 'mg-spark'; const a = i / 14 * 6.283, L = 50 + (i % 3) * 22; d.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * L}px;--dy:${Math.sin(a) * L}px`; document.body.appendChild(d); setTimeout(() => d.remove(), 800); } el.classList.add('mg-lift'); } catch (err) {} setTimeout(() => { el.classList.remove('mg-lift'); cb(); }, 160); }
-  function booksHub(box) {
+  function booksHub(box) { try { window.scrollTo(0, 0); } catch (e) {}
     const k = kid(), done = bookDone(), E = window.ENC, SB = E && E.LEVELS.find(x => x.key === 'sb'), pr = (window.enProg ? enProg() : {}).sb || {};
     const ZC = ['#7a2e2e', '#8a6a2a', '#9a4a2a', '#6a2e4a', '#7a4a2e', '#5a3a6e'], EC = ['#2f5d50', '#2e4a7a', '#2a6a7a', '#4a5a2a'];
     const items = (window.BOOKS || []).map((b, i) => ({lang: 'zh', id: b.id, title: plain(b.title, k), color: ZC[i % ZC.length], cover: art(b.id + '-cover', ''), done: !!done[b.id]}))

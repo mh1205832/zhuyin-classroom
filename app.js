@@ -633,8 +633,15 @@ $('#undoBtn').onclick = () => { if (S.pages[S.page] && S.pages[S.page].kind === 
 $('#clearBtn').onclick = () => { if (S.pages[S.page] && S.pages[S.page].kind === 'write') applyAct(S.page, ['wc'], true); if (isT()) { S.ink[S.page] = []; drawInk(); net({t: 'clr', page: S.page}); } else { const ids = items().filter(it => it.by === myId).map(it => it.id); delItems(S.page, ids); net({t: 'del', page: S.page, ids}); } };
 
 /* ---- 版面縮放 ---- */
-function sizeStage() { const w = $('#wrap'); const W = w.clientWidth, H = w.clientHeight; if (!W) return; const s = Math.min(W / 1280, H / 800);
-  const st = $('#stage'); st.style.transform = `scale(${s})`; st.style.left = (W - 1280 * s) / 2 + 'px'; st.style.top = (H - 800 * s) / 2 + 'px'; }
+function sizeStage() { const w = $('#wrap'); const W = w.clientWidth, H = w.clientHeight; if (!W) return;
+  // Mobile shared books reserve real CSS pixels for touch-sized navigation below the board.
+  const mobileBook = !!(document.querySelector('#stage #rdOv.rd-class.on') && window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:560px)').matches);
+  const reserve = mobileBook ? 68 : 0;
+  const usableH = Math.max(80, H - reserve);
+  const s = Math.min(W / 1280, usableH / 800);
+  const st = $('#stage'); st.style.transform = `scale(${s})`; st.style.left = (W - 1280 * s) / 2 + 'px'; st.style.top = (usableH - 800 * s) / 2 + 'px'; }
+window.__sizeStage = sizeStage;
+window.addEventListener('orientationchange', () => requestAnimationFrame(sizeStage));
 new ResizeObserver(sizeStage).observe($('#wrap'));
 
 /* ---- 上方工具列 ---- */

@@ -608,8 +608,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       }
     }
     function finish() { const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}
-      o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">回閱讀館</button></div></div>`;
-      sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
+      o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">${window.__rdClass ? '回教室教材' : '回閱讀館'}</button></div></div>`;
+      if (!window.__rdClass) sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
     Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._go = n => { if (n >= 0 && n < pages && n !== p) { p = n; draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); autoRead(); });
   }
   function swipe(el, cb) { if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { if (e.target.closest('button,.zc,.rd-act')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx > 0 ? 1 : -1); }, {passive: true}); }

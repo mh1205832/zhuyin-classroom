@@ -423,8 +423,8 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   const who = () => { try { return G().who() || {}; } catch (e) { return {}; } };
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /* ---------- 孩子資料 ---------- */
-  const kidOf = () => { const n = who().name || ''; if (/麻糬|Evie/i.test(n)) return 'mochi'; if (/妹妹|Evelyn/i.test(n)) return 'evelyn'; if (/哥哥|Wade/i.test(n)) return 'wade'; return 'kid'; };
-  const KID = {evelyn: {name: 'Evelyn', en: 'Evelyn', pr: '她', emo: '👧', lv: 'k'}, mochi: {name: 'Evie', en: 'Evie', pr: '她', emo: '👧', lv: 'k'}, wade: {name: 'Wade', en: 'Wade', pr: '他', emo: '👦', lv: 'g2'}, kid: {name: '小朋友', en: 'friend', pr: '他', emo: '🧒', lv: 'k'}};
+  const kidOf = () => { const n = who().name || ''; if (/麻糬|Evie/i.test(n)) return 'mochi'; if (/妹妹|Evelyn/i.test(n)) return 'evelyn'; if (/哥哥|Wade/i.test(n)) return 'wade'; if (/墨|Trentino|Momo/i.test(n)) return 'momo'; return 'kid'; };
+  const KID = {evelyn: {name: 'Evelyn', en: 'Evelyn', pr: '她', emo: '👧', lv: 'k'}, mochi: {name: 'Evie', en: 'Evie', pr: '她', emo: '👧', lv: 'k'}, wade: {name: 'Wade', en: 'Wade', pr: '他', emo: '👦', lv: 'g2'}, momo: {name: '墨墨', en: 'Momo', pr: '他', emo: '👦', lv: 'k'}, kid: {name: '小朋友', en: 'friend', pr: '他', emo: '🧒', lv: 'k'}};
   const kid = () => { const k = kidOf(); const d = KID[k]; const nm = LS.get('rd_name_' + (who().name || k), d.name); return Object.assign({}, d, {key: k, name: nm}); };
   /* ---------- emoji → 圖 ---------- */
   const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => h !== 'fe0f').join('-');
@@ -653,7 +653,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   function heroize(L, idx, ls) {
     if (L.key !== 'sb' || !ls.text) return ls; const k = kid(); if (k.key === 'kid') return ls;
     const HM = {2: ['Sam', 'm'], 3: ['Lily', 'f'], 6: ['Jack', 'm'], 7: ['Mia', 'f'], 9: ['Ava', 'f'], 11: ['Noah', 'm'], 12: ['Ella', 'f'], 14: ['Penny', 'f']}; const h = HM[idx]; if (!h) return ls;
-    const boy = k.key === 'wade'; if (!boy && h[1] === 'm') return ls;
+    const boy = k.key === 'wade' || k.key === 'momo'; if (!boy && h[1] === 'm') return ls;
     if (boy && h[1] === 'f' && HW[idx]) { const w = JSON.parse(JSON.stringify(ls).split(h[0]).join(heroEn(k))); w.text = HW[idx].text.map(t => t.split('{K}').join(heroEn(k))); w.q = HW[idx].q.map(q => ({q: q.q.split('{K}').join(heroEn(k)), o: q.o.map(x => x.split('{K}').join(heroEn(k))), a: q.a})); w.__w = WADE_ART.indexOf(idx) >= 0 ? 1 : 0; return w; }
     let j = JSON.stringify(ls).split(h[0]).join(heroEn(k)); const o = JSON.parse(j);
     if (boy && h[1] === 'f') { const f = t => t.replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bhers\b/g, 'his').replace(/\bher (a|the|\.|,|with)\b/g, (m, a) => 'him ' + a).replace(/\bwith her\b/g, 'with him').replace(/\bher\b/g, 'his').replace(/\bHer\b/g, 'His'); const walk = x => typeof x === 'string' ? f(x) : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([a, b]) => [a, a === 'book' ? b : walk(b)])) : x; const r = walk(o); r.__w = WADE_ART.indexOf(idx) >= 0 ? 1 : 0; return r; }

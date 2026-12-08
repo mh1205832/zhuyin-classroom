@@ -974,7 +974,7 @@ function pickDoc(opts) { if (!opts && !isT()) return; const inp = document.creat
       if (!pages.length) throw new Error('empty');
       DOC = {id: Date.now().toString(36), name: fs[0].name.replace(/\.[^.]+$/, ''), pages}; const sv = libSave(DOC); if (!(opts && opts.saveOnly)) { loadDocPages(0, true, 0); sendDoc(); }
       tip.textContent = '存到我的教材…'; const ok = await sv; renderLib();
-      if (ok) { SFX.star(); popCard(aImg('📚'), '已存到「我的教材」'); } else popCard(aImg('⚠️'), opts && opts.saveOnly ? '沒有存起來（空間不夠或是無痕模式），請換小一點的檔案' : '這次可以上課用，但沒有存起來'); }
+      if (ok) { SFX.star(); popCard(aImg('✅'), '已存到「我的教材」'); } else popCard(aImg('⚠️'), opts && opts.saveOnly ? '沒有存起來（空間不夠或是無痕模式），請換小一點的檔案' : '這次可以上課用，但沒有存起來'); }
     catch (e) { popCard(aImg('😵'), '讀不到這個檔案，請換成 PDF 或圖片試試'); }
     tip.remove(); };
   inp.click(); }

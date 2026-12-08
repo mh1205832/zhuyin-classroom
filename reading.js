@@ -495,10 +495,11 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     const pos = (a, W) => a <= 1 ? a * W * 1.0 : W * 1.0 + (a - 1) * W * .42;
     function draw(t) {
       const H = st.clientHeight || 320; const w0 = Math.max(80, Math.min(H * .5, (st.clientWidth || 600) * .36)); if (Math.abs(w0 - BW) > 1) { BW = w0; els.forEach(el => el.style.width = BW + 'px'); }
+      const BA = els[0].offsetWidth || BW, KF = Math.min(1, (H - 16) / (BA * 4 / 3 * 1.45 + 12));
       els.forEach((el, i) => { const d = wr(i - f), a = Math.abs(d), sg = d < 0 ? -1 : 1;
         if (a > 3.4) { el.style.display = 'none'; return; } el.style.display = '';
-        const bob = Math.sin(t / 900 + i * 1.7) * (a < .6 ? 5 : 3), sc = a < 1 ? 1.45 - a * .72 : Math.max(.42, .73 - (a - 1) * .14);
-        el.style.transform = `translate(-50%,-50%) translateX(${sg * pos(a, BW)}px) translateY(${bob}px) translateZ(${-a * 70}px) rotateY(${-d * 22}deg) scale(${sc})`;
+        const bob = Math.sin(t / 900 + i * 1.7) * (a < .6 ? 5 : 3), sc = (a < 1 ? 1.45 - a * .72 : Math.max(.42, .73 - (a - 1) * .14)) * KF;
+        el.style.transform = `translate(-50%,-50%) translateX(${sg * pos(a, BA * KF)}px) translateY(${bob}px) translateZ(${-a * 70}px) rotateY(${-d * 22}deg) scale(${sc})`;
         el.style.zIndex = 100 - Math.round(a * 10); el.style.opacity = a > 2.6 ? Math.max(0, 1 - (a - 2.6) / .8) : 1; el.style.filter = a < .4 ? '' : `brightness(${Math.max(.45, 1 - a * .2)})`; });
       const c = Math.round(f) % n, ci = (c + n) % n; if (tt.dataset.k != ci) { tt.dataset.k = ci; tt.textContent = items[ci].title + (items[ci].done ? '  ✦' : ''); }
     }

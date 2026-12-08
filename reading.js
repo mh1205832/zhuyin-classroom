@@ -641,8 +641,17 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     }
     return out;
   }
+  /* 讓孩子當英文故事主角：Wade 把男生主角換成 Wade；女生主角的故事要有男生版插圖(art/en/wsb*)才換 */
+  const WADE_ART = window.WADE_ART || [];
+  function heroize(L, idx, ls) {
+    if (L.key !== 'sb' || !ls.text) return ls; const k = kid(); if (k.key === 'kid') return ls;
+    const HM = {2: ['Sam', 'm'], 3: ['Lily', 'f'], 6: ['Jack', 'm'], 7: ['Mia', 'f'], 9: ['Ava', 'f'], 11: ['Noah', 'm'], 12: ['Ella', 'f'], 14: ['Penny', 'f']}; const h = HM[idx]; if (!h) return ls;
+    const boy = k.key === 'wade'; if (!boy && h[1] === 'm') return ls; if (boy && h[1] === 'f' && WADE_ART.indexOf(idx) < 0) return ls;
+    let j = JSON.stringify(ls).split(h[0]).join(k.en); const o = JSON.parse(j);
+    if (boy && h[1] === 'f') { const f = t => t.replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bhers\b/g, 'his').replace(/\bher (a|the|\.|,|with)\b/g, (m, a) => 'him ' + a).replace(/\bwith her\b/g, 'with him').replace(/\bher\b/g, 'his').replace(/\bHer\b/g, 'His'); const walk = x => typeof x === 'string' ? f(x) : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([a, b]) => [a, a === 'book' ? b : walk(b)])) : x; const r = walk(o); r.__w = 1; return r; }
+    return o; }
   function openLesson(L, idx, sess) {
-    let ls = L.lessons[idx]; if (/^elf2?$/.test(ls.book)) { if (!LS.get('elfname', null)) return askElf(() => openLesson(L, idx)); ls = JSON.parse(JSON.stringify(ls).replace(/Pip/g, elfN().en.replace(/["\\]/g, ''))); } const o = ov('en'); o.style.setProperty('--c', L.color);
+    let ls = L.lessons[idx]; if (/^elf2?$/.test(ls.book)) { if (!LS.get('elfname', null)) return askElf(() => openLesson(L, idx)); ls = JSON.parse(JSON.stringify(ls).replace(/Pip/g, elfN().en.replace(/["\\]/g, ''))); } ls = heroize(L, idx, ls); const o = ov('en'); o.style.setProperty('--c', L.color);
     const steps = sess ? (sess.only === 'quiz' ? ['Quiz'] : ['Words', 'Read']) : ls.abc ? ['Meet', 'Match', 'Find'] : ls.text ? ['Words', 'Read', 'Quiz'] : ['Sound', 'Blend', 'Heart', 'Read', 'Quiz'];
     let st = 0, score = 0, total = 0;
     const shell = (inner) => { o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>${esc(ls.t)}</b><span class="sp"></span>${sess ? `<span class="sess-t">${sess.chip()}</span>` : ''}${/^elf2?$/.test(ls.book || '') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="en-steps">${steps.map((s, i) => `<i class="${i === st ? 'on' : i < st ? 'dn' : ''}">${s}</i>`).join('')}</span></div><div class="en-body">${inner}</div>`; $('.rd-x', o).onclick = closeOv; const rn = $('.elf-rn', o); if (rn) rn.onclick = () => askElf(() => { closeOv(); openLesson(L, idx); }, true); return $('.en-body', o); };
@@ -680,7 +689,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
         nextBtn(body, i < hw.length - 1 ? 'Next ❤️ ▶' : 'Quick check ▶').onclick = () => { sfx('pop'); if (++i < hw.length) learn(); else check(0); }; };
       const pool = ['the', 'a', 'is', 'my', 'see', 'I', 'to', 'go', 'we', 'you', 'and', 'said', 'was', 'they', 'are', 'have', 'of', 'what', 'come', 'some'];
       const check = r => { const w = hw[r]; const opts = shuf([w, ...shuf(pool.filter(x => !hw.includes(x))).slice(0, 2)]); const body = shell(`<h3 class="en-q">Tap the word you hear <button class="en-hear">🔊</button></h3><div class="en-opts">${opts.map(x => `<button>${x}</button>`).join('')}</div>`);
-        const ask = () => sayEn(w, .8); ask(); $('.en-hear', body).onclick = ask; let miss = 0;
+        const ask = () => sayEn(w, .8); $('.en-hear', body).onclick = ask; let miss = 0;
         $$('.en-opts button', body).forEach(b => b.onclick = () => { if (b.textContent === w) { total++; if (!miss) score++; sfx('ok'); b.classList.add('ok'); setTimeout(() => { if (r + 1 < hw.length) check(r + 1); else { st++; run(); } }, 650); } else { miss++; sfx('bad'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 450); } }); };
       learn(); }
     const wordsHTML = s => s.split(/(\s+)/).map(t => /\S/.test(t) ? `<span class="w" data-w="${esc(t.replace(/[^A-Za-z'-]/g, ''))}">${esc(t)}</span>` : t).join('');
@@ -693,30 +702,30 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
         const body = shell(`<div class="en-book"><div class="en-bt">${i === 0 ? `<h3>${esc(ls.story.title)}</h3>` : ''}<div class="en-ill">${pic(code)}</div><p class="en-sent">${wordsHTML(s)}</p><div class="en-btns"><button class="rd">🔊 Read to me</button><span class="pg">${i + 1} / ${pgs.length}</span></div><p class="hint">Try reading it yourself first! Tap a word if you need help.</p></div></div>`);
         bindWords(body); $('.rd', body).onclick = () => karaoke($('.en-sent', body), s, .78);
         nextBtn(body, i < pgs.length - 1 ? 'Next page ▶' : 'Quiz time ▶').onclick = () => { sfx('flip'); if (++i < pgs.length) one(); else { st++; run(); } }; }; one(); }
-    function sVocab() { const body = shell(`<h3 class="en-q">Words to know</h3><div class="en-vocab">${ls.vocab.map(([w, d]) => `<button><b>${esc(w)}</b><span>${esc(d)}</span></button>`).join('')}</div>`);
+    function sVocab() { const body = shell(`<h3 class="en-q">Words to know</h3><div class="en-vocab">${ls.vocab.map(([w, d]) => `<button><img class="vimg" src="art/en/v-${esc(w.replace(/ /g, '-'))}.webp" alt="" onerror="this.remove()"><b>${esc(w)}</b><span>${esc(d)}</span></button>`).join('')}</div>`);
       $$('.en-vocab button', body).forEach((b, j) => b.onclick = () => { clearTimeout(window.__vt); sayEn(ls.vocab[j][0], .75); window.__vt = setTimeout(() => sayEn(ls.vocab[j][1], .82), 1800); b.classList.add('seen'); }); nextBtn(body, 'Start reading ▶'); }
     function sBook() { let i = 0; const PG = ls.pages; const last = PG.length - 1; const go = () => pack(ls.book).then(() => draw()); go();
       function draw() { const img = window.BOOKART[ls.book + '-p' + (i + 1)];
         const body = shell(`<div class="en-passage" style="text-align:center"><div style="font-size:13px;opacity:.6;margin-bottom:4px">${i + 1} / ${last + 1}</div>${img ? `<img src="${img}" alt="" style="display:block;width:min(100%,400px);margin:0 auto 10px;border-radius:18px;background:#fff">` : ''}<div class="para" style="justify-content:center"><p style="font-size:22px;line-height:1.6">${wordsHTML(PG[i])}</p></div><p class="hint">Tap any word to hear it.</p></div><div class="en-bar2"><button class="pv" ${i ? '' : 'disabled'} aria-label="Back">◀</button><button class="hr">🔊 Read to me</button><button class="nx">${i < last ? '▶' : 'Quiz ▶'}</button></div>`); swipe($('.en-passage', body), d => d > 0 ? $('.pv', body).click() : $('.nx', body).click());
         bindWords(body); const say = () => karaoke($('p', body), PG[i], .8);
         $('.hr', body).onclick = say; $('.pv', body).onclick = () => { if (i) { i--; sfx('flip'); draw(); } };
-        $('.nx', body).onclick = () => { if (i < last) { i++; sfx('flip'); draw(); say(); } else { st++; run(); } }; } }
+        $('.nx', body).onclick = () => { if (i < last) { i++; sfx('flip'); draw(); } else { st++; run(); } }; } }
     function sPassage() { const hero = L.key === 'sb' && window.ABCPIC && window.ABCPIC['sb' + idx]; const PS = ls.text; const last = PS.length - 1; let j = 0; const vw = ls.vocab.map(v => v[0].toLowerCase());
-      const draw = () => { const ak = ls.book || (L.key + idx); const img = (window.BOOKART && window.BOOKART[ak + '-p' + (j + 1)]) || (L.key === 'sb' ? 'art/en/' + ak + '-' + (j + 1) + '.webp' : '') || (j === 0 && hero) || '';
+      const draw = () => { const ak = ls.book || (L.key + idx); const img = (window.BOOKART && window.BOOKART[ak + '-p' + (j + 1)]) || (L.key === 'sb' ? 'art/en/' + (ls.__w ? 'w' : '') + ak + '-' + (j + 1) + '.webp' : '') || (j === 0 && hero) || '';
         const body = shell(`<div class="en-pp"><div class="en-pbar"><i style="width:${(j + 1) / PS.length * 100}%"></i></div><div class="en-ptop"><span class="genre">${esc(ls.genre || '')}</span><span class="pg">${j + 1} / ${PS.length}</span></div>${j === 0 ? `<h2>${esc(ls.t)}</h2>` : ''}${img ? `<div class="en-pimg"><img src="${img}" alt="" onerror="this.closest('.en-pimg').remove()"><button class="en-edge l" aria-label="Back" ${j ? '' : 'hidden'}><i>‹</i></button><button class="en-edge r" aria-label="Next"><i>›</i></button></div>` : ''}<div class="para"><p>${wordsHTML(PS[j])}</p></div><p class="hint">Tap any word to hear it.</p></div><div class="en-bar2"><button class="pv" ${j ? '' : 'disabled'} aria-label="Back">◀</button><button class="hr">🔊 Read to me</button><button class="nx">${j < last ? '▶' : 'Quiz ▶'}</button></div>`);
         $$('.w', body).forEach(x => { if (vw.includes((x.dataset.w || '').toLowerCase())) x.classList.add('vocab'); }); bindWords(body);
-        const say = () => karaoke($('.para p', body), PS[j], .85); const go = d => { if (d > 0) { if (j < last) { j++; sfx('flip'); draw(); say(); } else { st++; run(); } } else if (j) { j--; sfx('flip'); draw(); } };
+        const say = () => karaoke($('.para p', body), PS[j], .85); const go = d => { if (d > 0) { if (j < last) { j++; sfx('flip'); draw(); } else { st++; run(); } } else if (j) { j--; sfx('flip'); draw(); } };
         $('.hr', body).onclick = say; $('.pv', body).onclick = () => go(-1); $('.nx', body).onclick = () => go(1); $$('.en-edge', body).forEach(e => e.onclick = () => go(e.classList.contains('l') ? -1 : 1)); swipe($('.en-pp', body), d => go(d > 0 ? -1 : 1)); };
       draw(); }
     function sQuiz() { const qs = []; if (!ls.text) shuf(ls.words.filter(w => window.ENC.PIC[w])).slice(0, 2).forEach(w => { qs.push({pic: window.ENC.PIC[w], q: 'Which word matches the picture?', o: shuf([w, ...shuf(ls.words.filter(x => x !== w)).slice(0, 2)]), ans: w}); });
       (ls.q || []).forEach(q => qs.push({q: q.q, o: shuf(q.o), ans: q.o[q.a]})); let r = 0;
       const one = () => { const q = qs[r]; const body = shell(`<div class="en-quiz"><small class="lbl">Question ${r + 1} of ${qs.length}</small>${q.pic ? pic(q.pic) : ''}<h3 class="en-q">${esc(q.q)} <button class="en-hear">🔊</button></h3><div class="en-opts col">${q.o.map(x => `<button>${esc(x)}</button>`).join('')}</div></div>`);
-        $('.en-hear', body).onclick = () => sayEn(q.q); if (!q.pic) sayEn(q.q); let miss = 0;
+        $('.en-hear', body).onclick = () => sayEn(q.q); let miss = 0;
         $$('.en-opts button', body).forEach(b => b.onclick = () => { if (b.textContent === q.ans) { total++; if (!miss) score++; sfx('ok'); b.classList.add('ok'); setTimeout(() => { if (++r < qs.length) one(); else finish(); }, 750); } else { miss++; sfx('bad'); b.classList.add('no'); sayEn('Try again!'); setTimeout(() => b.classList.remove('no'), 450); } }); };
       if (!qs.length) return finish(); one(); }
     function finish() { if (sess) { stop(); return sess.next({score, total}); } const stars = !total ? 3 : score / total >= .9 ? 3 : score / total >= .6 ? 2 : 1; const pr = enProg(); pr[L.key] = pr[L.key] || {}; pr[L.key][idx] = Math.max(pr[L.key][idx] || 0, stars); enSave(pr); sfx('win'); try { G().burst(90); } catch (e) {}
       const k = kid(); o.innerHTML = `<div class="rd-end"><div class="rd-medal">${'⭐'.repeat(stars)}</div><h2>Great reading, ${esc(k.en)}!</h2><p>${esc(ls.t)} — ${stars} star${stars > 1 ? 's' : ''}</p><div class="rd-ctl"><button class="rd-again">↻ Again</button>${idx < L.lessons.length - 1 ? '<button class="rd-nx">Next lesson ▶</button>' : ''}<button class="rd-x2">Done</button></div></div>`;
-      sayEn('Great reading, ' + k.en + '! You got ' + stars + ' star' + (stars > 1 ? 's' : '') + '!');
+      
       $('.rd-again', o).onclick = () => openLesson(L, idx); $('.rd-x2', o).onclick = closeOv; const n = $('.rd-nx', o); if (n) n.onclick = () => openLesson(L, idx + 1); }
     run();
   }
@@ -738,7 +747,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
       const ans = qs.map(() => ({text: '', audio: ''}));
       o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="close">✕</button><b>Let's talk!</b><span class="sess-t">${sess.chip()}</span></div><div class="en-body"><div class="s30-talk">${qs.map((q, i) => `<div class="s30-q" data-i="${i}"><p>${i + 1}. ${esc(q)} <button class="en-hear" data-h="${i}">🔊</button></p><textarea rows="2" placeholder="Type your answer (or record it) — 用英文或中文都可以"></textarea><div class="s30-rec"><button class="rec" data-r="${i}">🎤 Record</button><span class="st"></span><audio controls hidden></audio></div></div>`).join('')}</div><button class="en-next" id="s30done">Finish ▶</button></div>`;
       $('.rd-x', o).onclick = () => { if (confirm('Leave the class now? 離開的話這次不會存起來。')) closeOv(); };
-      $$('.en-hear', o).forEach(b => b.onclick = () => sayEn(qs[+b.dataset.h], .85)); sayEn(qs[0], .85);
+      $$('.en-hear', o).forEach(b => b.onclick = () => sayEn(qs[+b.dataset.h], .85));
       $$('.s30-q textarea', o).forEach((t, i) => t.oninput = () => ans[i].text = t.value);
       $$('.rec', o).forEach(b => b.onclick = async () => { const i = +b.dataset.r, row = b.parentNode, st = $('.st', row), au = $('audio', row); if (b._mr && b._mr.state === 'recording') { b._mr.stop(); return; }
         try { const stm = await navigator.mediaDevices.getUserMedia({audio: true}); const ch = []; const mr = new MediaRecorder(stm); b._mr = mr; mr.ondataavailable = e => e.data.size && ch.push(e.data);
@@ -752,6 +761,7 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   }
   function s30Report() { const o = ov('en'); const all = S30().slice().reverse();
     o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>家長報告・30 分鐘讀本課</b></div><div class="en-body"><div class="s30-rep">${all.length ? all.map(r => `<div class="s30-card"><b>${esc(r.date)}</b><div>${esc(r.stories.join(' ＋ '))}</div><div class="m">用時 ${r.mins} 分鐘・測驗 ${r.quiz[0]} / ${r.quiz[1]}</div>${r.answers.map(a => `<div class="s30-a"><p>${esc(a.q)}</p>${a.text ? `<p class="ans">${esc(a.text)}</p>` : ''}${a.audio ? `<audio controls src="${a.audio}"></audio>` : ''}${!a.text && !a.audio ? '<p class="m">（沒有回答）</p>' : ''}</div>`).join('')}</div>`).join('') : '<p>還沒有紀錄。完成一次 30 分鐘讀本課後會出現在這裡。</p>'}</div></div>`; $('.rd-x', o).onclick = closeOv; }
+  document.addEventListener('keydown', e => { const o = document.getElementById('rdOv'); if (!o || !o.classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return; const R = e.key === 'ArrowRight' || e.key === 'PageDown', Lf = e.key === 'ArrowLeft' || e.key === 'PageUp'; if (!R && !Lf) return; const vis = q => [...o.querySelectorAll(q)].find(b => !b.disabled && !b.hidden && b.offsetParent); const b = R ? vis('.nx, .rd-next, .en-next') : vis('.pv, .rd-prev'); if (b) { e.preventDefault(); b.click(); } });
   window.Reading = {renderHub, openBook, openLesson, tiles, close: closeOv, kid, session30, s30Report};
 
   /* 圖卡認詞 → 影片區「看圖學詞」 */

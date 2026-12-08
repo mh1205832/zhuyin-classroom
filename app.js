@@ -439,7 +439,8 @@ const avg = sc => { const v = Object.values(sc || {}); return v.length ? v.reduc
 function writeDoneOK() { const pg = S.pages[S.page]; if (!pg || pg.kind !== 'write' || !pg.items || lvOf(S.lv).adult) return true; if (window.WRSKIP && WRSKIP.has(pg.items)) return true; const w = (S.ps[S.page] || {}).wr || {}; const d = Object.assign({}, (window.WRDONE && WRDONE.get(pg.items)) || {}, w.done || {}), fr = w.freeItems || {};
   const left = pg.items.map((x, k) => k).filter(k => !d[k + ':write'] && !fr[k]); if (!left.length) return true; const k0 = left[0], step = d[k0 + ':trace'] ? '自己寫' : '描寫';
   const ad = lvOf(S.lv).adult; popCard(aImg('✏️'), ad ? `“${pg.items[k0].t}” isn't finished yet!` : `「${pg.items[k0].t}」還要「${step}」喔！`); SFX.boing(); $$(`.wr-modes [data-act="wm:${d[k0 + ':trace'] ? 'write' : 'trace'}"], .wr-skip`).forEach(b => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }); return false; }
-function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(aImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
+function closeClassBook() { try { const o = document.getElementById('rdOv'); if (window.__rdClass && o && o.classList.contains('on') && window.Reading) { window.__rdRemote = 1; try { Reading.close(); } finally { window.__rdRemote = 0; } } } catch (e) {} }
+function go(i, send = true) { closeClassBook(); if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(aImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
   if (S.pages[i].kind === 'end' && S.role !== 'teacher' && (S.test != null || !S.pages.some(p => p.kind === 'test') || lvOf(S.lv).adult)) markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
   if (send && S.follow) net({t: 'pg', page: i}); }
 $('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);
@@ -950,7 +951,7 @@ if (ZY_RESUME && ZY_RESUME.o && ROLE) setTimeout(() => { try { const o = {...ZY_
 /* ---- 老師自己的教材：上傳 PDF 或圖片，當成投影片上課（學生端同步） ---- */
 let DOC = null; const docIn = {};
 function docPagesOf(d) { return d.pages.map((src, i) => ({kind: 'doc', title: `第 ${i + 1} 頁`, tool: 'pen', render: () => `<div class="docpg"><img src="${src}" alt="第 ${i + 1} 頁"></div>`})); }
-function loadDocPages(n, send, page) {
+function loadDocPages(n, send, page) { closeClassBook();
   if (S.lv !== 'doc') { S.prevLv = S.lv; S.prevN = S.n; } S.lv = 'doc'; S.n = n || 0;
   S.pages = DOC ? docPagesOf(DOC) : [{kind: 'doc', title: '教材', tool: 'hand', render: () => `<div class="docpg wait"><b>老師正在傳教材…</b></div>`}];
   S.ps = {}; S.ink = {}; S.test = null; S.page = Math.min(page || 0, S.pages.length - 1);

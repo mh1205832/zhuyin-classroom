@@ -573,8 +573,9 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       o.style.removeProperty('z-index'); o.style.removeProperty('overflow');
       if (!hs) document.body.classList.add('rd-open');
     }
+    if (window.__rdClass) { document.body.classList.add('class-book-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} }
     return o; }
-  function closeOv() { const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
+  function closeOv() { const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; let lastInkPage = p; const solved = {};
@@ -608,6 +609,20 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           nav.querySelector('.rd-nav-prev').onclick = () => $('.rd-prev', o).click();
           nav.querySelector('.rd-nav-say').onclick = () => $('.rd-say', o).click();
           nav.querySelector('.rd-nav-next').onclick = () => $('.rd-next', o).click();
+          // Mobile controls live in the unscaled whiteboard wrapper: buttons
+          // remain finger-sized instead of shrinking with the 1280px canvas.
+          const wrap = document.getElementById('wrap');
+          if (wrap) {
+            let mobile = document.getElementById('rdMobileNav');
+            if (!mobile) { mobile = document.createElement('div'); mobile.id = 'rdMobileNav'; wrap.appendChild(mobile); }
+            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室教材</button><button type="button" class="rd-m-prev" aria-label="上一頁">◀</button><button type="button" class="rd-m-say" aria-label="唸給我聽">🔊</button><button type="button" class="rd-m-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
+            mobile.querySelector('.rd-m-prev').disabled = !p;
+            mobile.querySelector('.rd-m-back').onclick = closeOv;
+            mobile.querySelector('.rd-m-prev').onclick = () => $('.rd-prev', o).click();
+            mobile.querySelector('.rd-m-say').onclick = () => $('.rd-say', o).click();
+            mobile.querySelector('.rd-m-next').onclick = () => $('.rd-next', o).click();
+            try { window.__sizeStage && window.__sizeStage(); } catch (e) {}
+          }
         }
       }
       $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
@@ -648,6 +663,12 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           nav.innerHTML = '<button class="rd-nav-back">回到教室教材</button><button class="rd-nav-again">📖 再讀一次</button>';
           nav.querySelector('.rd-nav-back').onclick = closeOv;
           nav.querySelector('.rd-nav-again').onclick = () => $('.rd-again', o).click();
+          const mobile = document.getElementById('rdMobileNav');
+          if (mobile) {
+            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室教材</button><button type="button" class="rd-m-again">📖 再讀一次</button>';
+            mobile.querySelector('.rd-m-back').onclick = closeOv;
+            mobile.querySelector('.rd-m-again').onclick = () => $('.rd-again', o).click();
+          }
         }
       }
       if (!window.__rdClass) sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }

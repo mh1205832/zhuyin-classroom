@@ -557,8 +557,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     Promise.all([pack('covers'), pack('covers2'), pack('covers3')]).then(oks => { if (!oks.some(Boolean)) return; items.forEach(it => { if (it.lang === 'zh') { const u = window.BOOKART[it.id + '-cover']; if (u) it.cover = u; } }); $$('.bk-hb', box).forEach(b => { const it = items[+b.dataset.k]; const im = b.querySelector('.hb-cv img'); if (it && it.cover) { if (im) im.src = it.cover; else b.querySelector('.hb-cv').insertAdjacentHTML('afterbegin', `<img src="${it.cover}" alt="">`); } }); });
     if (SB && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 1); sc.onload = () => { if (window.SBCOV && box.isConnected && mode !== 'en' && $('.bk-lib', box)) renderHub(); }; document.head.appendChild(sc); }
   }
-  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } o.className = 'on ' + (cls || ''); document.body.classList.add('rd-open'); return o; }
-  function closeOv() { try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; } document.body.classList.remove('rd-open'); renderHub(); }
+  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } const hs = window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || ''); if (!hs) document.body.classList.add('rd-open'); return o; }
+  function closeOv() { try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; const solved = {};
@@ -583,7 +583,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       swipe($('.rd-page', o), d => d > 0 ? $('.rd-prev', o).click() : $('.rd-next', o).click());
     }
     function readPage() { const ls = $$('.rd-txt .zc, .rd-txt .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = textOf(b.pages[p]); let i = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (i > 0 && ls[i - 1]) ls[i - 1].classList.remove('lit'); if (i >= ls.length) { clearInterval(readPage.t); return; } ls[i++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
-    function autoRead() { if (LS.get('rd_auto', true)) setTimeout(readPage, 450); }
+    function autoRead() { if (!window.__rdClass && LS.get('rd_auto', true)) setTimeout(readPage, 450); }
     function drawAct(a) {
       const box = $('.rd-act', o);
       if (a.type === 'choice') {
@@ -784,7 +784,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
   function s30Report() { const o = ov('en'); const all = S30().slice().reverse();
     o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>家長報告・30 分鐘讀本課</b></div><div class="en-body"><div class="s30-rep">${all.length ? all.map(r => `<div class="s30-card"><b>${esc(r.date)}</b><div>${esc(r.stories.join(' ＋ '))}</div><div class="m">用時 ${r.mins} 分鐘・測驗 ${r.quiz[0]} / ${r.quiz[1]}</div>${r.answers.map(a => `<div class="s30-a"><p>${esc(a.q)}</p>${a.text ? `<p class="ans">${esc(a.text)}</p>` : ''}${a.audio ? `<audio controls src="${a.audio}"></audio>` : ''}${!a.text && !a.audio ? '<p class="m">（沒有回答）</p>' : ''}</div>`).join('')}</div>`).join('') : '<p>還沒有紀錄。完成一次 30 分鐘讀本課後會出現在這裡。</p>'}</div></div>`; $('.rd-x', o).onclick = closeOv; }
   document.addEventListener('keydown', e => { const o = document.getElementById('rdOv'); if (!o || !o.classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return; const R = e.key === 'ArrowRight' || e.key === 'PageDown', Lf = e.key === 'ArrowLeft' || e.key === 'PageUp'; if (!R && !Lf) return; const vis = q => [...o.querySelectorAll(q)].find(b => !b.disabled && !b.hidden && b.offsetParent); const b = R ? vis('.nx, .rd-next, .en-next') : vis('.pv, .rd-prev'); if (b) { e.preventDefault(); b.click(); } });
-  window.Reading = {renderHub, openBook, openLesson, tiles, close: closeOv, kid, session30, s30Report};
+  window.Reading = {covers: async () => { await Promise.all([pack('covers'), pack('covers2'), pack('covers3')]); const o = {}; (window.BOOKS || []).forEach(b => { o[b.id] = art(b.id + '-cover', (ZYB[b.id] || NEWB.indexOf(b.id) >= 0) ? 'art/books/' + b.id + '-cover.webp' : ''); }); return o; }, renderHub, openBook, openLesson, tiles, close: closeOv, kid, session30, s30Report};
 
   /* 圖卡認詞 → 影片區「看圖學詞」 */
   (function () { const sec = document.getElementById('tabVideos'), vz = document.getElementById('vzBox'); if (!sec || !vz || sec.querySelector('#vcSeg')) return;

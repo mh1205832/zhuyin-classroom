@@ -391,8 +391,8 @@ window.ANN = 'zy';
 const COLORS = ['#22263A', '#F0514C', '#FF8A3D', '#FFC63A', '#21B07A', '#3D8BFD', '#8A5CF6'];
 const SIZES = [4, 8, 16];
 const isT = () => S.role === 'teacher' || S.role === 'solo';
-const PRAISE = [['好棒！', '👍', 1], ['太厲害了！', '🏆', 1], ['答對了！', '✅', 1], ['好聰明！', '💡', 1], ['寫得真漂亮！', '✏️', 1], ['很專心！', '🌟', 1], ['加油加油！', '🔥', 0], ['再試一次', '🙌', 0]];
-const PRAISE_EN = {'好棒！': 'Great job!', '太厲害了！': 'Awesome!', '答對了！': 'Correct!', '好聰明！': 'So smart!', '寫得真漂亮！': 'Beautiful writing!', '很專心！': 'Great focus!', '加油加油！': 'You can do it!', '再試一次': 'Try again'};
+const PRAISE = [['好棒！', '👍', 1], ['太厲害了！', '🏆', 1], ['答對了！', '✅', 1], ['好聰明！', '💡', 1], ['寫得真漂亮！', '✏️', 1], ['很專心！', '🌟', 1], ['念得很棒！', '📖', 1], ['聲音好好聽！', '🎤', 1], ['加油加油！', '🔥', 0], ['再試一次', '🙌', 0]];
+const PRAISE_EN = {'好棒！': 'Great job!', '太厲害了！': 'Awesome!', '答對了！': 'Correct!', '好聰明！': 'So smart!', '寫得真漂亮！': 'Beautiful writing!', '很專心！': 'Great focus!', '念得很棒！': 'Great reading!', '聲音好好聽！': 'Lovely voice!', '加油加油！': 'You can do it!', '再試一次': 'Try again'};
 
 function enterRoom(o) { window.__lastRoom = {...o};
   Object.assign(S, {role: o.role, room: o.room || '', name: o.name || profiles[cur].name, page: 0, ps: {}, ink: {}, stars: 0, stk: [], test: null, hw: ''});
@@ -739,7 +739,7 @@ function onMsg(m) {
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
-    case 'book': if (S.role !== 'teacher' && window.Reading) { window.__rdPend = null; window.__rdRemote = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
+    case 'book': if (S.role !== 'teacher' && window.Reading) { window.__rdPend = null; window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
     case 'bpg': { const o = document.getElementById('rdOv'); if (o && o._go) { window.__rdApply = 1; try { o._go(m.p); } catch (e) {} window.__rdApply = 0; } else window.__rdPend = m.p; break; }
     case 'bookEnd': if (S.role !== 'teacher' && window.Reading) { window.__rdRemote = 1; try { Reading.close(); } catch (e) {} window.__rdRemote = 0; } break;
     case 'act': applyAct(m.page, m.a, false); break;
@@ -1096,9 +1096,10 @@ window.__rdClose = () => { if (!window.__rdRemote && S.role === 'teacher') net({
   b.onclick = () => { const bs = (window.BOOKS || []); if (!bs.length) return;
     const tt = x => (Array.isArray(x) ? x.map(c => c[0]).join('') : String(x)).replace('{N}', S.name || '');
     const o = document.createElement('div'); o.id = 'bkPick';
-    o.innerHTML = `<div class="bp"><h3>📚 選一本書一起讀</h3><div class="bg">${bs.map(x => `<button data-id="${x.id}"><b>${x.cover || '📖'}</b>${tt(x.title).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]))}</button>`).join('')}</div><button class="btn x">取消</button></div>`;
+    o.innerHTML = `<div class="bp"><h3>📚 選一本書一起讀</h3><div class="bg">${bs.map(x => `<button data-id="${x.id}"><b class="cv">${x.cover || '📖'}</b>${tt(x.title).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]))}</button>`).join('')}</div><button class="btn x">取消</button></div>`;
     document.body.appendChild(o);
-    o.onclick = e => { if (e.target === o || e.target.closest('.x')) return o.remove(); const g = e.target.closest('[data-id]'); if (!g) return; o.remove(); const id = g.dataset.id; net({t: 'book', id}); window.__rdRemote = 1; try { Reading.openBook(id); } finally { window.__rdRemote = 0; } }; };
+    try { Reading.covers().then(m => { if (!o.isConnected) return; o.querySelectorAll('[data-id]').forEach(g => { const u = m[g.dataset.id]; if (u) g.querySelector('.cv').innerHTML = `<img src="${u}" alt="">`; }); }); } catch (e) {}
+    o.onclick = e => { if (e.target === o || e.target.closest('.x')) return o.remove(); const g = e.target.closest('[data-id]'); if (!g) return; o.remove(); const id = g.dataset.id; net({t: 'book', id}); window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(id); } finally { window.__rdRemote = 0; } }; };
 })();
 
 }

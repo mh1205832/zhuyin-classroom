@@ -1689,6 +1689,26 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
  }
  #stage #rdOv.rd-class .rd-txt .rd-line{line-height:1.58!important}
 }
+
+/* v250: classroom book exercises keep answer choices visible and tappable. */
+#stage #ink.rd-answer-taps{pointer-events:none!important}
+@media (max-width:900px), (orientation:landscape) and (max-height:560px){
+ #stage #rdOv.rd-class.rd-class-act .rd-art,
+ #stage #rdOv.rd-class.book.rd-class-act .rd-art{max-height:240px!important;min-height:110px!important}
+ #stage #rdOv.rd-class.rd-class-act .rd-txt,
+ #stage #rdOv.rd-class.book.rd-class-act .rd-txt{
+   flex:1 1 auto!important;min-height:230px!important;max-height:none!important;
+   overflow-y:auto!important;overscroll-behavior:contain;
+   -webkit-overflow-scrolling:touch;touch-action:pan-y;
+   padding:8px 14px 25px!important;
+ }
+ #stage #rdOv.rd-class.rd-class-act .rd-choice{
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:12px!important;max-width:none!important;padding:8px 0!important;
+ }
+ #stage #rdOv.rd-class.rd-class-act .rd-opt{min-height:85px!important;cursor:pointer}
+ #stage #rdOv.rd-class.rd-class-act .rd-act.ch{display:block!important;position:relative!important;z-index:2!important}
+}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1823,7 +1843,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script>(function(){function f(){try{var t=document.querySelector('#room .tbar');var r=document.getElementById('room');if(!t||!r||r.classList.contains('hide')||!t.getClientRects().length)return;var b=Math.max(0,Math.round(innerHeight-t.getBoundingClientRect().top));if(b>40&&b<400)document.documentElement.style.setProperty('--ctlb',b+'px')}catch(e){}}setInterval(f,500);addEventListener('resize',f)})()</script>
 <script src="zychar.js?v=243"></script>
 <script>window.MOMO_ART=[3];</script>
-<script src="reading.js?v=248"></script>
+<script src="reading.js?v=250"></script>
 <script src="zyaudio.js?v=243"></script>
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>

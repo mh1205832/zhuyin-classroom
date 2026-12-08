@@ -1588,6 +1588,26 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
  #rdOv.rd-class .rd-art,#rdOv.rd-class.book .rd-art{max-width:min(100%,520px)!important;aspect-ratio:16/9!important}
  #rdOv.rd-class .rd-line{font-size:clamp(17px,3vw,23px)!important}
 }
+
+/* Shared classroom books stay inside the 1280x800 teaching whiteboard.
+   The regular classroom ink canvas stays above the illustration. */
+#stage #rdOv.rd-class{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:1280px!important;height:800px!important;max-width:none!important;max-height:none!important;z-index:3!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;transform:none!important;box-sizing:border-box!important;border-radius:26px!important}
+#stage #rdOv.rd-class .rd-top{flex:0 0 54px!important;padding:6px 20px!important;min-height:54px!important;max-height:54px!important;box-sizing:border-box!important;background:transparent!important}
+#stage #rdOv.rd-class .rd-top .rd-x,#stage #rdOv.rd-class .rd-top .rd-back-class{display:none!important}
+#stage #rdOv.rd-class .rd-top b{font-size:23px!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage #rdOv.rd-class .rd-page,#stage #rdOv.rd-class.book .rd-page{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;gap:12px!important;max-width:1040px!important;width:calc(100% - 70px)!important;height:auto!important;min-height:0!important;margin:0 auto 90px!important;padding:14px 24px 10px!important;box-sizing:border-box!important}
+#stage #rdOv.rd-class .rd-art,#stage #rdOv.rd-class.book .rd-art{display:block!important;flex:1 1 auto!important;align-self:center!important;width:100%!important;max-width:930px!important;height:auto!important;min-height:0!important;max-height:500px!important;aspect-ratio:16/9!important;transform:none!important;overflow:hidden!important}
+#stage #rdOv.rd-class .rd-pic{object-fit:contain!important}
+#stage #rdOv.rd-class .rd-txt{display:block!important;flex:0 0 auto!important;width:100%!important;min-height:75px!important;max-height:175px!important;overflow:auto!important;padding:4px 14px!important;text-align:center}
+#stage #rdOv.rd-class .rd-line{font-size:clamp(24px,2.5vw,36px)!important;line-height:1.55!important}
+#stage #rdOv.rd-class .rd-ctl,#stage #rdOv.rd-class .rd-edge{display:none!important}
+#stage #rdOv.rd-class .rd-dots{display:none!important}
+#stage #ink{z-index:7}
+#stage #rdClassNav{position:absolute;left:35px;right:35px;bottom:14px;z-index:12;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px;min-height:64px;border-radius:18px;background:rgba(255,248,237,.96);box-shadow:0 3px 12px #6f4c2b30;box-sizing:border-box}
+#stage #rdClassNav button{border:0;border-radius:12px;min-height:46px;min-width:65px;padding:6px 20px;background:#ffe3bf;color:#5c3c24;font-size:22px;font-weight:800;cursor:pointer}
+#stage #rdClassNav .rd-nav-back{font-size:20px;background:#fff;min-width:210px}
+#stage #rdClassNav .rd-nav-next{background:#ff8a3d;color:white}
+#stage #rdClassNav button:disabled{opacity:.35;cursor:default}
 </style>
 <div id="room" class="hide">
   <div class="rbar">

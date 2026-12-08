@@ -751,8 +751,19 @@ function onMsg(m) {
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
-    case 'book': if (S.role !== 'teacher' && window.Reading) { window.__rdPend = null; window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
-    case 'bpg': { const o = document.getElementById('rdOv'); if (o && o._go) { window.__rdApply = 1; try { o._go(m.p); } catch (e) {} window.__rdApply = 0; } else window.__rdPend = m.p; break; }
+    case 'book': if (S.role !== 'teacher' && window.Reading) { window.__rdPendingActs = []; window.__rdPend = null; window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
+    case 'bpg': { const o = document.getElementById('rdOv'); if (o && o._go) { window.__rdApply = 1; try { o._go(m.p); } catch (e) {} finally { window.__rdApply = 0; } } else window.__rdPend = m.p; break; }
+    case 'bact': {
+      if (!window.__rdClass || !m || typeof m.id !== 'string' || !Number.isInteger(m.p)) break;
+      const bookOverlay = document.getElementById('rdOv');
+      if (bookOverlay && bookOverlay.classList.contains('rd-class') && bookOverlay._act) {
+        window.__rdApply = 1;
+        try { bookOverlay._act(m); } catch (e) {} finally { window.__rdApply = 0; }
+      } else {
+        window.__rdPendingActs = (window.__rdPendingActs || []).concat([m]).slice(-32);
+      }
+      break;
+    }
     case 'bookEnd': if (S.role !== 'teacher' && window.Reading) { window.__rdRemote = 1; try { Reading.close(); } catch (e) {} window.__rdRemote = 0; } break;
     case 'act': applyAct(m.page, m.a, false); break;
     case 'say': if (!unlocked && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) { window.__pendSay = m.x; if (!$('#tapSnd')) document.body.insertAdjacentHTML('beforeend', '<button id="tapSnd" class="btn pri" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;font-size:20px;padding:12px 22px">🔊 點一下聽聲音</button>'); } else speak(m.x); break;
@@ -1135,6 +1146,7 @@ window.__rdClearBookInk = () => {
   if (S.role === 'teacher') net({t: 'clr', page: S.page});
 };
 window.__rdPg = (id, p) => { if (window.__rdApply || !conns.length) return; net({t: 'bpg', id, p}); };
+window.__rdActivity = m => { if (!window.__rdApply && window.__rdClass && m) net({t:'bact', id:m.id, p:m.p, kind:m.kind, i:m.i}); };
 window.__rdClose = () => { if (!window.__rdRemote && S.role === 'teacher') net({t: 'bookEnd'}); };
 (function () { const b = document.getElementById('tBook'); if (!b) return;
   b.onclick = () => { const bs = (window.BOOKS || []); if (!bs.length) return;

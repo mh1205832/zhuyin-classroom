@@ -505,8 +505,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     let BW = 0;
     const pos = (a, W) => a <= 1 ? a * W * 1.0 : W * 1.0 + (a - 1) * W * .42;
     function draw(t) {
-      const H = st.clientHeight || 320; const w0 = Math.max(80, Math.min(H * .5, (st.clientWidth || 600) * .36)); if (Math.abs(w0 - BW) > 1) { BW = w0; els.forEach(el => el.style.width = BW + 'px'); }
-      const BA = els[0].offsetWidth || BW, KF = Math.min(1, (H - 16) / (BA * 4 / 3 * 1.45 + 12));
+      const H = st.clientHeight || 320; const w0 = Math.max(80, Math.min(H * .52, (st.clientWidth || 600) * .36)); if (Math.abs(w0 - BW) > 1) { BW = w0; els.forEach(el => el.style.width = BW + 'px'); }
+      const ci0 = ((Math.round(f) % n) + n) % n, BA = els[ci0].offsetWidth || BW, KF = Math.min(1, (H - 16) / (BA * 4 / 3 * 1.45 + 12));
       els.forEach((el, i) => { const d = wr(i - f), a = Math.abs(d), sg = d < 0 ? -1 : 1;
         if (a > 3.4) { el.style.display = 'none'; return; } el.style.display = '';
         const bob = 0, sc = (a < 1 ? 1.45 - a * .72 : Math.max(.42, .73 - (a - 1) * .14)) * KF;

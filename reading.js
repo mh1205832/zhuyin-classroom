@@ -631,17 +631,40 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       $$('.rd-nm', o).forEach(r => r.onclick = () => sayZh(k.name));
       if (act) drawAct(act);
       swipe($('.rd-page', o), d => d > 0 ? $('.rd-prev', o).click() : $('.rd-next', o).click());
-      if (window.__rdClass) requestAnimationFrame(fitMobileStoryText);
+      if (window.__rdClass) {
+        requestAnimationFrame(fitMobileStoryText);
+        setTimeout(() => { if (o.classList.contains('on')) fitMobileStoryText(); }, 120);
+      }
     }
     function fitMobileStoryText() {
       if (!window.__rdClass || !window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:560px)').matches) return;
-      const textBox = $('.rd-txt', o);
-      if (!textBox || !textBox.isConnected) return;
-      let font = 42;
-      textBox.style.setProperty('--rd-mobile-font', font + 'px');
-      while (textBox.scrollHeight > textBox.clientHeight + 3 && font > 30) {
-        font -= 2;
+      const page = $('.rd-page', o), art = $('.rd-art', o), textBox = $('.rd-txt', o);
+      if (!page || !art || !textBox || !page.isConnected) return;
+      // Measure in unscaled whiteboard pixels. Reserve text height FIRST,
+      // then give the illustration the remaining space, rather than clipping lines.
+      textBox.style.setProperty('height','auto','important');
+      textBox.style.setProperty('max-height','none','important');
+      textBox.style.setProperty('overflow','visible','important');
+      textBox.style.setProperty('flex','0 0 auto','important');
+      const pageHeight = page.clientHeight || 730;
+      const frameSpace = 44; // page padding + illustration/text gap
+      const minArt = 160;
+      const available = Math.max(300, pageHeight - frameSpace);
+      let font = 42, actualTextHeight = 0;
+      do {
         textBox.style.setProperty('--rd-mobile-font', font + 'px');
+        actualTextHeight = textBox.scrollHeight;
+        if (actualTextHeight <= available - minArt) break;
+        font -= 2;
+      } while (font >= 22);
+      const artHeight = Math.max(minArt, available - Math.min(actualTextHeight, available - minArt));
+      art.style.setProperty('flex','0 0 auto','important');
+      art.style.setProperty('height',artHeight + 'px','important');
+      art.style.setProperty('max-height',artHeight + 'px','important');
+      const spaceForText = Math.max(130, available - artHeight);
+      if (actualTextHeight > spaceForText + 2) {
+        textBox.style.setProperty('max-height',spaceForText+'px','important');
+        textBox.style.setProperty('overflow-y','auto','important');
       }
     }
     function showFullStory() {

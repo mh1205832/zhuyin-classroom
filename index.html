@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=169">
+<link rel="stylesheet" href="slides.css?v=170">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1430,6 +1430,17 @@ body.ctl-open #ctlClose{display:block;position:sticky;top:-12px;z-index:2;margin
 #rdOv .en-card{padding:8px 12px}#rdOv .en-card .kw{font-size:22px}
 #rdOv .en-vocab{gap:8px}
 }
+
+/* 專注模式：手機也要有面板（獎勵、評分…）——浮動按鈕＋同一個抽屜 */
+#ctlFab{display:none}
+@media(max-width:900px),(max-height:520px){body.focus:not(.is-solo):not(.ctl-open) #ctlFab{display:flex;align-items:center;justify-content:center;position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:60;height:38px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.25);font:800 14px var(--ui)}}
+body.focus.ctl-open:not(.is-solo) #room .side{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;pointer-events:auto!important;z-index:70}
+body.focus.ctl-open:not(.is-solo) #room .side>*:not(.hide){display:block!important;pointer-events:auto}
+body.focus.ctl-open:not(.is-solo) #room .side>.vol,body.focus.ctl-open:not(.is-solo) #room .side>.vrow{display:flex!important}
+body.focus.ctl-open:not(.is-solo) #room .side>#vRemote,body.focus.ctl-open:not(.is-solo) #room .side>#vLocal{height:84px!important;position:relative!important;left:auto!important;bottom:auto!important;width:auto!important}
+body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
+/* 視訊格：logo 不要蓋住人臉；小格裡的 logo 縮小 */
+.vid .ph{pointer-events:none}.vid .ph svg{width:min(84px,40%);height:auto;max-height:60%}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1450,6 +1461,7 @@ body.ctl-open #ctlClose{display:block;position:sticky;top:-12px;z-index:2;margin
   </div>
   <div class="rmain">
     <div id="ctlBg"></div>
+    <button id="ctlFab" type="button" aria-label="開啟面板（獎勵、評分、音量）">面板</button>
     <aside class="side">
       <button id="ctlClose" type="button">收起面板 ▾</button>
       <div class="vid live-only" id="vRemote"><video id="remoteV" autoplay playsinline></video><div class="ph" id="remotePh"><svg viewBox="0 0 200 200"><use href="#dou"/></svg></div><span class="nm" id="remoteNm">老師</span><span class="lvl" id="lvlR"><i></i><i></i><i></i><i></i><i></i></span><img class="hand hide" id="handIco" alt="舉手"></div>
@@ -1544,29 +1556,29 @@ body.ctl-open #ctlClose{display:block;position:sticky;top:-12px;z-index:2;margin
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=169"></script>
-<script src="scenes.js?v=169"></script>
+<script src="lessons.js?v=170"></script>
+<script src="scenes.js?v=170"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=169"></script>
-<script src="print.js?v=169"></script>
-<script src="mouth.js?v=169"></script>
-<script src="gifs.js?v=169"></script>
-<script src="slides.js?v=169"></script>
-<script src="dou.js?v=169"></script>
-<script src="gicons.js?v=169"></script>
-<script src="games.js?v=169"></script>
-<script src="phrases.js?v=169"></script>
-<script src="videos.js?v=169"></script>
-<script src="evie-practice.js?v=169"></script>
-<script src="mapart.js?v=169"></script>
-<script src="zychar.js?v=169"></script>
-<script src="reading.js?v=169"></script>
-<script src="zyaudio.js?v=169"></script>
-<script src="mapspr.js?v=169"></script>
-<script src="mapspr2.js?v=169"></script>
-<script src="mapspr3.js?v=169"></script>
-<script src="app.js?v=169"></script>
-<script src="adultui.js?v=169"></script>
+<script src="writer.js?v=170"></script>
+<script src="print.js?v=170"></script>
+<script src="mouth.js?v=170"></script>
+<script src="gifs.js?v=170"></script>
+<script src="slides.js?v=170"></script>
+<script src="dou.js?v=170"></script>
+<script src="gicons.js?v=170"></script>
+<script src="games.js?v=170"></script>
+<script src="phrases.js?v=170"></script>
+<script src="videos.js?v=170"></script>
+<script src="evie-practice.js?v=170"></script>
+<script src="mapart.js?v=170"></script>
+<script src="zychar.js?v=170"></script>
+<script src="reading.js?v=170"></script>
+<script src="zyaudio.js?v=170"></script>
+<script src="mapspr.js?v=170"></script>
+<script src="mapspr2.js?v=170"></script>
+<script src="mapspr3.js?v=170"></script>
+<script src="app.js?v=170"></script>
+<script src="adultui.js?v=170"></script>
 </body>
 </html>

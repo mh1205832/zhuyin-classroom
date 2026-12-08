@@ -1034,6 +1034,12 @@ if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(fal
     if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
     if (S.role !== 'teacher' && S._reconnect && !conns.some(c => c.open)) S._reconnect(); } catch (e) {} };
   document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake); window.addEventListener('pageshow', wake); setInterval(wake, 8000); })();
+/* 遠端視訊：只要真的有畫面就收起 logo；沒畫面才顯示 */
+(function () { const sync = () => { try { const v = $('#remoteV'), ph = $('#remotePh'); if (!v || !ph) return; const st = v.srcObject; const ok = !!(st && st.getVideoTracks().some(t => t.readyState === 'live' && !t.muted) && v.videoWidth > 0); ph.classList.toggle('hide', ok); } catch (e) {} };
+  ['playing', 'loadedmetadata', 'resize', 'emptied'].forEach(ev => { const v = $('#remoteV'); if (v) v.addEventListener(ev, sync); });
+  setInterval(sync, 1500); window.__syncRemotePh = sync; })();
+/* 專注模式的浮動「面板」鈕（手機老師用） */
+(function () { const f = $('#ctlFab'); if (f) f.onclick = () => document.body.classList.add('ctl-open'); })();
 /* 手機控制面板抽屜 */
 (function () { const set = on => { document.body.classList.toggle('ctl-open', on); const b = $('#rCtl'); if (b) b.setAttribute('aria-pressed', on); };
   const b = $('#rCtl'); if (b) b.onclick = () => set(!document.body.classList.contains('ctl-open'));

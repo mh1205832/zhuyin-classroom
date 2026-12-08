@@ -821,17 +821,18 @@ function progDialog(i) { const T = tProgGet()[i]; if (!T) return; const r = ROST
   const e30 = (T.en30 || []).slice(-5).reverse().map(x => `<div style="margin:4px 0;font-size:14px">${esc(x.date || '')} · ${esc((x.stories || []).join(' + '))} · ${x.mins != null ? x.mins + ' 分鐘 · ' : ''}測驗 ${x.quiz ? x.quiz[0] + '/' + x.quiz[1] : ''}${(x.answers || []).filter(y => y.text).map(y => `<br><span style="opacity:.75">${esc(y.text)}</span>`).join('')}</div>`).join('');
   const rc = (T.records || []).slice(-5).reverse().map(x => `<div style="margin:4px 0;font-size:14px">${esc(x.date || '')} · ${esc((lvOf(x.lv).name) || '')} 第${(x.n || 0) + 1}課 ⭐${x.stars || 0}${x.cm ? ' · 「' + esc(x.cm) + '」' : ''}</div>`).join('');
   dlg(`<h3>${esc(r.name)} 的學習進度</h3><div style="text-align:left;max-height:60vh;overflow:auto;font-size:15px;line-height:1.6">${rows || '<p>還沒有完成的課</p>'}${en}${e30 ? '<h4 style="margin:10px 0 2px">英文 30 分鐘課</h4>' + e30 : ''}${rc ? '<h4 style="margin:10px 0 2px">老師評語紀錄</h4>' + rc : ''}</div><div style="display:flex;justify-content:center;margin-top:10px"><button class="btn pri" id="pgOk">關閉</button></div>`); const b = $('#pgOk'); if (b) b.onclick = closeDlg; }
+function nextN(i, lv) { const m = LS.get('tm' + i, null); if (m && m.lv === lv) return m.n; const T = tProgGet()[i]; const p = T && T.progress && T.progress[lv]; const ks = p ? Object.keys(p).map(Number).filter(x => !isNaN(x)) : []; const len = lvOf(lv).lessons.length; return ks.length ? Math.min(Math.max(...ks) + 1, len - 1) : 0; }
 function renderTeach() {
   $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>${roomFor(i) ? '教室代碼 ' + roomFor(i) : (r.name === 'Evie 麻糬' ? '請用 Evie 帳號分享老師連結，或輸入她的教室代碼' : '新學生：請登出再登入老師帳號')}</small></div></div>
     <select data-lv="${i}">${C.map(l => `<option value="${l.key}" ${l.key === (LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select>
-    <select data-n="${i}">${lvOf(LS.get('tlv' + i, r.lv)).lessons.map((L, n) => `<option value="${n}" ${n === LS.get('tn' + i, 0) ? 'selected' : ''}>第 ${n + 1} 課・${esc(L.title)}</option>`).join('')}</select>
+    <select data-n="${i}">${lvOf(LS.get('tlv' + i, r.lv)).lessons.map((L, n) => `<option value="${n}" ${n === nextN(i, LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>第 ${n + 1} 課・${esc(L.title)}</option>`).join('')}</select>
     ${progBlock(i)}
     <button class="btn pri" data-go="${i}" ${roomFor(i) ? '' : 'disabled'}>進入教室，等待學生</button></div>`).join('');
 }
-$('#tgrid').addEventListener('change', e => { const t = e.target; if (t.dataset.lv != null) { LS.set('tlv' + t.dataset.lv, t.value); LS.set('tn' + t.dataset.lv, 0); renderTeach(); } if (t.dataset.n != null) LS.set('tn' + t.dataset.n, +t.value); });
+$('#tgrid').addEventListener('change', e => { const t = e.target; if (t.dataset.lv != null) { LS.set('tlv' + t.dataset.lv, t.value); LS.set('tm' + t.dataset.lv, null); renderTeach(); } if (t.dataset.n != null) { const k = t.dataset.n; LS.set('tm' + k, {lv: LS.get('tlv' + k, ROSTER[k].lv), n: +t.value}); } });
 $('#tgrid').addEventListener('click', e => { const pb = e.target.closest('[data-prog]'); if (pb) return progDialog(+pb.dataset.prog); const b = e.target.closest('[data-go]'); if (!b) return; const i = +b.dataset.go; const r = ROSTER[i];
   const room = roomFor(i); history.replaceState(null, '', `${location.pathname}?room=${room}&role=teacher`);
-  enterRoom({role: 'teacher', room, name: r.name, lv: LS.get('tlv' + i, r.lv), n: LS.get('tn' + i, 0)}); });
+  enterRoom({role: 'teacher', room, name: r.name, lv: LS.get('tlv' + i, r.lv), n: nextN(i, LS.get('tlv' + i, r.lv))}); });
 
 /* ================= 登入 ================= */
 let ROLE = LS.get('role', '');

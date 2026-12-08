@@ -1069,3 +1069,4 @@ if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(fal
 }
 
 ;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();
+window.__ZY = {get progress() { return progress; }, get records() { return records; }, get ROLE() { return ROLE; }, LS, rIdx, progSnap, tProgGet, renderTeach, renderHome};

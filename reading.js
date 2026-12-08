@@ -663,11 +663,14 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         if (actualTextHeight <= available - minArt) break;
         font -= 2;
       } while (font >= 22);
-      const artHeight = Math.max(minArt, available - Math.min(actualTextHeight, available - minArt));
+      const answerPage = o.classList.contains('rd-class-act');
+      const artHeight = answerPage
+        ? Math.max(minArt, Math.min(240, available * .36))
+        : Math.max(minArt, available - Math.min(actualTextHeight, available - minArt));
       art.style.setProperty('flex','0 0 auto','important');
       art.style.setProperty('height',artHeight + 'px','important');
       art.style.setProperty('max-height',artHeight + 'px','important');
-      const spaceForText = Math.max(130, available - artHeight);
+      const spaceForText = Math.max(answerPage ? 230 : 130, available - artHeight);
       if (actualTextHeight > spaceForText + 2) {
         textBox.style.setProperty('max-height',spaceForText+'px','important');
         textBox.style.setProperty('overflow-y','auto','important');

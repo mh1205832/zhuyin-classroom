@@ -221,7 +221,7 @@ $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; c
     $$('#dlgBox [data-rs]').forEach(x => x.onclick = () => { $('#dlg').classList.add('hide'); enterRoom({role: 'solo', lv: homeLv, n, page: +x.dataset.rs}); }); return; }
   enterRoom({role: 'solo', lv: homeLv, n}); };
 const RESUME = {t: '上次還沒上完喔！', p: pg => `你上次上到第 ${pg} 頁。`, go: pg => `▶ 從第 ${pg} 頁繼續`, new: '↺ 從頭開始'};
-$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else if (ROLE === 'evie') LS.set('evielv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
+$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else if (ROLE === 'evie') LS.set('evielv', homeLv); else if (ROLE === 'momo') LS.set('momolv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
 $$('.nav button').forEach(b => b.onclick = () => { $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#hero') && $('#hero').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabLib').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); $('#tabGames') && $('#tabGames').classList.toggle('hide', b.dataset.tab !== 'games'); $('#tabVideos') && $('#tabVideos').classList.toggle('hide', b.dataset.tab !== 'videos'); $('#tabRead') && $('#tabRead').classList.toggle('hide', b.dataset.tab !== 'read'); if (b.dataset.tab === 'read' && window.Reading) Reading.renderHub($('#rdBox')); if (b.dataset.tab === 'videos' && window.Videos) Videos.renderHub($('#vzBox')); if (b.dataset.tab === 'games' && window.Games) Games.renderHub($('#gzBox')); if (b.dataset.tab === 'hw') renderHw(); });
 // 大人（Logan／Darnell）只看成人課程；兒童年級只留「大班」當選修的注音入門
 function levelsFor(p) { if (!p || !lvOf(p.lv).adult) return C; return C.filter(l => l.adult).concat(C.filter(l => l.key === 'k').map(l => Object.assign({}, l, {elective: true}))); }
@@ -802,8 +802,8 @@ function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (
 
 
 /* ================= 固定教室（每位學生一間） ================= */
-const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}];
-const RALIAS = {'Evelyn': 0, 'evelyn': 0, '妹妹': 0, 'Wade': 1, 'wade': 1, '哥哥': 1, 'Logan': 2, 'Darnell': 3, 'Evie': 4, 'Evie 麻糬': 4, '麻糬': 4};
+const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}, {name: '墨墨', lv: 'k'}];
+const RALIAS = {'Evelyn': 0, 'evelyn': 0, '妹妹': 0, 'Wade': 1, 'wade': 1, '哥哥': 1, 'Logan': 2, 'Darnell': 3, 'Evie': 4, 'Evie 麻糬': 4, '麻糬': 4, 'Trentino': 5, 'trentino': 5, '墨墨': 5};
 const rIdx = name => { const i = ROSTER.findIndex(r => r.name === name); if (i >= 0) return i; if (RALIAS[name] != null) return RALIAS[name]; return Math.min(cur, 2); };
 function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ''; }
 async function unlockRooms(u, p, role) { try {
@@ -842,9 +842,10 @@ async function pbk(u, p) {
 function showLogin() { $('#home').classList.add('hide'); $('#login').classList.remove('hide'); setTimeout(() => $('#lgU').focus(), 50); }
 function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.remove('hide');
   if (ROLE === 'darnell') { profiles = [{name: 'Darnell', lv: LS.get('dlv', 'a1')}]; cur = 0; homeLv = profiles[0].lv; }
+  else if (ROLE === 'momo') { profiles = [{name: '墨墨', lv: LS.get('momolv', 'k')}]; cur = 0; homeLv = profiles[0].lv; }
   else if (ROLE === 'evie') { profiles = [{name: 'Evie 麻糬', lv: LS.get('evielv', 'k'), grade: '幼稚園中班'}]; cur = 0; homeLv = profiles[0].lv; }
   else { profiles = LS.get('profiles', DEFAULT_PROFILES); cur = Math.max(0, Math.min(LS.get('cur', 0), profiles.length - 1)); homeLv = profiles[cur].lv; }
-  document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie'); document.body.classList.toggle('is-parent', ROLE === 'parent');
+  document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie' || ROLE === 'momo'); document.body.classList.toggle('is-parent', ROLE === 'parent');
   document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher');
   recApply(recLoad()); // 麻糬沒有自己的示範音 → 用媽媽／老師錄的預設示範
   $('#recBtn').classList.toggle('hide', ROLE === 'evie');

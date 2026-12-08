@@ -440,6 +440,7 @@ $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-a
   if (a[0] === 'hw') { const t = ($('#hwText') || {}).value || ''; if (!t.trim()) return; S.hw = t.trim(); net({t: 'hw', x: S.hw, name: S.name}); chatMsg(S.name, '交作業：' + S.hw, true); popCard(aImg('✅'), lvOf(S.lv).adult ? 'Sent!' : '作業交出去囉！'); SFX.star(); return; }
   if (a[0] === 'score') { if (isT()) scoreDlg(); else net({t: 'chat', name: S.name, x: '老師，請幫我評分 🙋'}); return; }
   if (a[0] === 'endGame' && window.Games) { const f = [...(lvOf(S.lv).lessons[S.n].focus || '')].find(c => /[ㄅ-ㄩ]/.test(c)); const gs = Games.list(); const g = (f && gs.find(x => x.g.s.includes(f) && x.t.k === 'listen')) || gs.find(x => f && x.g.s.includes(f)) || gs[0]; if (g) Games.open(g.id); return; }
+  if (a[0] === 'endStory' && window.Reading) { Reading.openBook(a[1]); return; }
   if (a[0] === 'endVid' && window.Videos) { const f = [...(lvOf(S.lv).lessons[S.n].focus || '')].find(c => /[ㄅ-ㄩ]/.test(c)); if (f) Videos.play(f); return; }
   if (a[0] === 'nextLesson' && S.role === 'student' && S.follow) { popCard(aImg('🙌'), lvOf(S.lv).adult ? 'Your teacher will take you there' : '老師會帶你去下一課喔'); return; }
   if (a[0] === 'nextLesson') { const L = lvOf(S.lv); if (S.n < 39) loadLesson(S.lv, S.n + 1); else { const li = C.indexOf(L); if (C[li + 1]) loadLesson(C[li + 1].key, 0); } return; }

@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=173">
+<link rel="stylesheet" href="slides.css?v=177">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1478,6 +1478,17 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 .en-pp .para{display:block}.en-pp .para p{font-size:clamp(23px,5.6vw,32px);line-height:1.65;margin:0;font-weight:600}
 .en-sent{font-size:clamp(26px,6.4vw,42px)}
 .gs-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:10px}.gs-wrap .gs-msg{position:static;min-height:34px}.gs-dots{display:flex;gap:8px;min-height:16px}.gs-dots i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.15)}.gs-dots i.on{background:#FFB547}.gs-wrap .gs-pads{margin-top:6px}.gs-wrap.watch .gs-pad{pointer-events:none}.gs-wrap:not(.watch) .gs-pad{opacity:.95}
+
+/* 書架：封面滿版不透明（去掉 8px 內距造成的透明資料夾感）、書架區不可滑動縮放 */
+.hb-cv img{padding:0!important;display:block!important;object-fit:cover;object-position:center;background:#3b2a1f}
+.hb-cv b{padding:10px;font-size:clamp(14px,11cqw,22px);line-height:1.2}
+.fl-bk .hb-cv{background:#3b2a1f;border-radius:3px 10px 10px 3px}
+.fl-bk .hb-cv img{filter:none;opacity:1}
+#rdBox.magic{touch-action:none!important;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#rdBox.magic .cat-bar{touch-action:pan-x!important}
+#rdBox.magic .fl-stage{touch-action:none!important;overflow:hidden}
+@media (orientation:landscape) and (max-height:560px){#rdBox.magic{display:block!important;height:auto!important;min-height:0!important}#rdBox.magic .fl-stage{height:60vh!important;flex:none!important;min-height:180px;margin-top:4px}.fl-bk{width:min(20vw,36vh)!important}#rdBox.magic .fl-title{margin-top:10px!important;position:relative}#rdBox.magic .fl-hint{position:relative}.cat-bar{padding-top:6px}}
+@media (orientation:landscape) and (max-height:560px){#rdBox.magic .lib-btn{min-height:32px;padding:3px 12px;font-size:13px}#rdBox.magic .lib-top{padding:2px 6px}#rdBox.magic .cat-bar{padding:2px 2px 4px}#rdBox.magic .fl-stage{height:calc(100vh - 215px)!important;min-height:130px;margin-top:0}.fl-bk{width:min(16vw,calc((100vh - 215px)*.62))!important}#rdBox.magic .fl-title{font-size:18px!important;margin-top:6px!important}#rdBox.magic .fl-hint{display:none}}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1593,29 +1604,29 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=173"></script>
-<script src="scenes.js?v=173"></script>
+<script src="lessons.js?v=177"></script>
+<script src="scenes.js?v=177"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=173"></script>
-<script src="print.js?v=173"></script>
-<script src="mouth.js?v=173"></script>
-<script src="gifs.js?v=173"></script>
-<script src="slides.js?v=173"></script>
-<script src="dou.js?v=173"></script>
-<script src="gicons.js?v=173"></script>
-<script src="games.js?v=173"></script>
-<script src="phrases.js?v=173"></script>
-<script src="videos.js?v=173"></script>
-<script src="evie-practice.js?v=173"></script>
-<script src="mapart.js?v=173"></script>
-<script src="zychar.js?v=173"></script>
-<script src="reading.js?v=173"></script>
-<script src="zyaudio.js?v=173"></script>
-<script src="mapspr.js?v=173"></script>
-<script src="mapspr2.js?v=173"></script>
-<script src="mapspr3.js?v=173"></script>
-<script src="app.js?v=173"></script>
-<script src="adultui.js?v=173"></script>
+<script src="writer.js?v=177"></script>
+<script src="print.js?v=177"></script>
+<script src="mouth.js?v=177"></script>
+<script src="gifs.js?v=177"></script>
+<script src="slides.js?v=177"></script>
+<script src="dou.js?v=177"></script>
+<script src="gicons.js?v=177"></script>
+<script src="games.js?v=177"></script>
+<script src="phrases.js?v=177"></script>
+<script src="videos.js?v=177"></script>
+<script src="evie-practice.js?v=177"></script>
+<script src="mapart.js?v=177"></script>
+<script src="zychar.js?v=177"></script>
+<script src="reading.js?v=177"></script>
+<script src="zyaudio.js?v=177"></script>
+<script src="mapspr.js?v=177"></script>
+<script src="mapspr2.js?v=177"></script>
+<script src="mapspr3.js?v=177"></script>
+<script src="app.js?v=177"></script>
+<script src="adultui.js?v=177"></script>
 </body>
 </html>

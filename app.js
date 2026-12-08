@@ -1066,7 +1066,7 @@ if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(fal
   const b = $('#rCtl'); if (b) b.onclick = () => set(!document.body.classList.contains('ctl-open'));
   const x = $('#ctlClose'); if (x) x.onclick = () => set(false); const g = $('#ctlBg'); if (g) g.onclick = () => set(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); window.addEventListener('resize', () => { if (innerWidth > 900 && innerHeight > 520) set(false); }); })();
+window.__ZY = {get progress() { return progress; }, get records() { return records; }, get ROLE() { return ROLE; }, LS, rIdx, progSnap, tProgGet, renderTeach, renderHome};
 }
 
 ;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();
-window.__ZY = {get progress() { return progress; }, get records() { return records; }, get ROLE() { return ROLE; }, LS, rIdx, progSnap, tProgGet, renderTeach, renderHome};

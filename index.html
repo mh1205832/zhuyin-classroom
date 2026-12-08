@@ -1640,6 +1640,38 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
  #stage #rdOv.rd-class .rd-txt{min-height:93px!important;max-height:136px!important}
  #stage #rdOv.rd-class .rd-line{font-size:37px!important;line-height:1.35!important}
 }
+
+/* v246: portrait class reader - move the writing toolbar lower while keeping a gesture-safe margin. */
+@media (orientation:portrait) and (max-width:600px) {
+ body.class-book-open #room #tbar {
+   padding-bottom:max(7px,calc(env(safe-area-inset-bottom) - 18px))!important;
+ }
+}
+/* Give story text enough space. Auto-fit long passages before they overflow. */
+@media (max-width:900px), (orientation:landscape) and (max-height:560px) {
+ #stage #rdOv.rd-class .rd-txt{
+   flex:0 0 auto!important;min-height:85px!important;max-height:315px!important;
+   overflow:hidden!important;padding:7px 10px 12px!important;box-sizing:border-box!important;
+ }
+ #stage #rdOv.rd-class .rd-txt .rd-line{
+   font-size:var(--rd-mobile-font,42px)!important;line-height:1.47!important;
+   overflow-wrap:anywhere;
+ }
+ #wrap #rdMobileNav{gap:4px!important}
+ #wrap #rdMobileNav .rd-m-text{min-width:40px!important;padding:7px 8px!important;font-size:14px!important;background:#fff3df!important}
+ #wrap #rdMobileNav .rd-m-back{padding:7px 7px!important}
+}
+@media (orientation:landscape) and (max-height:560px) {
+ #stage #rdOv.rd-class .rd-txt{max-height:260px!important;min-height:80px!important}
+}
+#rdTextSheet{position:fixed;inset:0;z-index:240;display:flex;justify-content:center;align-items:flex-end;background:rgba(23,25,38,.55);padding:12px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+#rdTextSheet .rd-fulltext-card{width:min(100%,680px);max-height:85dvh;display:flex;flex-direction:column;overflow:hidden;background:#fffaf2;border-radius:22px 22px 16px 16px;box-shadow:0 -8px 38px rgba(0,0,0,.2);color:#392b26}
+#rdTextSheet header{display:flex;flex:none;align-items:center;gap:10px;justify-content:space-between;padding:14px 16px;background:#fff2db;border-bottom:1px solid #e8d5b9;font-weight:800}
+#rdTextSheet header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rdTextSheet header button{min-width:72px;min-height:42px;border:0;border-radius:12px;background:white;color:#5e4231;font-weight:800}
+#rdTextSheet .rd-fulltext-copy{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;padding:20px 20px 32px}
+#rdTextSheet .rd-fulltext-copy .rd-line{font-size:clamp(23px,5.8vw,34px)!important;line-height:2.1!important;letter-spacing:.04em;margin:0 0 18px;white-space:normal;overflow-wrap:anywhere}
+#rdTextSheet .rd-fulltext-copy .rd-branch .rd-line{color:#2F6FD8}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1774,12 +1806,12 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script>(function(){function f(){try{var t=document.querySelector('#room .tbar');var r=document.getElementById('room');if(!t||!r||r.classList.contains('hide')||!t.getClientRects().length)return;var b=Math.max(0,Math.round(innerHeight-t.getBoundingClientRect().top));if(b>40&&b<400)document.documentElement.style.setProperty('--ctlb',b+'px')}catch(e){}}setInterval(f,500);addEventListener('resize',f)})()</script>
 <script src="zychar.js?v=243"></script>
 <script>window.MOMO_ART=[3];</script>
-<script src="reading.js?v=245"></script>
+<script src="reading.js?v=246"></script>
 <script src="zyaudio.js?v=243"></script>
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=245"></script>
+<script src="app.js?v=246"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>

@@ -627,8 +627,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           }
         }
       }
-      $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
-      $$('.rd-nm', o).forEach(r => r.onclick = () => sayZh(k.name));
+      $('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
+      $('.rd-nm', o).forEach(r => r.onclick = () => { if (window.__rdClass) sfx('pop'); else sayZh(k.name); });
       if (act) drawAct(act);
       swipe($('.rd-page', o), d => d > 0 ? $('.rd-prev', o).click() : $('.rd-next', o).click());
       if (window.__rdClass) {

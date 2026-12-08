@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+<title>字遊小學堂 小鳥</title>
+<g>
+<path d="M91 50C82 47 81 36 86 30C94 30 99 37 97 48" fill="#65BC57"/>
+<path d="M93 49C94 38 103 33 110 38C111 48 103 53 93 52" fill="#45AE77"/>
+<path d="M87 47Q100 41 107 48" fill="none" stroke="#4EA66B" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="90" cy="103" rx="58" ry="62" fill="#F5A01F"/>
+<ellipse cx="90" cy="100" rx="53" ry="58" fill="#FFC936"/>
+<path d="M36 98C24 94 29 111 35 119Q40 125 46 117L44 104Z" fill="#FFAE24"/>
+<path d="M145 98C157 94 152 111 146 119Q140 125 135 117L137 104Z" fill="#FFAE24"/>
+<ellipse cx="90" cy="120" rx="39" ry="32" fill="#FFF8DD"/>
+<circle cx="72.5" cy="93.5" r="7.7" fill="#28324F"/>
+<circle cx="107.5" cy="93.5" r="7.7" fill="#28324F"/>
+<ellipse cx="75" cy="89.6" rx="2.7" ry="3.4" fill="white"/>
+<ellipse cx="110" cy="89.6" rx="2.7" ry="3.4" fill="white"/>
+<ellipse cx="63.5" cy="109.5" rx="8.3" ry="5.8" fill="#FFACA9" opacity=".9"/>
+<ellipse cx="116.5" cy="109.5" rx="8.3" ry="5.8" fill="#FFACA9" opacity=".9"/>
+<path d="M84 104Q90 100 96 104Q91 112 90 112Q88 111 84 104" fill="#F07933"/>
+<path d="M78 155L76 164M82 156L83 164M98 156L97 164M102 155L105 163" fill="none" stroke="#D87D23" stroke-width="4.4" stroke-linecap="round"/>
+</g></svg>

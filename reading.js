@@ -557,8 +557,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     Promise.all([pack('covers'), pack('covers2'), pack('covers3')]).then(oks => { if (!oks.some(Boolean)) return; items.forEach(it => { if (it.lang === 'zh') { const u = window.BOOKART[it.id + '-cover']; if (u) it.cover = u; } }); $$('.bk-hb', box).forEach(b => { const it = items[+b.dataset.k]; const im = b.querySelector('.hb-cv img'); if (it && it.cover) { if (im) im.src = it.cover; else b.querySelector('.hb-cv').insertAdjacentHTML('afterbegin', `<img src="${it.cover}" alt="">`); } }); });
     if (SB && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 1); sc.onload = () => { if (window.SBCOV && box.isConnected && mode !== 'en' && $('.bk-lib', box)) renderHub(); }; document.head.appendChild(sc); }
   }
-  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } const hs = window.__rdClass ? null : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : ''); if (!hs) document.body.classList.add('rd-open'); return o; }
-  function closeOv() { try { if (window.__rdClass) window.__rdUnMountInk && window.__rdUnMountInk(); } catch (e) {} try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); renderHub(); }
+  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } const hs = window.__rdClass ? document.getElementById('stage') : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : ''); if (!hs) document.body.classList.add('rd-open'); return o; }
+  function closeOv() { const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; let lastInkPage = p; const solved = {};
@@ -566,7 +566,6 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     const pages = b.pages.length;
     function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
     function draw() {
-      if (window.__rdClass) { try { window.__rdUnMountInk && window.__rdUnMountInk(); } catch (e) {} }
       if (window.__rdClass && p !== lastInkPage) { try { window.__rdClearBookInk && window.__rdClearBookInk(); } catch (e) {} }
       lastInkPage = p;
       try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {}
@@ -576,11 +575,25 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         ${pg.nokid ? '' : (window.BOOKART['pose-' + k.key + '-' + pg.pose] ? `<img class="rd-av pose pv${(p * 3 + (pg.pose || '').length) % 4}" src="${window.BOOKART['pose-' + k.key + '-' + pg.pose]}" alt="">` : `<img class="rd-av" src="${art('kid-' + k.key, 'art/books/kid-' + k.key + '.webp')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-av e',textContent:'${k.emo}'}))">`)}${act && act.type === 'choice' ? '' : '<div class="rd-act"></div>'}</div>
         <div class="rd-txt"><p class="rd-line">${ruby(pg.t, k)}</p><div class="rd-branch">${act && act.type === 'choice' && solved[p] != null ? `<p class="rd-line">${ruby(act.opts[solved[p]].t, k)}</p>` : ''}</div>${act && act.type === 'choice' ? '<div class="rd-act ch"></div>' : ''}
         <div class="rd-ctl"><button class="rd-prev" ${p ? '' : 'disabled'} aria-label="上一頁">◀</button><button class="rd-say">🔊 唸給我聽</button><button class="rd-next ${need ? 'wait' : ''}" aria-label="下一頁">${p === pages - 1 ? '🎉' : '▶'}</button></div></div></div>`;
-      if (window.__rdClass) { try { window.__rdMountInk && window.__rdMountInk(o); } catch (e) {} }
       { const pgEl = $('.rd-page', o); if (pgEl) pgEl.insertAdjacentHTML('afterbegin', `<span class="rd-cnt">${p + 1}/${pages}</span><i class="rd-fold"></i>`); } { const pgEl = $('.rd-page', o), ctl = $('.rd-ctl', o); if (pgEl && ctl) pgEl.appendChild(ctl); const art = $('.rd-art', o); if (art && !(act && act.type)) art.insertAdjacentHTML('beforeend', `<button class="rd-edge l" aria-label="上一頁" ${p ? '' : 'hidden'}><i>‹</i></button><button class="rd-edge r" aria-label="下一頁"><i>›</i></button>`); $$('.rd-edge', o).forEach(eb => eb.onclick = () => $(eb.classList.contains('l') ? '.rd-prev' : '.rd-next', o).click()); } $('.rd-x', o).onclick = closeOv; const backClass = $('.rd-back-class', o); if (backClass) backClass.onclick = closeOv; const rn0 = $('.elf-rn', o); if (rn0) rn0.onclick = () => askElf(() => { closeOv(); openBook(id); }, true);
       $('.rd-prev', o).onclick = () => { if (p) { p--; sfx('flip'); draw(); const pe = $('.rd-page', o); if (pe) pe.classList.add('flipback'); } };
       $('.rd-next', o).onclick = () => { if (b.pages[p].act && solved[p] == null) { sfx('boing'); $('.rd-act', o).classList.add('nudge'); setTimeout(() => $('.rd-act', o) && $('.rd-act', o).classList.remove('nudge'), 600); return; } if (p < pages - 1) { p++; sfx('flip'); draw(); const pe = $('.rd-page', o); if (pe) { pe.classList.add('flipin'); } autoRead(); } else finish(); };
       $('.rd-say', o).onclick = () => readPage();
+      // The story is a slide on the shared whiteboard. Keep the real ink canvas
+      // above the illustration; put navigation buttons in a separate stage layer.
+      if (window.__rdClass) {
+        const stage = document.getElementById('stage');
+        if (stage) {
+          let nav = document.getElementById('rdClassNav');
+          if (!nav) { nav = document.createElement('div'); nav.id = 'rdClassNav'; stage.appendChild(nav); }
+          nav.innerHTML = '<button type="button" class="rd-nav-back">回到教室教材</button><button type="button" class="rd-nav-prev" aria-label="上一頁">◀</button><button type="button" class="rd-nav-say">🔊 唸給我聽</button><button type="button" class="rd-nav-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
+          nav.querySelector('.rd-nav-prev').disabled = !p;
+          nav.querySelector('.rd-nav-back').onclick = closeOv;
+          nav.querySelector('.rd-nav-prev').onclick = () => $('.rd-prev', o).click();
+          nav.querySelector('.rd-nav-say').onclick = () => $('.rd-say', o).click();
+          nav.querySelector('.rd-nav-next').onclick = () => $('.rd-next', o).click();
+        }
+      }
       $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
       $$('.rd-nm', o).forEach(r => r.onclick = () => sayZh(k.name));
       if (act) drawAct(act);

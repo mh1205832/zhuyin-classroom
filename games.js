@@ -309,4 +309,14 @@
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; const D = adData(); if (x === 'again') openAd(g.id); else if (x === 'next') { const i = D.games.findIndex(q => q.id === g.id); openAd(D.games[(i + 1) % D.games.length].id); } else close(); };
   }
   window.Games = {renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
+
+  /* 遊戲裡單一注音符號 → 改用可愛的注音小精靈 */
+  (function () {
+    const fix = root => { if (!window.ZYC) return; root.querySelectorAll('b,.gf-sym,.slot,.gq-sym').forEach(e => {
+      if (e.children.length || e.dataset.zc) return; const t = e.textContent.trim(); if (t.length !== 1 || ZYC.ALL.indexOf(t) < 0) return;
+      e.innerHTML = `<span class="zcs">${ZYC.svg(t)}</span>`; }); };
+    const start = () => { const o = document.getElementById('gameOv'); if (!o) return setTimeout(start, 800); let b = 0;
+      new MutationObserver(() => { if (b) return; b = 1; requestAnimationFrame(() => { b = 0; fix(o); }); }).observe(o, {childList: true, subtree: true, characterData: true}); };
+    start();
+  })();
 })();

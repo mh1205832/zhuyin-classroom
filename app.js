@@ -381,7 +381,7 @@ function enterRoom(o) { window.__lastRoom = {...o};
   $('#home').classList.add('hide'); $('#room').classList.remove('hide');
   $$('.tonly').forEach(e => e.classList.toggle('hide', !isT()));
   $('#rHand').classList.toggle('hide', S.role !== 'student');
-  $('#localNm').textContent = S.role === 'teacher' ? '老師（我）' : `${S.name}（我）`;
+  $('#localNm').textContent = S.role === 'teacher' ? `${LS.get('tname', '老師')}（我）` : `${S.name}（我）`;
   $('#remoteNm').textContent = S.role === 'teacher' ? S.name : '老師'; $('#volLbl').textContent = S.role === 'teacher' ? '學生音量' : '老師音量';
   $('#starImg').src = sImg('⭐');
   $('#praise').innerHTML = PRAISE.map(([t, e]) => `<button data-p="${t}"><img src="${sImg(e)}" alt="">${t}</button>`).join('') +
@@ -660,7 +660,7 @@ function lessonDrawer(lk) { const L = lvOf(lk);
 }
 $('#drClose').onclick = () => $('#drawer').classList.add('hide');
 function chatMsg(name, x, me) { const d = document.createElement('div'); d.className = 'm' + (me ? ' me' : ''); d.textContent = `${name}：${x}`; $('#chat').appendChild(d); $('#chat').scrollTop = 1e6; }
-$('#chatF').onsubmit = e => { e.preventDefault(); const x = $('#chatI').value.trim(); if (!x) return; $('#chatI').value = ''; const nm = S.role === 'teacher' ? '老師' : S.name; chatMsg(nm, x, true); net({t: 'chat', name: nm, x}); };
+$('#chatF').onsubmit = e => { e.preventDefault(); const x = $('#chatI').value.trim(); if (!x) return; $('#chatI').value = ''; const nm = S.role === 'teacher' ? LS.get('tname', '老師') : S.name; chatMsg(nm, x, true); net({t: 'chat', name: nm, x}); };
 
 /* ================= 連線（PeerJS：免登入點對點） ================= */
 let peer = null, conns = [], localStream = null;
@@ -695,7 +695,7 @@ function setupConn(c) {
   c.on('open', () => { conns = conns.filter(x => x.open || x === c); if (!conns.includes(c)) conns.push(c);
     setConn(S.role === 'teacher' ? `已連線：${S.name}` : '已連線：老師', true); SFX.ding();
     if (!MED.mic && !window.__medAsked) { window.__medAsked = 1; setTimeout(() => { if (!MED.mic) mediaDlg(true); }, 700); }
-    c.send({t: 'hello', role: S.role, name: S.name}); if (S.role !== 'teacher') setTimeout(sendProg, 600); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); const RR = recLoad(); if (Object.keys(RR).length) setTimeout(() => { try { c.send({t: 'zyrec', d: RR}); } catch (e) {} }, 500); }
+    c.send({t: 'hello', role: S.role, name: S.role === 'teacher' ? LS.get('tname', '老師') : S.name}); if (S.role !== 'teacher') setTimeout(sendProg, 600); if (S.role === 'teacher') { c.send(snapshot()); if (DOC) setTimeout(() => sendDoc([c]), 300); const RR = recLoad(); if (Object.keys(RR).length) setTimeout(() => { try { c.send({t: 'zyrec', d: RR}); } catch (e) {} }, 500); }
     if (localStream) callPeer(c.peer); });
   c.on('data', m => { c._last = Date.now(); if (m && m.t === 'ping') return; onMsg(m); });
   c._last = Date.now(); c._hb = setInterval(() => { if (!c.open) { clearInterval(c._hb); return; } try { c.send({t: 'ping'}); } catch (e) {} if (Date.now() - c._last > 16000) { clearInterval(c._hb); try { c.close(); } catch (e) {} } }, 4000);
@@ -712,7 +712,7 @@ function tProgGet() { return LS.get('tprog', {}); }
 function onMsg(m) {
   switch (m.t) {
     case 'prog': if (S.role === 'teacher' && m.d) { const T = tProgGet(); T[rIdx(m.name)] = m.d; LS.set('tprog', T); try { renderTeach(); } catch (e) {} } break;
-    case 'hello': if (m.role === 'student' && m.name) { S.name = m.name; $('#remoteNm').textContent = m.name; setConn(`已連線：${m.name}`, true); } break;
+    case 'hello': if (m.role === 'teacher' && m.name) { $('#remoteNm').textContent = m.name; } if (m.role === 'student' && m.name) { S.name = m.name; $('#remoteNm').textContent = m.name; setConn(`已連線：${m.name}`, true); } break;
     case 'state': if (!okLesson(m.lv, m.n)) { setConn('課程版本不同，請雙方重新整理', false); break; } S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
       $('#starN').textContent = S.stars; S.page = Math.max(0, Math.min((S.pages || [1]).length - 1, +m.page || 0)); document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerEnd; tick(); break;
     case 'go': if (okLesson(m.lv, m.n)) loadLesson(m.lv, m.n, false, Math.max(0, +m.page || 0)); break;
@@ -823,6 +823,7 @@ function progDialog(i) { const T = tProgGet()[i]; if (!T) return; const r = ROST
   dlg(`<h3>${esc(r.name)} 的學習進度</h3><div style="text-align:left;max-height:60vh;overflow:auto;font-size:15px;line-height:1.6">${rows || '<p>還沒有完成的課</p>'}${en}${e30 ? '<h4 style="margin:10px 0 2px">英文 30 分鐘課</h4>' + e30 : ''}${rc ? '<h4 style="margin:10px 0 2px">老師評語紀錄</h4>' + rc : ''}</div><div style="display:flex;justify-content:center;margin-top:10px"><button class="btn pri" id="pgOk">關閉</button></div>`); const b = $('#pgOk'); if (b) b.onclick = closeDlg; }
 function nextN(i, lv) { const m = LS.get('tm' + i, null); if (m && m.lv === lv) return m.n; const T = tProgGet()[i]; const p = T && T.progress && T.progress[lv]; const ks = p ? Object.keys(p).map(Number).filter(x => !isNaN(x)) : []; const len = lvOf(lv).lessons.length; return ks.length ? Math.min(Math.max(...ks) + 1, len - 1) : 0; }
 function renderTeach() {
+  if (!$('#tnameBox')) $('#tgrid').insertAdjacentHTML('beforebegin', '<div id="tnameBox" style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:800"><span>我的顯示名字</span><input id="tnameIn" maxlength="12" placeholder="老師" style="padding:8px 12px;border-radius:12px;border:2px solid #E8DDD0;font:inherit;width:140px"></div>'), $('#tnameIn').value = LS.get('tname', ''), $('#tnameIn').oninput = e => LS.set('tname', e.target.value.trim() || '老師');
   $('#tgrid').innerHTML = ROSTER.map((r, i) => `<div class="tcard"><div class="tt"><span class="av">${esc(r.name[0])}</span><div><b>${esc(r.name)}</b><br><small>${roomFor(i) ? '教室代碼 ' + roomFor(i) : (r.name === 'Evie 麻糬' ? '請用 Evie 帳號分享老師連結，或輸入她的教室代碼' : '新學生：請登出再登入老師帳號')}</small></div></div>
     <select data-lv="${i}">${C.map(l => `<option value="${l.key}" ${l.key === (LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select>
     <select data-n="${i}">${lvOf(LS.get('tlv' + i, r.lv)).lessons.map((L, n) => `<option value="${n}" ${n === nextN(i, LS.get('tlv' + i, r.lv)) ? 'selected' : ''}>第 ${n + 1} 課・${esc(L.title)}</option>`).join('')}</select>

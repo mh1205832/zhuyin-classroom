@@ -575,7 +575,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     }
     if (window.__rdClass) { document.body.classList.add('class-book-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} }
     return o; }
-  function closeOv() { const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
+  function closeOv() { const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
     if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); let p = 0; let lastInkPage = p; const solved = {};
@@ -583,6 +583,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     const pages = b.pages.length;
     function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
     function draw() {
+      const oldTextSheet = document.getElementById('rdTextSheet'); if (oldTextSheet) oldTextSheet.remove();
       if (window.__rdClass && p !== lastInkPage) { try { window.__rdClearBookInk && window.__rdClearBookInk(); } catch (e) {} }
       lastInkPage = p;
       try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {}
@@ -615,11 +616,12 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           if (wrap) {
             let mobile = document.getElementById('rdMobileNav');
             if (!mobile) { mobile = document.createElement('div'); mobile.id = 'rdMobileNav'; wrap.appendChild(mobile); }
-            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室教材</button><button type="button" class="rd-m-prev" aria-label="上一頁">◀</button><button type="button" class="rd-m-say" aria-label="唸給我聽">🔊</button><button type="button" class="rd-m-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
+            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室教材</button><button type="button" class="rd-m-prev" aria-label="上一頁">◀</button><button type="button" class="rd-m-say" aria-label="唸給我聽">🔊</button><button type="button" class="rd-m-text" aria-label="閱讀完整故事文字">全文</button><button type="button" class="rd-m-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
             mobile.querySelector('.rd-m-prev').disabled = !p;
             mobile.querySelector('.rd-m-back').onclick = closeOv;
             mobile.querySelector('.rd-m-prev').onclick = () => $('.rd-prev', o).click();
             mobile.querySelector('.rd-m-say').onclick = () => $('.rd-say', o).click();
+            mobile.querySelector('.rd-m-text').onclick = showFullStory;
             mobile.querySelector('.rd-m-next').onclick = () => $('.rd-next', o).click();
             try { window.__sizeStage && window.__sizeStage(); } catch (e) {}
           }
@@ -629,6 +631,33 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       $$('.rd-nm', o).forEach(r => r.onclick = () => sayZh(k.name));
       if (act) drawAct(act);
       swipe($('.rd-page', o), d => d > 0 ? $('.rd-prev', o).click() : $('.rd-next', o).click());
+      if (window.__rdClass) requestAnimationFrame(fitMobileStoryText);
+    }
+    function fitMobileStoryText() {
+      if (!window.__rdClass || !window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:560px)').matches) return;
+      const textBox = $('.rd-txt', o);
+      if (!textBox || !textBox.isConnected) return;
+      let font = 42;
+      textBox.style.setProperty('--rd-mobile-font', font + 'px');
+      while (textBox.scrollHeight > textBox.clientHeight + 3 && font > 30) {
+        font -= 2;
+        textBox.style.setProperty('--rd-mobile-font', font + 'px');
+      }
+    }
+    function showFullStory() {
+      const prior = document.getElementById('rdTextSheet');
+      if (prior) prior.remove();
+      const layer = document.createElement('div');
+      layer.id = 'rdTextSheet';
+      layer.setAttribute('role', 'dialog');
+      layer.setAttribute('aria-modal', 'true');
+      layer.setAttribute('aria-label', '完整故事文字');
+      const storyHTML = $('.rd-line', o)?.innerHTML || '';
+      const branchHTML = $('.rd-branch', o)?.innerHTML || '';
+      layer.innerHTML = '<div class="rd-fulltext-card"><header><b>' + esc(plain(b.title, k)) + '　' + (p + 1) + ' / ' + pages + '</b><button type="button" class="rd-fulltext-close">關閉 ✕</button></header><div class="rd-fulltext-copy">' + storyHTML + branchHTML + '</div></div>';
+      layer.onclick = e => { if (e.target === layer || e.target.closest('.rd-fulltext-close')) layer.remove(); };
+      document.body.appendChild(layer);
+      layer.querySelector('.rd-fulltext-close')?.focus();
     }
     function readPage() { const ls = $$('.rd-txt .zc, .rd-txt .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = textOf(b.pages[p]); let i = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (i > 0 && ls[i - 1]) ls[i - 1].classList.remove('lit'); if (i >= ls.length) { clearInterval(readPage.t); return; } ls[i++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
     function autoRead() { if (!window.__rdClass && LS.get('rd_auto', true)) setTimeout(readPage, 450); }

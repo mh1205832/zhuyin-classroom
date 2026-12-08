@@ -1089,3 +1089,5 @@ window.__ZY = {get progress() { return progress; }, get records() { return recor
 }
 
 ;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();
+
+;(function () { const b = document.querySelector('.brand'); if (!b) return; b.style.cursor = 'pointer'; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.setAttribute('aria-label', 'Home'); const go = () => { const n = document.querySelector('.nav button[data-tab="course"]'); if (n) n.click(); try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (e) { window.scrollTo(0, 0); } }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; })();

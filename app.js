@@ -57,11 +57,11 @@ function renderHome() {
   const foc = L.focus.length < 6 && !/[\u3400-\u9fff]/.test(L.focus) ? esc(L.focus) : (L.tt ? Sl.rb(L.tt) : esc(L.title));
   $('#heroTitle').innerHTML = lv.adult ? esc(`${pf.name}, ready for lesson ${ni + 1}?`) : `${Z(pf.name)}${Z('，今天學')}「${foc}」！`;
   const dn = Object.keys(pr).length;
-  $('#heroSub').innerHTML = (lv.adult ? esc(`Next: Lesson ${ni + 1} · ${L.title}`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」`) + `<span class="hprog"><span class="hbar"><i style="width:${dn / 40 * 100}%"></i></span><small>${dn} / 40</small></span>`;
+  $('#heroSub').innerHTML = (lv.adult ? esc(`Next: Lesson ${ni + 1} · ${L.title}`) : `${Z('下一課：')}${Z('第')} ${ni + 1} ${Z('課')}「${L.tt ? Sl.rb(L.tt) : esc(L.title)}」`) + `<span class="hprog"><span class="hbar"><i style="width:${dn / lv.lessons.length * 100}%"></i></span><small>${dn} / ${lv.lessons.length}</small></span>`;
   { const art = document.querySelector('#hero .art'); if (art) art.innerHTML = `<div class="hart"><div class="hart-c">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : ''}<b>${esc([...L.focus.replace(/[\s＋+★]/g, '')][0] || '字')}</b></div><span class="hart-n">${lv.adult ? 'Lesson' : '第'} ${ni + 1} ${lv.adult ? '' : '課'}</span></div>`; }
   $('#who').innerHTML = profiles.map((p, i) => `<button aria-pressed="${i === cur}" data-i="${i}"><span class="av">${esc(p.name[0] || '?')}</span>${esc(p.name)}<small style="opacity:.8">${esc(p.grade ? p.grade + '・課程：' + lvOf(p.lv).name : lvOf(p.lv).name)}</small></button>`).join('');
   $('#levels').innerHTML = levelsFor(pf).map(l => { const d = Object.keys(prog(pf.name, l.key)).length;
-    return `${l.elective ? '<span class="lv-sep">Elective 選修</span>' : ''}<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.elective ? 'Zhuyin ㄅㄆㄇ' : l.name)}</b><small>${esc(l.elective ? 'Elective · 注音入門' : l.sub)}</small><span class="bar"><i style="width:${d / 40 * 100}%"></i></span></button>`; }).join('');
+    return `${l.elective ? '<span class="lv-sep">Elective 選修</span>' : ''}<button style="--c:${l.color}" aria-pressed="${l.key === lv.key}" data-lv="${l.key}"><b>${esc(l.elective ? 'Zhuyin ㄅㄆㄇ' : l.name)}</b><small>${esc(l.elective ? 'Elective · 注音入門' : l.sub)}</small><span class="bar"><i style="width:${d / l.lessons.length * 100}%"></i></span></button>`; }).join('');
   const SCN = n => (window.SCENES && SCENES[n]) || `scenes/scene-${String(n).padStart(2, '0')}.webp`;
   if ($('#heroScene')) $('#heroScene').src = SCN(lv.adult ? 7 : 1); // 首頁裝飾圖固定，不再跟某一課的句子綁在一起
   let wip = {}; try { wip = ((JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[pf.name] || {})[lv.key]) || {}; } catch (e) {}
@@ -71,8 +71,8 @@ function renderHome() {
     return `<div class="unit"><div class="uh"><img src="${SCN(ls[0].sc)}" alt=""><div><small>${lv.adult ? 'Unit' : '第'} ${k + 1} ${lv.adult ? '' : '單元'}・${lv.adult ? 'Lessons' : '第'} ${k * 5 + 1}–${k * 5 + 5} ${lv.adult ? '' : '課'}</small><b>${esc(u)}</b></div><span class="ud">${dn} / 5</span></div><div class="grid">${ls.map((L, j) => card(L, k * 5 + j)).join('')}</div></div>`; }).join('');
   }
   const done = Object.keys(pr).length; const li = C.indexOf(lv);
-  $('#levelup').innerHTML = done >= 40 && C[li + 1] ? `<div class="levelup"><img src="${sImg('🏆')}" alt=""><div><b>${esc(lv.name)} 40 課全部完成！</b><div style="opacity:.8">升級到 ${esc(C[li + 1].name)}・${esc(C[li + 1].sub)}</div></div><span class="sp"></span><button class="btn sun" id="lvUp">升級 →</button></div>`
-    : `<p style="color:var(--soft);margin-top:16px">已完成 ${done} / 40 課${C[li + 1] ? `，全部完成後可升級到 ${esc(C[li + 1].name)}` : ''}。</p>`;
+  $('#levelup').innerHTML = done >= lv.lessons.length && C[li + 1] ? `<div class="levelup"><img src="${sImg('🏆')}" alt=""><div><b>${esc(lv.name)} ${lv.lessons.length} 課全部完成！</b><div style="opacity:.8">升級到 ${esc(C[li + 1].name)}・${esc(C[li + 1].sub)}</div></div><span class="sp"></span><button class="btn sun" id="lvUp">升級 →</button></div>`
+    : `<p style="color:var(--soft);margin-top:16px">已完成 ${done} / ${lv.lessons.length} 課${C[li + 1] ? `，全部完成後可升級到 ${esc(C[li + 1].name)}` : ''}。</p>`;
   renderRecords(); decoKids(lv);
 }
 

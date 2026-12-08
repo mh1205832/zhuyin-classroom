@@ -15,7 +15,7 @@
 <title>字遊小學堂｜注音與國語線上教室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="slides.css?v=177">
+<link rel="stylesheet" href="slides.css?v=179">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&family=Noto+Serif+TC:wght@600;900&family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful picture-book classroom for kids; calm editorial study room for adults
@@ -1489,6 +1489,10 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 #rdBox.magic .fl-stage{touch-action:none!important;overflow:hidden}
 @media (orientation:landscape) and (max-height:560px){#rdBox.magic{display:block!important;height:auto!important;min-height:0!important}#rdBox.magic .fl-stage{height:60vh!important;flex:none!important;min-height:180px;margin-top:4px}.fl-bk{width:min(20vw,36vh)!important}#rdBox.magic .fl-title{margin-top:10px!important;position:relative}#rdBox.magic .fl-hint{position:relative}.cat-bar{padding-top:6px}}
 @media (orientation:landscape) and (max-height:560px){#rdBox.magic .lib-btn{min-height:32px;padding:3px 12px;font-size:13px}#rdBox.magic .lib-top{padding:2px 6px}#rdBox.magic .cat-bar{padding:2px 2px 4px}#rdBox.magic .fl-stage{height:calc(100vh - 215px)!important;min-height:130px;margin-top:0}.fl-bk{width:min(16vw,calc((100vh - 215px)*.62))!important}#rdBox.magic .fl-title{font-size:18px!important;margin-top:6px!important}#rdBox.magic .fl-hint{display:none}}
+.s30{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.s30 button{flex:1 1 220px;min-height:56px;border-radius:20px;font-weight:900;font-size:17px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.08);padding:10px 16px;color:#4a3a2a}.s30 #s30go{background:var(--c,#E8734A);color:#fff}.s30 #s30rep{flex:0 0 auto}
+.sess-t{font-size:12px;font-weight:800;background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 2px 0 rgba(0,0,0,.08);white-space:nowrap;margin-left:auto}
+.s30-talk{width:100%;display:flex;flex-direction:column;gap:12px}.s30-q{background:#fff;border-radius:22px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.06)}.s30-q p{margin:0 0 8px;font-size:18px;font-weight:700;line-height:1.5}.s30-q textarea{width:100%;border-radius:14px;border:2px solid #eee;padding:10px;font:inherit;font-size:17px;box-sizing:border-box}.s30-rec{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}.s30-rec .rec{background:#FFE7E0;border-radius:16px;padding:10px 16px;font-weight:800;min-height:44px}.s30-rec .st{color:#c0452b;font-size:14px}.s30-rec audio{height:36px;max-width:100%}
+.s30-rep{width:100%;display:flex;flex-direction:column;gap:12px}.s30-card{background:#fff;border-radius:22px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.06)}.s30-card .m{color:#888;font-size:14px;margin:4px 0 8px}.s30-a{border-top:1px dashed #ddd;padding-top:8px;margin-top:8px}.s30-a p{margin:0 0 4px;font-size:15px}.s30-a .ans{font-weight:700;color:#2F6FD8}.s30-a audio{width:100%;height:36px}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1604,29 +1608,29 @@ body.focus.ctl-open:not(.is-solo) #room .side>#ctlClose{display:block!important}
 </svg>
 
 <script>window.AUTH={salt:'fe9d35bbeee6ed028a8f36e576486546',iter:200000,acc:[{"h": "ed564821e72cb2e6f1df21fbd144661fb13c31c5ed8af18f3b3d0af01254fee6", "r": "parent"}, {"h": "e5497efab441ef5e13e45f67c6af4a02652c69fd44853ceec312f32cc08132e7", "r": "teacher"}, {"h": "dc90e17b0dd77735142708d474c8c55f4fa17d5a2453f483b1c76ee81ea9cb84", "r": "darnell"}, {"h": "278e2e68629bf9c8deeab73064678d4a8a15c84c14c0221d41e5bc1720338a0c", "r": "evie"}],rooms:{"s2": "1411c0e0b3121b73eccf42bf4508ac5f", "parent": "brmt9B4S0g+XlIqcuG9WOqm0l6IYlwNJ81DroHpZSfRR/YfI3KsnleUpSqt9QgDym5y4XixrAonecTM7ul2aH1oaS2WDiC1zdudiPg==", "teacher": "OEy93oFC2rAB64mwKHLVgjYXBtOVTNXJf9A5mfmUyoJ0pbzxW0JovwNtzPLKomxpuDpTtby0Q8p96n8/x6REwsdfrBCkyJ9zLzirXxaSO5LBpxLQbc3Bil/jads=", "darnell": "CwZEjBGaRHI/Tw4t9s3rlpQxItXL28cEL0tXuwmQMPuzjcXRL6X/p8dVhHW8JcX1qbvPK5vu+2g=", "evie": "KbcysdPF5au74dvBWzYFbGXJJch7xEHBU2AEYaflGMlUOJUxRPdabqJFBZMg8mh9II9z5qhF"}};</script>
-<script src="lessons.js?v=177"></script>
-<script src="scenes.js?v=177"></script>
+<script src="lessons.js?v=179"></script>
+<script src="scenes.js?v=179"></script>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="writer.js?v=177"></script>
-<script src="print.js?v=177"></script>
-<script src="mouth.js?v=177"></script>
-<script src="gifs.js?v=177"></script>
-<script src="slides.js?v=177"></script>
-<script src="dou.js?v=177"></script>
-<script src="gicons.js?v=177"></script>
-<script src="games.js?v=177"></script>
-<script src="phrases.js?v=177"></script>
-<script src="videos.js?v=177"></script>
-<script src="evie-practice.js?v=177"></script>
-<script src="mapart.js?v=177"></script>
-<script src="zychar.js?v=177"></script>
-<script src="reading.js?v=177"></script>
-<script src="zyaudio.js?v=177"></script>
-<script src="mapspr.js?v=177"></script>
-<script src="mapspr2.js?v=177"></script>
-<script src="mapspr3.js?v=177"></script>
-<script src="app.js?v=177"></script>
-<script src="adultui.js?v=177"></script>
+<script src="writer.js?v=179"></script>
+<script src="print.js?v=179"></script>
+<script src="mouth.js?v=179"></script>
+<script src="gifs.js?v=179"></script>
+<script src="slides.js?v=179"></script>
+<script src="dou.js?v=179"></script>
+<script src="gicons.js?v=179"></script>
+<script src="games.js?v=179"></script>
+<script src="phrases.js?v=179"></script>
+<script src="videos.js?v=179"></script>
+<script src="evie-practice.js?v=179"></script>
+<script src="mapart.js?v=179"></script>
+<script src="zychar.js?v=179"></script>
+<script src="reading.js?v=179"></script>
+<script src="zyaudio.js?v=179"></script>
+<script src="mapspr.js?v=179"></script>
+<script src="mapspr2.js?v=179"></script>
+<script src="mapspr3.js?v=179"></script>
+<script src="app.js?v=179"></script>
+<script src="adultui.js?v=179"></script>
 </body>
 </html>

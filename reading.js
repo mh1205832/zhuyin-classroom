@@ -613,8 +613,9 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     if (L.key === 'sb' && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 1); sc.onload = () => { if (window.SBCOV && box.isConnected && box.querySelector('.sb-shelf')) enHub(box); }; document.head.appendChild(sc); }
     box.innerHTML = `<div class="en-lv">${E.LEVELS.map(x => `<button data-k="${x.key}" style="--c:${x.color}" aria-pressed="${x.key === L.key}"><b>${x.lab || (x.key === 'k' ? 'K' : x.key.slice(1))}</b><small>${x.zh}</small></button>`).join('')}</div>
       <div class="en-hd" style="--c:${L.color}"><h3>${L.name}</h3><span>${Object.keys(pr).length} / ${L.lessons.length} lessons</span><div class="en-bar"><i style="width:${Object.keys(pr).length / L.lessons.length * 100}%"></i></div></div>
-      <div id="sbHost"></div><div class="en-path" ${shelf ? 'hidden' : ''}>${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(ls.t)}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
+      ${L.key === 'sb' ? '<div class="s30"><button id="s30go">⏱ 30-min Reading Class（20 分鐘讀＋10 分鐘測驗討論）</button><button id="s30rep">家長報告</button></div>' : ''}<div id="sbHost"></div><div class="en-path" ${shelf ? 'hidden' : ''}>${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(ls.t)}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
     if (L.key === 'sb') { const its = L.lessons.map((ls, i) => ({title: ls.t, cover: window.SBCOV && SBCOV[i], done: !!(pr[i]), next: i === nx})); const host = $('#sbHost', box); if (host) host.appendChild(realShelf(its, (it, i) => openLesson(L, i), box)); }
+    { const g = $('#s30go', box), r = $('#s30rep', box); if (g) g.onclick = () => { const stories = L.lessons.map((ls, i) => i).filter(i => L.lessons[i].text && L.lessons[i].q); let un = stories.filter(i => !pr[i]); if (un.length < 2) un = stories.slice(0, 2); sfx('pop'); session30(L, un.slice(0, 2)); }; if (r) r.onclick = () => { sfx('pop'); s30Report(); }; }
     $$('.en-lv button', box).forEach(b => b.onclick = () => { LS.set('en_lv_' + (who().name || k.key), b.dataset.k); sfx('pop'); enHub(box); });
     $$('.en-stone, .sb-book', box).forEach(b => b.onclick = e => { sfx('card'); if (b.classList.contains('sb-book')) magicOpen(b, e, () => openLesson(L, +b.dataset.i)); else openLesson(L, +b.dataset.i); });
     const n = $('.en-stone.next, .sb-book.next', box); if (n) setTimeout(() => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .85) window.scrollBy({top: r.top - innerHeight * .5, behavior: 'smooth'}); }, 200);
@@ -639,13 +640,13 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
     }
     return out;
   }
-  function openLesson(L, idx) {
+  function openLesson(L, idx, sess) {
     let ls = L.lessons[idx]; if (/^elf2?$/.test(ls.book)) { if (!LS.get('elfname', null)) return askElf(() => openLesson(L, idx)); ls = JSON.parse(JSON.stringify(ls).replace(/Pip/g, elfN().en.replace(/["\\]/g, ''))); } const o = ov('en'); o.style.setProperty('--c', L.color);
-    const steps = ls.abc ? ['Meet', 'Match', 'Find'] : ls.text ? ['Words', 'Read', 'Quiz'] : ['Sound', 'Blend', 'Heart', 'Read', 'Quiz'];
+    const steps = sess ? (sess.only === 'quiz' ? ['Quiz'] : ['Words', 'Read']) : ls.abc ? ['Meet', 'Match', 'Find'] : ls.text ? ['Words', 'Read', 'Quiz'] : ['Sound', 'Blend', 'Heart', 'Read', 'Quiz'];
     let st = 0, score = 0, total = 0;
-    const shell = (inner) => { o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>${esc(ls.t)}</b><span class="sp"></span>${/^elf2?$/.test(ls.book || '') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="en-steps">${steps.map((s, i) => `<i class="${i === st ? 'on' : i < st ? 'dn' : ''}">${s}</i>`).join('')}</span></div><div class="en-body">${inner}</div>`; $('.rd-x', o).onclick = closeOv; const rn = $('.elf-rn', o); if (rn) rn.onclick = () => askElf(() => { closeOv(); openLesson(L, idx); }, true); return $('.en-body', o); };
+    const shell = (inner) => { o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>${esc(ls.t)}</b><span class="sp"></span>${sess ? `<span class="sess-t">${sess.chip()}</span>` : ''}${/^elf2?$/.test(ls.book || '') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="en-steps">${steps.map((s, i) => `<i class="${i === st ? 'on' : i < st ? 'dn' : ''}">${s}</i>`).join('')}</span></div><div class="en-body">${inner}</div>`; $('.rd-x', o).onclick = closeOv; const rn = $('.elf-rn', o); if (rn) rn.onclick = () => askElf(() => { closeOv(); openLesson(L, idx); }, true); return $('.en-body', o); };
     const nextBtn = (body, lbl) => { const b = document.createElement('button'); b.className = 'en-next'; b.textContent = lbl || 'Next ▶'; b.onclick = () => { sfx('pop'); st++; st < steps.length ? run() : finish(); }; body.appendChild(b); return b; };
-    function run() { stop(); const s = steps[st]; ({Meet: sMeet, Match: sMatch, Find: sFind, Sound: sSound, Blend: sBlend, Heart: sHeart, Read: ls.pages ? sBook : ls.text ? sPassage : sStory, Quiz: sQuiz, Words: sVocab})[s](); }
+    function run() { stop(); if (st >= steps.length) return finish(); const s = steps[st]; ({Meet: sMeet, Match: sMatch, Find: sFind, Sound: sSound, Blend: sBlend, Heart: sHeart, Read: ls.pages ? sBook : ls.text ? sPassage : sStory, Quiz: sQuiz, Words: sVocab})[s](); }
     /* --- ABC --- */
     const letters = ls.abc ? [...ls.abc].map(c => window.ENC.ABC.find(a => a[0] === c)) : [];
     function sMeet() { let i = 0; const one = () => { const [U, w, code, snd] = letters[i]; const body = shell(`<div class="en-card abc"><div class="big"><span>${U}</span><span>${U.toLowerCase()}</span></div>${pic(code)}<div class="kw">${w}</div><div class="en-btns"><button class="nm">🔤 Name</button><button class="sd">🔊 Sound</button><button class="wd">🖼️ Word</button></div><div class="en-mini">${letters.map((x, j) => `<i class="${j === i ? 'on' : ''}">${x[0]}</i>`).join('')}</div></div>`);
@@ -712,13 +713,45 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
         $('.en-hear', body).onclick = () => sayEn(q.q); if (!q.pic) sayEn(q.q); let miss = 0;
         $$('.en-opts button', body).forEach(b => b.onclick = () => { if (b.textContent === q.ans) { total++; if (!miss) score++; sfx('ok'); b.classList.add('ok'); setTimeout(() => { if (++r < qs.length) one(); else finish(); }, 750); } else { miss++; sfx('bad'); b.classList.add('no'); sayEn('Try again!'); setTimeout(() => b.classList.remove('no'), 450); } }); };
       if (!qs.length) return finish(); one(); }
-    function finish() { const stars = !total ? 3 : score / total >= .9 ? 3 : score / total >= .6 ? 2 : 1; const pr = enProg(); pr[L.key] = pr[L.key] || {}; pr[L.key][idx] = Math.max(pr[L.key][idx] || 0, stars); enSave(pr); sfx('win'); try { G().burst(90); } catch (e) {}
+    function finish() { if (sess) { stop(); return sess.next({score, total}); } const stars = !total ? 3 : score / total >= .9 ? 3 : score / total >= .6 ? 2 : 1; const pr = enProg(); pr[L.key] = pr[L.key] || {}; pr[L.key][idx] = Math.max(pr[L.key][idx] || 0, stars); enSave(pr); sfx('win'); try { G().burst(90); } catch (e) {}
       const k = kid(); o.innerHTML = `<div class="rd-end"><div class="rd-medal">${'⭐'.repeat(stars)}</div><h2>Great reading, ${esc(k.en)}!</h2><p>${esc(ls.t)} — ${stars} star${stars > 1 ? 's' : ''}</p><div class="rd-ctl"><button class="rd-again">↻ Again</button>${idx < L.lessons.length - 1 ? '<button class="rd-nx">Next lesson ▶</button>' : ''}<button class="rd-x2">Done</button></div></div>`;
       sayEn('Great reading, ' + k.en + '! You got ' + stars + ' star' + (stars > 1 ? 's' : '') + '!');
       $('.rd-again', o).onclick = () => openLesson(L, idx); $('.rd-x2', o).onclick = closeOv; const n = $('.rd-nx', o); if (n) n.onclick = () => openLesson(L, idx + 1); }
     run();
   }
-  window.Reading = {renderHub, openBook, openLesson, tiles, close: closeOv, kid};
+
+  /* ===== 小二 30 分鐘英文讀本課：20 分鐘讀（2 篇故事）＋5 分鐘測驗＋5 分鐘討論，結果存給家長看 ===== */
+  const S30KEY = () => 'en30_' + (who().name || 'kid');
+  const S30 = () => LS.get(S30KEY(), []);
+  const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  function session30(L, pair) {
+    const A = L.lessons[pair[0]], B = L.lessons[pair[1]]; const t0 = Date.now();
+    const sess = {only: '', quiz: [0, 0], ph: 0, labels: ['Story 1', 'Story 2', 'Quiz 1', 'Quiz 2', 'Talk'],
+      chip() { const el = Date.now() - t0, lim = this.ph < 2 ? 20 * 60000 : 30 * 60000; return `⏱ ${mmss(el)} · ${this.ph + 1}/5 ${this.labels[this.ph]}${el > lim ? ' ⏰' : ''}`; },
+      next(r) { if (r && r.total != null && this.only === 'quiz') { this.quiz[0] += r.score; this.quiz[1] += r.total; } this.ph++; go(); }};
+    const tick = setInterval(() => { const o = document.getElementById('rdOv'); if (!o || !o.classList.contains('on')) { clearInterval(tick); return; } $$('.sess-t', o).forEach(e => e.textContent = sess.chip()); }, 1000);
+    function go() { const p = sess.ph; if (p === 0 || p === 1) { sess.only = ''; openLesson(L, pair[p], sess); } else if (p === 2 || p === 3) { sess.only = 'quiz'; openLesson(L, pair[p - 2], sess); } else talk(); }
+    function talk() { const o = ov('en'); o.style.setProperty('--c', L.color); sess.only = '';
+      const vocab = [...(A.vocab || []), ...(B.vocab || [])].map(v => v[0]);
+      const qs = [`Which part of "${A.t}" did you like best? Why?`, `How are "${A.t}" and "${B.t}" the same? How are they different?`, `Pick one new word (${vocab.slice(0, 4).join(', ')}). Use it in a sentence.`];
+      const ans = qs.map(() => ({text: '', audio: ''}));
+      o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="close">✕</button><b>Let's talk!</b><span class="sess-t">${sess.chip()}</span></div><div class="en-body"><div class="s30-talk">${qs.map((q, i) => `<div class="s30-q" data-i="${i}"><p>${i + 1}. ${esc(q)} <button class="en-hear" data-h="${i}">🔊</button></p><textarea rows="2" placeholder="Type your answer (or record it) — 用英文或中文都可以"></textarea><div class="s30-rec"><button class="rec" data-r="${i}">🎤 Record</button><span class="st"></span><audio controls hidden></audio></div></div>`).join('')}</div><button class="en-next" id="s30done">Finish ▶</button></div>`;
+      $('.rd-x', o).onclick = () => { if (confirm('Leave the class now? 離開的話這次不會存起來。')) closeOv(); };
+      $$('.en-hear', o).forEach(b => b.onclick = () => sayEn(qs[+b.dataset.h], .85)); sayEn(qs[0], .85);
+      $$('.s30-q textarea', o).forEach((t, i) => t.oninput = () => ans[i].text = t.value);
+      $$('.rec', o).forEach(b => b.onclick = async () => { const i = +b.dataset.r, row = b.parentNode, st = $('.st', row), au = $('audio', row); if (b._mr && b._mr.state === 'recording') { b._mr.stop(); return; }
+        try { const stm = await navigator.mediaDevices.getUserMedia({audio: true}); const ch = []; const mr = new MediaRecorder(stm); b._mr = mr; mr.ondataavailable = e => e.data.size && ch.push(e.data);
+          mr.onstop = () => { stm.getTracks().forEach(x => x.stop()); const bl = new Blob(ch, {type: mr.mimeType || 'audio/webm'}); au.src = URL.createObjectURL(bl); au.hidden = false; b.textContent = '🎤 Again'; st.textContent = ''; if (bl.size < 400000) { const fr = new FileReader(); fr.onload = () => ans[i].audio = fr.result; fr.readAsDataURL(bl); } else st.textContent = '（錄音太長，只會保留文字）'; };
+          mr.start(); b.textContent = '⏹ Stop'; st.textContent = 'Recording…'; setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 60000); } catch (e) { st.textContent = '這台裝置不能錄音，請用打字。'; } });
+      $('#s30done', o).onclick = () => { clearInterval(tick); const rec = {ts: Date.now(), date: new Date().toLocaleString('zh-TW', {hour12: false}), mins: Math.round((Date.now() - t0) / 60000), stories: [A.t, B.t], quiz: sess.quiz, answers: qs.map((q, i) => ({q, text: ans[i].text.trim(), audio: ans[i].audio}))};
+        const all = S30(); all.push(rec); while (all.length > 8) all.shift(); try { LS.set(S30KEY(), all); } catch (e) { all.forEach(r => r.answers.forEach(a => a.audio = '')); try { LS.set(S30KEY(), all); } catch (x) {} }
+        const pr = enProg(); pr[L.key] = pr[L.key] || {}; pair.forEach(i => { pr[L.key][i] = Math.max(pr[L.key][i] || 0, 2); }); enSave(pr); sfx('win'); try { G().burst(90); } catch (e) {}
+        o.innerHTML = `<div class="rd-end"><div class="rd-medal">${'⭐'.repeat(3)}</div><h2>Class complete!</h2><p>${mmss(Date.now() - t0)} · Quiz ${sess.quiz[0]}/${sess.quiz[1]}</p><div class="rd-ctl"><button class="rd-x2">Done</button></div></div>`; sayEn('Great work today!'); $('.rd-x2', o).onclick = closeOv; }; }
+    go();
+  }
+  function s30Report() { const o = ov('en'); const all = S30().slice().reverse();
+    o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>家長報告・30 分鐘讀本課</b></div><div class="en-body"><div class="s30-rep">${all.length ? all.map(r => `<div class="s30-card"><b>${esc(r.date)}</b><div>${esc(r.stories.join(' ＋ '))}</div><div class="m">用時 ${r.mins} 分鐘・測驗 ${r.quiz[0]} / ${r.quiz[1]}</div>${r.answers.map(a => `<div class="s30-a"><p>${esc(a.q)}</p>${a.text ? `<p class="ans">${esc(a.text)}</p>` : ''}${a.audio ? `<audio controls src="${a.audio}"></audio>` : ''}${!a.text && !a.audio ? '<p class="m">（沒有回答）</p>' : ''}</div>`).join('')}</div>`).join('') : '<p>還沒有紀錄。完成一次 30 分鐘讀本課後會出現在這裡。</p>'}</div></div>`; $('.rd-x', o).onclick = closeOv; }
+  window.Reading = {renderHub, openBook, openLesson, tiles, close: closeOv, kid, session30, s30Report};
 
   /* 圖卡認詞 → 影片區「看圖學詞」 */
   (function () { const sec = document.getElementById('tabVideos'), vz = document.getElementById('vzBox'); if (!sec || !vz || sec.querySelector('#vcSeg')) return;

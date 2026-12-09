@@ -157,7 +157,7 @@ body.nozy .zy,body.nozy .py .p{visibility:hidden}
 #vcSeg .a{display:none}body.adult #vcSeg .k{display:none}body.adult #vcSeg .a{display:inline}
 .acct-item .a{display:none}body.adult .acct-item .k{display:none}body.adult .acct-item .a{display:inline}
 #rotHint .a{display:none}body.adult #rotHint .k{display:none}body.adult #rotHint .a{display:inline}
-body.adult #tBook{display:none}#bkPick{position:fixed;inset:0;z-index:140;background:#0007;display:flex;align-items:center;justify-content:center}#bkPick .bp{background:#fff;border-radius:24px;padding:16px;width:min(92vw,560px);max-height:86vh;overflow:auto}#bkPick h3{margin:0 0 10px}#bkPick .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}#bkPick .bg button{border:0;border-radius:16px;background:#FFF4E6;padding:12px 6px;font:inherit;font-weight:800;cursor:pointer}#bkPick .bg button b{display:block;font-size:34px}#bkPick .bg button .cv{aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-bottom:6px;background:#fff}#bkPick .bg button .cv img{width:100%;height:100%;object-fit:cover}#bkPick .bg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}#stage #rdOv .rd-art{height:300px!important;max-height:300px!important;min-height:0!important;aspect-ratio:auto!important;flex:none!important}#stage #rdOv .rd-page{max-width:1100px!important}#stage #rdOv{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:1280px!important;height:800px!important;z-index:4;border-radius:26px}#bkPick .x{margin-top:12px;width:100%}html{overflow-anchor:none}@media (max-width:900px){#home #tabRead,#home #tabRecords{min-height:100dvh}}
+body.adult #tBook{display:none}#bkPick{position:fixed;inset:0;z-index:140;background:#0007;display:flex;align-items:center;justify-content:center}#bkPick .bp{background:#fff;border-radius:24px;padding:16px;width:min(92vw,560px);max-height:86vh;overflow:auto}#bkPick h3{margin:0 0 10px}#bkPick .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}#bkPick .bg button{border:0;border-radius:16px;background:#FFF4E6;padding:12px 6px;font:inherit;font-weight:800;cursor:pointer}#bkPick .bg button b{display:block;font-size:34px}#bkPick .bg button .cv{aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-bottom:6px;background:#fff}#bkPick .bg button .cv img{width:100%;height:100%;object-fit:cover}#bkPick .bg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}#stage #rdOv .rd-art{height:300px!important;max-height:300px!important;min-height:0!important;aspect-ratio:auto!important;flex:none!important}#stage #rdOv .rd-page{max-width:1100px!important}#stage #rdOv{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:1280px!important;height:800px!important;z-index:4;border-radius:26px}#bkPick .x{margin-top:12px;width:100%}html{overflow-anchor:none}@media (max-width:900px){#home #tabRead,#home #tabRecords,#home #tabCourse,#home #tabGames,#home #tabVideos,#home #tabHw{min-height:100dvh}#home .nav,#home .top .nav{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);will-change:transform;bottom:0!important}html,body{overscroll-behavior-y:none}}
 </style>
 </head>
 <body>
@@ -1714,6 +1714,8 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 .en-band{display:flex;gap:8px;margin:8px 0 6px;flex-wrap:wrap;flex-shrink:0}.en-band button{flex:1 1 90px;min-width:0;padding:8px 6px;border-radius:14px;background:#fff;border:2px solid #0001;font-weight:800;color:#5a4636;display:flex;flex-direction:column;align-items:center;line-height:1.2}.en-band button small{font-weight:600;font-size:11px;opacity:.75}.en-band button[aria-pressed=true]{background:#FFD58A;border-color:#E8A33A;box-shadow:0 3px 0 #C98A2A}
 /* 英文課程頁：可捲動、頂部列不被壓扁 */
 #rdBox.magic:has(.en-lv){display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;touch-action:pan-y!important}#rdBox.magic:has(.en-lv) .en-hero-row,#rdBox.magic:has(.en-lv) .en-band,#rdBox.magic:has(.en-lv) .en-lv,#rdBox.magic:has(.en-lv) .en-hd,#rdBox.magic:has(.en-lv) .en-path{flex-shrink:0!important}#rdBox.magic:has(.en-lv) .en-lv{overflow-x:auto;height:auto!important;min-height:56px}
+.gr-bar{display:flex;gap:8px;justify-content:center;margin:8px 12px 0;flex-shrink:0}.gr-bar button{flex:1 1 0;max-width:140px;padding:9px 6px;border-radius:14px;background:#fff;border:2px solid #0001;font-weight:800;font-size:15px;color:#5a4636}.gr-bar button[aria-pressed=true]{background:#FFD58A;border-color:#E8A33A;box-shadow:0 3px 0 #C98A2A}
+.gs-pad:has(.gz){background:#fff!important;box-shadow:0 8px 0 hsl(var(--h) 55% 70%)!important;display:flex;align-items:center;justify-content:center;padding:6px}.gs-pad .gz,.go-tile .gz,.slot .gz,.gp-c .gz{width:88%;height:88%;max-width:100%}.go-tile:has(.gz),.gp-c b:has(.gz){display:inline-flex;align-items:center;justify-content:center}.go-tile .gz{width:64px;height:72px}.slot .gz{width:44px;height:50px}.gp-c b .gz{width:56px;height:62px}
 </style>
 <div id="room" class="hide">
   <div class="rbar">
@@ -1840,7 +1842,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="slides.js?v=243"></script>
 <script src="dou.js?v=243"></script>
 <script src="gicons.js?v=243"></script>
-<script src="games.js?v=243"></script>
+<script src="games.js?v=256"></script>
 <script src="phrases.js?v=243"></script>
 <script src="videos.js?v=243"></script>
 <script src="evie-practice.js?v=243"></script>
@@ -1848,12 +1850,13 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script>(function(){function f(){try{var t=document.querySelector('#room .tbar');var r=document.getElementById('room');if(!t||!r||r.classList.contains('hide')||!t.getClientRects().length)return;var b=Math.max(0,Math.round(innerHeight-t.getBoundingClientRect().top));if(b>40&&b<400)document.documentElement.style.setProperty('--ctlb',b+'px')}catch(e){}}setInterval(f,500);addEventListener('resize',f)})()</script>
 <script src="zychar.js?v=243"></script>
 <script>window.MOMO_ART=[3];</script>
-<script src="reading.js?v=254"></script>
+<script src="sb2.js?v=254"></script>
+<script src="reading.js?v=256"></script>
 <script src="zyaudio.js?v=243"></script>
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=254"></script>
+<script src="app.js?v=256"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>

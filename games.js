@@ -148,7 +148,7 @@
     catch(stg, syms) { float(stg, syms, 'down'); },
     simon(stg, syms) { // 記憶接龍
       const use = pick(syms, Math.min(4, syms.length)); let seq = [], step = 0, miss = 0, level = 0, busy = true; const MAX = 6;
-      stg.innerHTML = `<div class="gs-wrap"><div class="gs-msg">看清楚、聽清楚，再照順序按！</div><div class="gs-dots"></div><div class="gs-pads n${use.length}">${use.map((s, i) => `<button class="gs-pad" data-s="${s}" style="--h:${i * 80}">${s}</button>`).join('')}</div></div>`;
+      stg.innerHTML = `<div class="gs-wrap"><div class="gs-msg">看清楚、聽清楚，再照順序按！</div><div class="gs-dots"></div><div class="gs-pads n${use.length}">${use.map((s, i) => `<button class="gs-pad" data-s="${s}" style="--h:${i * 80}">${ZG(s, i)}</button>`).join('')}</div></div>`;
       const pads = [...stg.querySelectorAll('.gs-pad')], msg = stg.querySelector('.gs-msg'), dots = stg.querySelector('.gs-dots'), wrap = stg.querySelector('.gs-wrap');
       const dd = () => { dots.innerHTML = seq.map((_, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join(''); };
       const flash = s => { const p = pads.find(x => x.dataset.s === s); if (!p) return; p.classList.add('lit'); say(SY[s].say); later(() => p.classList.remove('lit'), 650); };
@@ -161,16 +161,16 @@
     },
     order(stg, syms) { // 照順序點
       const list = syms.slice(0, 8); let i = 0, miss = 0; const pos = shuffle(list);
-      stg.innerHTML = `<div class="go-line">${list.map(s => `<span class="slot">?</span>`).join('')}</div><div class="go-pile">${pos.map(s => `<button class="go-tile" data-s="${s}" style="--r:${rnd(16) - 8}deg">${s}</button>`).join('')}</div>`;
+      stg.innerHTML = `<div class="go-line">${list.map(s => `<span class="slot">?</span>`).join('')}</div><div class="go-pile">${pos.map(s => `<button class="go-tile" data-s="${s}" style="--r:${rnd(16) - 8}deg">${ZG(s)}</button>`).join('')}</div>`;
       score(`0 / ${list.length}`);
       stg.onclick = e => { const b = e.target.closest('.go-tile'); if (!b || b.disabled) return; say(SY[b.dataset.s].say);
-        if (b.dataset.s === list[i]) { b.disabled = true; good(b); stg.querySelectorAll('.slot')[i].textContent = list[i]; stg.querySelectorAll('.slot')[i].classList.add('on'); i++; score(`${i} / ${list.length}`); if (i === list.length) later(() => finish(miss, list.length), 700); }
+        if (b.dataset.s === list[i]) { b.disabled = true; good(b); stg.querySelectorAll('.slot')[i].innerHTML = ZG(list[i]); stg.querySelectorAll('.slot')[i].classList.add('on'); i++; score(`${i} / ${list.length}`); if (i === list.length) later(() => finish(miss, list.length), 700); }
         else { miss++; bad(b); tip(`下一個是 ${list[i]}`); } };
     },
     spot(stg, syms) { // 記位置：每一個躲起來的符號都要找到
       let r = 0, miss = 0; const N = 5;
       const next = () => { if (r >= N) return finish(miss, N * 3); const pool = [...new Set(syms.concat(syms.length < 3 ? Object.keys(SY).filter(x => !syms.includes(x)).slice(0, 3) : []))]; const n = Math.min(2 + Math.floor(r / 2) + 1, 5, pool.length); const cells = shuffle([...Array(9).keys()]).slice(0, n); const ss = pick(pool, n);
-        stg.innerHTML = `<div class="gp-wrap"><div class="gp-msg">記住它們躲在哪裡！</div><div class="gp-grid">${[...Array(9).keys()].map(i => `<button class="gp-c" data-i="${i}">${cells.includes(i) ? `<b>${ss[cells.indexOf(i)]}</b>` : ''}</button>`).join('')}</div></div>`;
+        stg.innerHTML = `<div class="gp-wrap"><div class="gp-msg">記住它們躲在哪裡！</div><div class="gp-grid">${[...Array(9).keys()].map(i => `<button class="gp-c" data-i="${i}">${cells.includes(i) ? `<b>${ZG(ss[cells.indexOf(i)])}</b>` : ''}</button>`).join('')}</div></div>`;
         score(`第 ${r + 1} / ${N} 關`); let ready = false; const order = shuffle([...Array(n).keys()]); let q = 0;
         const ask = () => { const k = order[q]; stg.querySelector('.gp-msg').innerHTML = `找出 <b>${ss[k]}</b>（${q + 1} / ${n}）`; say(SY[ss[k]].say); ready = true; };
         later(() => { stg.querySelectorAll('.gp-c b').forEach(b => b.classList.add('hid')); ask(); }, 1600 + n * 500);
@@ -180,6 +180,7 @@
       next();
     }
   };
+  const ZG = (s, i) => { try { return (window.ZYC && ZYC.ALL.includes(s)) ? ZYC.svg(s, {mood: 'happy', pose: ['wave', 'jump', 'stand', 'wave'][(i || 0) % 4], cls: 'gz'}) : s; } catch (e) { return s; } };
   const little = () => { try { const w = (window.GAPI && GAPI.who && GAPI.who()) || {}; return /evie|麻糬|妹妹/i.test(w.name || '') || /幼稚園/.test(w.grade || ''); } catch (e) { return false; } };
   const HINTS = {big: [['差一點點！再想一下看看。', '沒關係，仔細看看，再試一次。'], [s => `給你一個小提示：注意「${s}」。聽我唸一次！`, s => `聽聽看，這個聲音是「${s}」，再選一次！`]],
     small: [['沒關係，我們再玩一次！', '再試試看，你可以的！'], [s => `小耳朵準備好！聽我唸「${s}」。`, s => `聽！「${s}」，我們一起找找看！`]]}; // 文案：GPT

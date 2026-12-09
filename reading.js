@@ -244,6 +244,7 @@ window.ENC = (function () {
       [['bus', 'a big car for many people'], ['zoom', 'to go very fast']],
       [{q: 'What does Bug have?', o: ['a bus', 'a cup', 'a hat'], a: 0}, {q: 'Who gets in the bus?', o: ['Ant', 'Pig', 'Fox'], a: 0}]), {gr: 1, cov: 'art/en/sb17-1.webp'}),
   ];
+  try { (window.SB2 || []).forEach(b => { if (!SB.some(x => x.t === b.t)) SB.push(b); }); } catch (e) {}
   const LEVELS = [
     {key: 'k', name: 'Kindergarten', zh: '幼稚園 K', color: '#FF8A3D', lessons: K},
     {key: 'sb', lab: 'Story', name: 'Storybooks · Grade 2 level', zh: '二年級故事書', color: '#E8734A', lessons: SB},
@@ -527,13 +528,18 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     requestAnimationFrame(loop);
     return wrap; }
   const CATS = ['全部', '中文', 'English', '注音', '冒險', '動物', '節日', '童話', '美食', '日常'];
-  let curCat = '全部';
+  let curCat = '全部', curGr = LS.get('rd_gr', '') || '';
   function realShelf(items, onOpen, box) {
     items.forEach((it, i) => it.gi = i);
     const wrap = document.createElement('div'); wrap.className = 'bk-shelf2';
     const bar = document.createElement('div'); bar.className = 'cat-bar'; bar.innerHTML = CATS.map(c => `<button data-c="${c}" aria-pressed="${c === curCat}">${c}</button>`).join('');
-    const host = document.createElement('div'); host.className = 'cat-host'; wrap.append(bar, host);
-    const show = () => { const list = items.filter(it => curCat === '全部' || (curCat === '中文' ? it.lang === 'zh' : curCat === 'English' ? it.lang === 'en' : (it.cats || []).includes(curCat))); host.innerHTML = ''; if (!list.length) { host.innerHTML = '<p class="cat-empty">這一類還沒有書</p>'; return; } host.appendChild(makeFl(list, onOpen)); };
+    const host = document.createElement('div'); host.className = 'cat-host';
+    const hasEn = items.some(it => it.lang === 'en' && it.gr), GL = [['', '全部年級'], ['k1', 'K–小一'], ['g2', '小二']];
+    const gbar = document.createElement('div'); gbar.className = 'gr-bar'; gbar.innerHTML = GL.map(g => `<button data-g="${g[0]}" aria-pressed="${g[0] === curGr}">${g[1]}</button>`).join('');
+    wrap.append(bar); if (hasEn) wrap.append(gbar); wrap.append(host);
+    const gOk = it => it.lang !== 'en' || !curGr || (curGr === 'k1' ? it.gr <= 1 : it.gr >= 2);
+    const show = () => { const list = items.filter(gOk).filter(it => curCat === '全部' || (curCat === '中文' ? it.lang === 'zh' : curCat === 'English' ? it.lang === 'en' : (it.cats || []).includes(curCat))); host.innerHTML = ''; if (!list.length) { host.innerHTML = '<p class="cat-empty">這一類還沒有書</p>'; return; } host.appendChild(makeFl(list, onOpen)); };
+    gbar.onclick = e => { const b = e.target.closest('button'); if (!b) return; curGr = b.dataset.g; LS.set('rd_gr', curGr); $$('button', gbar).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx('pop'); show(); };
     bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; curCat = b.dataset.c; $$('button', bar).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx('pop'); show(); };
     show(); return wrap; }
   function pullBook(el, it, cb, ci) {
@@ -906,9 +912,9 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         $$('.en-opts button', body).forEach(b => b.onclick = () => { if (b.textContent === q.ans) { total++; if (!miss) score++; sfx('ok'); b.classList.add('ok'); setTimeout(() => { if (++r < qs.length) one(); else finish(); }, 750); } else { miss++; sfx('bad'); b.classList.add('no'); (enAuto() && sayEn('Try again!')); setTimeout(() => b.classList.remove('no'), 450); } }); };
       if (!qs.length) return finish(); one(); }
     function finish() { if (sess) { stop(); return sess.next({score, total}); } const stars = !total ? 3 : score / total >= .9 ? 3 : score / total >= .6 ? 2 : 1; const pr = enProg(); pr[L.key] = pr[L.key] || {}; pr[L.key][idx] = Math.max(pr[L.key][idx] || 0, stars); enSave(pr); sfx('win'); try { G().burst(90); } catch (e) {}
-      const k = kid(); o.innerHTML = `<div class="rd-end"><div class="rd-medal">${'⭐'.repeat(stars)}</div><h2>Great reading, ${esc(k.en)}!</h2><p>${esc(ls.t)} — ${stars} star${stars > 1 ? 's' : ''}</p><div class="rd-ctl"><button class="rd-again">↻ Again</button>${idx < L.lessons.length - 1 ? '<button class="rd-nx">Next lesson ▶</button>' : ''}<button class="rd-x2">Done</button></div></div>`;
+      const k = kid(); o.innerHTML = `<div class="rd-end"><div class="rd-medal">${'⭐'.repeat(stars)}</div><h2>Great reading, ${esc(k.en)}!</h2><p>${esc(ls.t)} — ${stars} star${stars > 1 ? 's' : ''}</p>${ls.disc ? `<div class="s30-talk" style="text-align:left;margin:10px auto;max-width:640px"><b>💬 Let’s talk! 10 分鐘討論</b>${ls.disc.map((q, i) => `<p>${i + 1}. ${esc(q)} <button class="en-hear" data-h="${i}">🔊</button></p>`).join('')}</div>` : ''}<div class="rd-ctl"><button class="rd-again">↻ Again</button>${idx < L.lessons.length - 1 ? '<button class="rd-nx">Next lesson ▶</button>' : ''}<button class="rd-x2">Done</button></div></div>`;
       
-      $('.rd-again', o).onclick = () => openLesson(L, idx); $('.rd-x2', o).onclick = closeOv; const n = $('.rd-nx', o); if (n) n.onclick = () => openLesson(L, idx + 1); }
+      $$('.en-hear', o).forEach(b => b.onclick = () => sayEn(ls.disc[+b.dataset.h], .85)); $('.rd-again', o).onclick = () => openLesson(L, idx); $('.rd-x2', o).onclick = closeOv; const n = $('.rd-nx', o); if (n) n.onclick = () => openLesson(L, idx + 1); }
     run();
   }
 
@@ -925,7 +931,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     function go() { const p = sess.ph; if (p === 0 || p === 1) { sess.only = ''; openLesson(L, pair[p], sess); } else if (p === 2 || p === 3) { sess.only = 'quiz'; openLesson(L, pair[p - 2], sess); } else talk(); }
     function talk() { const o = ov('en'); o.style.setProperty('--c', L.color); sess.only = '';
       const vocab = [...(A.vocab || []), ...(B.vocab || [])].map(v => v[0]);
-      const qs = [`Which part of "${A.t}" did you like best? Why?`, `How are "${A.t}" and "${B.t}" the same? How are they different?`, `Pick one new word (${vocab.slice(0, 4).join(', ')}). Use it in a sentence.`];
+      const qs = (A.disc && A.disc.length) ? [...A.disc, ...(B.disc || []).slice(0, 1), `Pick one new word (${vocab.slice(0, 4).join(', ')}). Use it in a sentence.`] : [`Which part of "${A.t}" did you like best? Why?`, `How are "${A.t}" and "${B.t}" the same? How are they different?`, `Pick one new word (${vocab.slice(0, 4).join(', ')}). Use it in a sentence.`];
       const ans = qs.map(() => ({text: '', audio: ''}));
       o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="close">✕</button><b>Let's talk!</b><span class="sess-t">${sess.chip()}</span></div><div class="en-body"><div class="s30-talk">${qs.map((q, i) => `<div class="s30-q" data-i="${i}"><p>${i + 1}. ${esc(q)} <button class="en-hear" data-h="${i}">🔊</button></p><textarea rows="2" placeholder="Type your answer (or record it) — 用英文或中文都可以"></textarea><div class="s30-rec"><button class="rec" data-r="${i}">🎤 Record</button><span class="st"></span><audio controls hidden></audio></div></div>`).join('')}</div><button class="en-next" id="s30done">Finish ▶</button></div>`;
       $('.rd-x', o).onclick = () => { if (confirm('Leave the class now? 離開的話這次不會存起來。')) closeOv(); };

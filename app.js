@@ -218,7 +218,7 @@ function renderRecords() {
     <div class="sc">${Object.entries(r.sc || {}).map(([k, v]) => `<span>${esc(k)} ${'★'.repeat(v)}${'☆'.repeat(5 - v)}</span>`).join('')}</div>${r.test != null ? `<div class="m">小考 ${r.test} 分</div>` : ''}${r.hw ? `<div class="m">作業：${esc(r.hw)}</div>` : ''}${r.cm ? `<div class="cm">「${esc(r.cm)}」</div>` : ''}</div><span></span></div>`; }).join('')
     : `<div class="empty">還沒有紀錄。上完課請老師按「評分與評語」，紀錄就會出現在這裡。</div>`;
 }
-$('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set('cur', cur); homeLv = profiles[cur].lv; if (ROLE) afterLogin(); else showLogin(); };
+$('#who').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; LS.set(ROLE === 'family19' ? 'family19cur' : 'cur', cur); homeLv = profiles[cur].lv; if (ROLE) afterLogin(); else showLogin(); };
 $('#levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; homeLv = b.dataset.lv; renderHome(); };
 $('#grid').addEventListener('pointerover', e => { const b = e.target.closest('.stone'); if (b && e.pointerType === 'mouse') mapMove(b); });
 $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; const n = +b.dataset.n; if (b.classList.contains('stone')) { mapPick(n, homeLv); mapMove(b); }
@@ -227,7 +227,7 @@ $('#grid').onclick = e => { const b = e.target.closest('.lc'); if (!b) return; c
     $$('#dlgBox [data-rs]').forEach(x => x.onclick = () => { $('#dlg').classList.add('hide'); enterRoom({role: 'solo', lv: homeLv, n, page: +x.dataset.rs}); }); return; }
   enterRoom({role: 'solo', lv: homeLv, n}); };
 const RESUME = {t: '上次還沒上完喔！', p: pg => `你上次上到第 ${pg} 頁。`, go: pg => `▶ 從第 ${pg} 頁繼續`, new: '↺ 從頭開始'};
-$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else if (ROLE === 'evie') LS.set('evielv', homeLv); else if (ROLE === 'momo') LS.set('momolv', homeLv); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
+$('#levelup').onclick = e => { if (e.target.id === 'lvUp') { const li = C.findIndex(l => l.key === homeLv); homeLv = C[li + 1].key; profiles[cur].lv = homeLv; if (ROLE === 'darnell') LS.set('dlv', homeLv); else if (ROLE === 'evie') LS.set('evielv', homeLv); else if (ROLE === 'momo') LS.set('momolv', homeLv); else if (ROLE === 'family19') LS.set('family19profiles', profiles); else LS.set('profiles', profiles); burst(); SFX.win(); renderHome(); } };
 $$('.nav button').forEach(b => b.onclick = () => { try { b.blur(); window.scrollTo(0, 0); } catch (e) {} $$('.nav button').forEach(x => x.setAttribute('aria-current', x === b)); $('#hero') && $('#hero').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabLib').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabCourse').classList.toggle('hide', b.dataset.tab !== 'course'); $('#tabRecords').classList.toggle('hide', b.dataset.tab !== 'records'); $('#tabHw').classList.toggle('hide', b.dataset.tab !== 'hw'); $('#tabGames') && $('#tabGames').classList.toggle('hide', b.dataset.tab !== 'games'); $('#tabVideos') && $('#tabVideos').classList.toggle('hide', b.dataset.tab !== 'videos'); $('#tabRead') && $('#tabRead').classList.toggle('hide', b.dataset.tab !== 'read'); if (b.dataset.tab === 'read' && window.Reading) Reading.renderHub($('#rdBox')); if (b.dataset.tab === 'videos' && window.Videos) Videos.renderHub($('#vzBox')); if (b.dataset.tab === 'games' && window.Games) Games.renderHub($('#gzBox')); if (b.dataset.tab === 'hw') renderHw(); });
 // 大人（Logan／Darnell）只看成人課程；兒童年級只留「大班」當選修的注音入門
 function levelsFor(p) { if (!p) return C; if (!lvOf(p.lv).adult) return C.filter(l => !l.adult); return C.filter(l => l.adult).concat(C.filter(l => l.key === 'k').map(l => Object.assign({}, l, {elective: true}))); }
@@ -273,7 +273,7 @@ function linkDialog(name, lv, n, fresh) {
   const room = roomFor(rIdx(name));
   if (!room) { dlg('<h3>尚未設定教室</h3><p>請先以 Evie 帳號登入，從「開始線上課」複製老師連結；老師也可以使用「輸入教室代碼」加入。請勿使用空白教室代碼。</p><button class="btn pri" data-close>知道了</button>'); return; }
   const base = location.origin + location.pathname;
-  const q = r => `${base}?room=${room}&role=${r}&name=${encodeURIComponent(name)}&lv=${lv}&n=${n}`;
+  const q = r => `${base}?room=${room}&role=${r}&name=${encodeURIComponent(name)}&lv=${lv}&n=${n}${ROLE === 'family19' ? '&familySlot=' + rIdx(name) : ''}`;
   dlg(`<h3>${esc(name)} 的線上教室</h3><p>這是 ${esc(name)} 固定的教室（代碼 <b style="font-family:var(--num);font-size:18px">${room}</b>）。老師用老師帳號登入、選「${esc(ROSTER[rIdx(name)].name)}」就會進來；也可以直接傳下面的老師連結，<b>不用登入</b>。</p>
   <div class="lnk"><b>👩‍🏫 老師連結（傳給家教）</b><input readonly value="${esc(q('teacher'))}"><div class="row"><button class="btn" data-copy="${esc(q('teacher'))}"><svg class="ico"><use href="#i-copy"/></svg>複製</button><a class="btn" href="${esc(q('teacher'))}" target="_blank" rel="noopener">我是老師，進教室</a></div></div>
   <div class="lnk"><b>🧒 學生連結（${esc(name)} 用）</b><input readonly value="${esc(q('student'))}"><div class="row"><button class="btn" data-copy="${esc(q('student'))}"><svg class="ico"><use href="#i-copy"/></svg>複製</button><button class="btn pri" id="asStudent">學生進入教室</button></div></div>
@@ -282,7 +282,7 @@ function linkDialog(name, lv, n, fresh) {
   $('#dlgBox').onclick = e => { const c = e.target.closest('[data-copy]'); if (c) copy(c.dataset.copy, c);
     if (e.target.closest('#asStudent')) { closeDlg(); history.replaceState(null, '', q('student')); enterRoom({role: 'student', room, name, lv, n}); } };
 }
-$('#editProfiles').onclick = () => {
+$('#editProfiles').onclick = () => { if (ROLE === 'family19') return;
   const row = (p, i) => `<div class="prow" data-i="${i}"><input value="${esc(p.name)}" aria-label="名字"><select aria-label="程度">${C.map(l => `<option value="${l.key}" ${l.key === p.lv ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select><button class="btn" data-del="${i}" aria-label="刪除" style="padding:0">✕</button></div>`;
   const draw = () => dlg(`<h3>編輯學生</h3><p>每位學生有自己的程度、進度和學習紀錄（存在這台裝置上）。</p><div id="prows">${profiles.map(row).join('')}</div>
     <button class="btn" id="addP">＋ 新增學生</button><div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="saveP">儲存</button></div>`);
@@ -849,13 +849,15 @@ function bindCall(call) { call.on('stream', s => { const v = $('#remoteV'); if (
 /* ================= 固定教室（每位學生一間） ================= */
 const ROSTER = [{name: '妹妹', lv: 'k'}, {name: '哥哥', lv: 'k'}, {name: 'Logan', lv: 'a1'}, {name: 'Darnell', lv: 'a1'}, {name: 'Evie 麻糬', lv: 'k', grade: '幼稚園中班'}, {name: '墨墨', lv: 'k'}];
 const RALIAS = {'Evelyn': 0, 'evelyn': 0, '妹妹': 0, 'Wade': 1, 'wade': 1, '哥哥': 1, 'Logan': 2, 'Darnell': 3, 'Evie': 4, 'Evie 麻糬': 4, '麻糬': 4, 'Trentino': 5, 'trentino': 5, '墨墨': 5};
-const rIdx = name => { const i = ROSTER.findIndex(r => r.name === name); if (i >= 0) return i; if (RALIAS[name] != null) return RALIAS[name]; return Math.min(cur, 2); };
-function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ''; }
+const familyTeacher = LS.get('family19teacher', {});
+for (const [slot, data] of Object.entries(familyTeacher)) { if ([6,7].includes(+slot) && data && data.name) ROSTER[+slot] = {name:data.name, lv:'k'}; }
+const rIdx = name => { const i = ROSTER.findIndex(r => r && r.name === name); if (i >= 0) return i; if (RALIAS[name] != null) return RALIAS[name]; return Math.min(cur, 2); };
+function roomFor(i) { const r = LS.get('rooms', null); return r && r[i] ? r[i] : ((ROLE === 'teacher' || P.get('role') === 'teacher') && i >= 6 && familyTeacher[i] ? familyTeacher[i].room : ''); }
 async function unlockRooms(u, p, role) { try {
   const enc = new TextEncoder(); const raw = Uint8Array.from(atob(AUTH.rooms[role]), c => c.charCodeAt(0));
   const base = await crypto.subtle.importKey('raw', enc.encode(u.trim().toLowerCase() + '\n' + p), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(AUTH.rooms.s2.match(/../g).map(x => parseInt(x, 16))), iterations: 150000}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12)); LS.set('rooms', JSON.parse(new TextDecoder().decode(pt))); } catch (e) { LS.set('rooms', null); } }
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0, 12)}, key, raw.slice(12)); const decoded = JSON.parse(new TextDecoder().decode(pt)); if (role === 'family19') { if (!Array.isArray(decoded.rooms) || !Array.isArray(decoded.profiles) || decoded.profiles.length !== 2) throw Error('Invalid family config'); const old = LS.get('family19profiles', []); LS.set('family19profiles', decoded.profiles.map(p => ({...p, lv: (old.find(o => o.name === p.name) || p).lv}))); LS.set('rooms', decoded.rooms); } else LS.set('rooms', decoded); } catch (e) { LS.set('rooms', null); } }
 function progBlock(i) { const T = tProgGet()[i]; if (!T) return `<div class="tprog"><small>學生進度：學生上線（連到老師教室）後會自動同步到這裡</small></div>`;
   const nz = Object.values(T.progress || {}).reduce((a, l) => a + Object.keys(l).length, 0), ne = Object.values(T.en || {}).reduce((a, l) => a + Object.keys(l).length, 0); const dt = new Date(T.t);
   return `<div class="tprog"><b>已完成 ${nz} 課${ne ? ' · 英文 ' + ne + ' 篇' : ''}</b><small>更新：${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}</small><button class="btn" data-prog="${i}" style="margin:6px 0">看詳細進度</button></div>`; }
@@ -891,18 +893,20 @@ function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.
   if (ROLE === 'darnell') { profiles = [{name: 'Darnell', lv: LS.get('dlv', 'a1')}]; cur = 0; homeLv = profiles[0].lv; }
   else if (ROLE === 'momo') { profiles = [{name: '墨墨', lv: LS.get('momolv', 'k')}]; cur = 0; homeLv = profiles[0].lv; }
   else if (ROLE === 'evie') { profiles = [{name: 'Evie 麻糬', lv: LS.get('evielv', 'k'), grade: '幼稚園中班'}]; cur = 0; homeLv = profiles[0].lv; }
+  else if (ROLE === 'family19') { profiles = LS.get('family19profiles', []); if (profiles.length !== 2) { ROLE = ''; LS.set('role', ''); showLogin(); return; } profiles.forEach((p,i) => { ROSTER[i+6] = p; }); cur = Math.max(0, Math.min(LS.get('family19cur', 0), 1)); homeLv = profiles[cur].lv; }
   else { profiles = LS.get('profiles', DEFAULT_PROFILES); cur = Math.max(0, Math.min(LS.get('cur', 0), profiles.length - 1)); homeLv = profiles[cur].lv; }
-  document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie' || ROLE === 'momo'); document.body.classList.toggle('is-parent', ROLE === 'parent');
+  document.body.classList.toggle('is-student', ROLE === 'darnell' || ROLE === 'evie' || ROLE === 'momo'); document.body.classList.toggle('is-parent', ROLE === 'parent' || ROLE === 'family19');
+  $('#editProfiles').classList.toggle('hide', ROLE === 'family19'); $('#accEditProfiles').classList.toggle('hide', ROLE === 'family19');
   document.body.classList.toggle('is-teacher', ROLE === 'teacher'); $('#who').classList.toggle('hide', ROLE === 'teacher');
   recApply(recLoad()); // 麻糬沒有自己的示範音 → 用媽媽／老師錄的預設示範
   $('#recBtn').classList.toggle('hide', ROLE === 'evie');
   $('#eviePracticeBtn').classList.toggle('hide', ROLE !== 'evie');
-  const setAcct = () => { const ad = document.body.classList.contains('adult'); $('#accountName').textContent = ROLE === 'teacher' ? (ad ? 'Teacher account 老師帳號' : '老師帳號') : ROLE === 'parent' ? (ad ? 'Parent account 家長帳號' : '家長帳號') : (profiles[cur] && profiles[cur].name) || '學生帳號'; $('#accountType').textContent = ROLE === 'teacher' ? (ad ? 'Teacher tools 教師管理' : '教師管理') : ROLE === 'parent' ? (ad ? 'Family account 家庭帳號' : '家庭帳號') : (ad ? 'Personal account 個人學習帳號' : '個人學習帳號'); }; setAcct(); try { new MutationObserver(setAcct).observe(document.body, {attributes: true, attributeFilter: ['class']}); } catch (e) {}
+  const setAcct = () => { const ad = document.body.classList.contains('adult'); $('#accountName').textContent = ROLE === 'teacher' ? (ad ? 'Teacher account 老師帳號' : '老師帳號') : (ROLE === 'parent' || ROLE === 'family19') ? (ad ? 'Parent account 家長帳號' : '家長帳號') : (profiles[cur] && profiles[cur].name) || '學生帳號'; $('#accountType').textContent = ROLE === 'teacher' ? (ad ? 'Teacher tools 教師管理' : '教師管理') : (ROLE === 'parent' || ROLE === 'family19') ? (ad ? 'Family account 家庭帳號' : '家庭帳號') : (ad ? 'Personal account 個人學習帳號' : '個人學習帳號'); }; setAcct(); try { new MutationObserver(setAcct).observe(document.body, {attributes: true, attributeFilter: ['class']}); } catch (e) {}
   closeAccountMenu();
   renderHome(); if (ROLE === 'teacher') renderTeach(); }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中… Signing in…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);
-    if (m) { ROLE = m.r; LS.set('role', ROLE); await unlockRooms($('#lgU').value, $('#lgP').value, m.r); $('#lgP').value = ''; afterLogin(); } else $('#lgErr').textContent = '帳號或密碼不正確 Wrong username or password'; }
+    if (m) { ROLE = m.r; LS.set('role', ROLE); await unlockRooms($('#lgU').value, $('#lgP').value, m.r); $('#lgP').value = ''; if (m.r === 'family19' && !LS.get('rooms', null)) { ROLE = ''; LS.set('role',''); $('#lgErr').textContent = '無法載入家庭帳號'; } else afterLogin(); } else $('#lgErr').textContent = '帳號或密碼不正確 Wrong username or password'; }
   catch (err) { $('#lgErr').textContent = '這個瀏覽器無法登入（需要 https 網址）This browser can\'t sign in (https required)'; }
   b.disabled = false; b.textContent = '登入 Sign in'; };
 let practiceCleanup = null;
@@ -954,6 +958,7 @@ window.__dbg = {S, onMsg: m => onMsg(m)};
 /* ================= 啟動 ================= */
 if (P.get('room')) {
   const role = P.get('role') === 'teacher' ? 'teacher' : 'student';
+  const fs = +P.get('familySlot'); if (role === 'teacher' && [6,7].includes(fs) && P.get('name')) { const nm = P.get('name').slice(0,20), rm = P.get('room').replace(/[^A-Za-z0-9]/g,'').slice(0,12); if (rm.length >= 6) { familyTeacher[fs] = {name:nm,room:rm}; ROSTER[fs] = {name:nm,lv:'k'}; LS.set('family19teacher', familyTeacher); } }
   const lv = C.some(l => l.key === P.get('lv')) ? P.get('lv') : 'k';
   enterRoom({role, room: P.get('room').replace(/[^A-Za-z0-9]/g, '').slice(0, 12), name: (P.get('name') || '學生').slice(0, 20), lv, n: Math.min(39, Math.max(0, +P.get('n') || 0))});
   if (role === 'teacher') $('#tLink').textContent = '學生連結';

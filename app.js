@@ -372,7 +372,7 @@ const SYMV = new Set('玻坡摸佛得特訥勒哥科喝雞七西知吃詩日資�
 let zyAud = null; function playZy(t, el) { const cs = [...String(t).replace(/[\s，、→]/g, '')]; if (!window.ZYA || !cs.every(c => ZYA[c])) return false; try { if (window.speechSynthesis) speechSynthesis.cancel(); if (zyAud) zyAud.pause(); let i = 0; if (el) el.classList.add('speaking'); const nx = () => { if (i >= cs.length) { if (el) el.classList.remove('speaking'); return; } const a = zyAud = (window.__unlockA || new Audio()); a.loop = false; a.src = ZYA[cs[i++]]; a.volume = sfxVol; a.onended = () => setTimeout(nx, 180); a.onerror = () => { if (el) el.classList.remove('speaking'); speak2(t, el); }; a.play().catch(() => { if (el) el.classList.remove('speaking'); speak2(t, el); }); }; nx(); return true; } catch (e) { return false; } }
 function speak(t, el) { if (sfxVol < .05 && !speak.warned) { speak.warned = 1; try { popCard(aImg('🔇'), '「音效朗讀」音量是 0%，往右拉就有聲音'); } catch (e) {} } if (window.USE_ZYA && sndOn && t && isSymSay(t) && playZy(t, el)) return; if (!sndOn || !window.speechSynthesis || !t) return; try { if (!voice) pickVoice(); const busy = speechSynthesis.speaking || speechSynthesis.pending; if (busy) speechSynthesis.cancel(); clearTimeout(spkT); spkT = setTimeout(() => speak2(t, el), busy ? 120 : 0); } catch (e) {} }
 function speak2(t, el) { try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; if (voice) u.voice = voice;
-  u.rate = isSymSay(t) ? .5 : .82; if (isSymSay(t)) { u.text = [...t.replace(/[\s，、→]/g, '')].join('，'); u.pitch = 1.05; } u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); clearTimeout(speak2.wd); speak2.wd = setTimeout(() => { try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); if (el) el.classList.remove('speaking'); } } catch (e) {} }, 9000); } catch (e) {} }
+  u.rate = isSymSay(t) ? (window.ADULT ? .5 : .42) : (window.ADULT ? .82 : .62); if (isSymSay(t)) { u.text = [...t.replace(/[\s，、→]/g, '')].join('，'); u.pitch = 1.05; } u.volume = sfxVol; if (el) { el.classList.add('speaking'); u.onend = u.onerror = () => el.classList.remove('speaking'); } speechSynthesis.speak(u); clearTimeout(speak2.wd); speak2.wd = setTimeout(() => { try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); if (el) el.classList.remove('speaking'); } } catch (e) {} }, 9000); } catch (e) {} }
 
 /* ================= 特效 ================= */
 function burst(n = 70) { const fx = $('#fx'); const cols = ['#FF5B4A', '#FFC63A', '#21B07A', '#3D8BFD', '#8A5CF6', '#FF8AC4'];
@@ -444,6 +444,10 @@ function writeDoneOK() { const pg = S.pages[S.page]; if (!pg || pg.kind !== 'wri
   const left = pg.items.map((x, k) => k).filter(k => !d[k + ':write'] && !fr[k]); if (!left.length) return true; const k0 = left[0], step = d[k0 + ':trace'] ? '自己寫' : '描寫';
   const ad = lvOf(S.lv).adult; popCard(aImg('✏️'), ad ? `“${pg.items[k0].t}” isn't finished yet!` : `「${pg.items[k0].t}」還要「${step}」喔！`); SFX.boing(); $$(`.wr-modes [data-act="wm:${d[k0 + ':trace'] ? 'write' : 'trace'}"], .wr-skip`).forEach(b => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }); return false; }
 function closeClassBook() { try { const o = document.getElementById('rdOv'); if (window.__rdClass && o && o.classList.contains('on') && window.Reading) { window.__rdRemote = 1; try { Reading.close(); } finally { window.__rdRemote = 0; } } } catch (e) {} }
+function openClassBook(id) { if (!window.Reading) return; if (S.role === 'solo' || !S.role || $('#room').classList.contains('hide')) { Reading.openBook(id); return; }
+  if (S.role === 'student' && S.follow) return; if (window.__clsBook === id && document.querySelector('#rdOv.on')) return;
+  window.__clsBook = id; net({t: 'book', id}); window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(id); } finally { window.__rdRemote = 0; } }
+window.openClassBook = openClassBook;
 function go(i, send = true) { closeClassBook(); if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(aImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip();
   if (S.pages[i].kind === 'end' && S.role !== 'teacher' && (S.test != null || !S.pages.some(p => p.kind === 'test') || lvOf(S.lv).adult)) markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
   if (send && S.follow) net({t: 'pg', page: i}); }
@@ -463,7 +467,7 @@ $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-a
   if (a[0] === 'hw') { const t = ($('#hwText') || {}).value || ''; if (!t.trim()) return; S.hw = t.trim(); net({t: 'hw', x: S.hw, name: S.name}); chatMsg(S.name, '交作業：' + S.hw, true); popCard(aImg('✅'), lvOf(S.lv).adult ? 'Sent!' : '作業交出去囉！'); SFX.star(); return; }
   if (a[0] === 'score') { if (isT()) scoreDlg(); else net({t: 'chat', name: S.name, x: '老師，請幫我評分 🙋'}); return; }
   if (a[0] === 'endGame' && window.Games) { const f = [...(lvOf(S.lv).lessons[S.n].focus || '')].find(c => /[ㄅ-ㄩ]/.test(c)); const gs = Games.list(); const g = (f && gs.find(x => x.g.s.includes(f) && x.t.k === 'listen')) || gs.find(x => f && x.g.s.includes(f)) || gs[0]; if (g) Games.open(g.id); return; }
-  if (a[0] === 'endStory' && window.Reading) { Reading.openBook(a[1]); return; }
+  if (a[0] === 'endStory' && window.Reading) { openClassBook(a[1]); return; }
   if (a[0] === 'endVid' && window.Videos) { const f = [...(lvOf(S.lv).lessons[S.n].focus || '')].find(c => /[ㄅ-ㄩ]/.test(c)); if (f) Videos.play(f); return; }
   if (a[0] === 'nextLesson' && S.role === 'student' && S.follow) { popCard(aImg('🙌'), lvOf(S.lv).adult ? 'Your teacher will take you there' : '老師會帶你去下一課喔'); return; }
   if (a[0] === 'nextLesson') { const L = lvOf(S.lv); if (S.n < 39) loadLesson(S.lv, S.n + 1); else { const li = C.indexOf(L); if (C[li + 1]) loadLesson(C[li + 1].key, 0); } return; }
@@ -751,7 +755,7 @@ function onMsg(m) {
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
       if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
-    case 'book': if (S.role !== 'teacher' && window.Reading) { window.__rdPendingActs = []; window.__rdPend = null; window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
+    case 'book': if (window.Reading && !(window.__clsBook === m.id && document.querySelector('#rdOv.on'))) { window.__clsBook = m.id; window.__rdPendingActs = []; window.__rdPend = null; window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; } break;
     case 'bpg': { const o = document.getElementById('rdOv'); if (o && o._go) { window.__rdApply = 1; try { o._go(m.p); } catch (e) {} finally { window.__rdApply = 0; } } else window.__rdPend = m.p; break; }
     case 'bact': {
       if (!window.__rdClass || !m || typeof m.id !== 'string' || !Number.isInteger(m.p)) break;
@@ -764,7 +768,9 @@ function onMsg(m) {
       }
       break;
     }
-    case 'bookEnd': if (S.role !== 'teacher' && window.Reading) { window.__rdRemote = 1; try { Reading.close(); } catch (e) {} window.__rdRemote = 0; } break;
+    case 'ov': window.__clsOvIn && __clsOvIn(m); break;
+    case 'ovc': window.__clsOvClick && __clsOvClick(m); break;
+    case 'bookEnd': if (window.Reading) { window.__clsBook = null; window.__rdRemote = 1; try { Reading.close(); } catch (e) {} window.__rdRemote = 0; } break;
     case 'act': applyAct(m.page, m.a, false); break;
     case 'say': if (!unlocked && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 0) { window.__pendSay = m.x; if (!$('#tapSnd')) document.body.insertAdjacentHTML('beforeend', '<button id="tapSnd" class="btn pri" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;font-size:20px;padding:12px 22px">🔊 點一下聽聲音</button>'); } else speak(m.x); break;
     case 'live': live[m.it.id] = m.it; if (m.it.page === S.page) drawInk(); break;
@@ -903,6 +909,7 @@ function afterLogin() { $('#login').classList.add('hide'); $('#home').classList.
   $('#eviePracticeBtn').classList.toggle('hide', ROLE !== 'evie');
   const setAcct = () => { const ad = document.body.classList.contains('adult'); $('#accountName').textContent = ROLE === 'teacher' ? (ad ? 'Teacher account 老師帳號' : '老師帳號') : (ROLE === 'parent' || ROLE === 'family19') ? (ad ? 'Parent account 家長帳號' : '家長帳號') : (profiles[cur] && profiles[cur].name) || '學生帳號'; $('#accountType').textContent = ROLE === 'teacher' ? (ad ? 'Teacher tools 教師管理' : '教師管理') : (ROLE === 'parent' || ROLE === 'family19') ? (ad ? 'Family account 家庭帳號' : '家庭帳號') : (ad ? 'Personal account 個人學習帳號' : '個人學習帳號'); }; setAcct(); try { new MutationObserver(setAcct).observe(document.body, {attributes: true, attributeFilter: ['class']}); } catch (e) {}
   closeAccountMenu();
+  try { if (window.Reading) { try { Reading.close(); } catch (e) {} const rb = $('#rdBox'); if (rb) { rb.innerHTML = ''; const tr = $('#tabRead'); if (tr && !tr.classList.contains('hide')) Reading.renderHub(rb); } } } catch (e) {}
   renderHome(); if (ROLE === 'teacher') renderTeach(); }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const b = $('#lgBtn'); b.disabled = true; b.textContent = '登入中… Signing in…'; $('#lgErr').textContent = '';
   try { const hx = await pbk($('#lgU').value, $('#lgP').value); const m = AUTH.acc.find(a => a.h === hx);
@@ -1152,7 +1159,25 @@ window.__rdClearBookInk = () => {
 };
 window.__rdPg = (id, p) => { if (window.__rdApply || !conns.length) return; net({t: 'bpg', id, p}); };
 window.__rdActivity = m => { if (!window.__rdApply && window.__rdClass && m) net({t:'bact', id:m.id, p:m.p, kind:m.kind, i:m.i}); };
-window.__rdClose = () => { if (!window.__rdRemote && S.role === 'teacher') net({t: 'bookEnd'}); };
+window.__rdClose = () => { window.__clsBook = null; if (!window.__rdRemote && S.role !== 'solo' && window.__rdClass) net({t: 'bookEnd'}); };
+
+/* ---- 課堂中玩遊戲／看動畫：開在白板上（看得到視訊、可寫字），並和對方同步 ---- */
+(function () {
+  const inRoom = () => S.role !== 'solo' && !!$('#room') && !$('#room').classList.contains('hide');
+  const rand0 = Math.random; let applying = 0, replay = 0, active = null;
+  const mk = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const idOf = k => k === 'game' ? 'gameOv' : 'vidOv';
+  window.__clsPlace = (o, k) => { try { const st = document.getElementById('stage'); if (inRoom() && st) { if (o.parentNode !== st) st.appendChild(o); o.classList.add('in-stage'); } else { if (o.parentNode !== document.body) document.body.appendChild(o); o.classList.remove('in-stage'); } } catch (e) {} };
+  const begin = (k, id, seed) => { active = k; Math.random = mk(seed); };
+  const hook = k => id => { if (!inRoom()) { Math.random = rand0; active = null; return; } if (replay) return; if (applying) return; const seed = (Date.now() % 2147483647) | 0; net({t: 'ov', k, id, seed}); begin(k, id, seed); };
+  window.__clsGame = hook('game'); window.__clsVid = hook('vid');
+  window.__clsOvEnd = () => { Math.random = rand0; active = null; };
+  window.__clsOvIn = m => { if (!m || !m.k) return; applying = 1; try { begin(m.k, m.id, m.seed); if (m.k === 'game' && window.Games) Games.open(m.id); else if (m.k === 'vid' && window.Videos) Videos.play(m.id); } catch (e) {} finally { applying = 0; } };
+  const pathOf = (root, el) => { const p = []; while (el && el !== root) { const par = el.parentNode; if (!par) return null; p.unshift([...par.children].indexOf(el)); el = par; } return p; };
+  const elOf = (root, p) => { let el = root; for (const i of p) { el = el && el.children[i]; } return el; };
+  document.addEventListener('click', e => { if (replay || !inRoom()) return; const k = e.target.closest && (e.target.closest('#gameOv') ? 'game' : e.target.closest('#vidOv') ? 'vid' : null); if (!k) return; const root = document.getElementById(idOf(k)); if (!root) return; const p = pathOf(root, e.target); if (p) net({t: 'ovc', k, p}); }, true);
+  window.__clsOvClick = m => { try { const root = document.getElementById(idOf(m.k)); if (!root || !root.classList.contains('on')) return; const el = elOf(root, m.p); if (!el) return; replay = 1; try { el.click(); } finally { replay = 0; } } catch (e) {} };
+})();
 (function () { const b = document.getElementById('tBook'); if (!b) return;
   b.onclick = () => { const bs = (window.BOOKS || []); if (!bs.length) return;
     const tt = x => (Array.isArray(x) ? x.map(c => c[0]).join('') : String(x)).replace('{N}', S.name || '');

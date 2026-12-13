@@ -213,7 +213,7 @@ function build(level, L, li, pool) {
 
   // 注音故事：ㄅㄆㄇㄈ 各有一本繪本
   const SB = {'ㄅ': ['bo', '爸爸的包子'], 'ㄆ': ['po', '葡萄園'], 'ㄇ': ['mo', '貓和媽媽的帽子'], 'ㄈ': ['fa', '搭飛機找蜂蜜']}[L.focus];
-  if (SB && !adult && level.key === 'k') add({kind: 'story', title: '讀故事', tool: 'hand', mount: (el, st) => { if (st.auto || !window.Reading) return; st.auto = 1; const bk = el.querySelector('.stp-bk'); setTimeout(() => { if (!bk || !bk.isConnected) return; bk.classList.add('opening'); setTimeout(() => { if (bk.isConnected) Reading.openBook(SB[0]); }, 650); }, 500); }, render: () => frame('story', '讀故事', `<div class="stp"><button class="stp-bk" data-act="endStory:${SB[0]}"><img src="art/books/${SB[0]}-cover.webp" alt="" onerror="this.style.display='none'"><b>${SB[1]}</b></button><p>${Z('點一點封面，一起讀這一課的小故事！')}</p></div>`, '點封面開始讀故事')});
+  if (SB && !adult && level.key === 'k') add({kind: 'story', title: '讀故事', tool: 'hand', mount: (el, st) => { if (st.auto || !window.Reading) return; st.auto = 1; const bk = el.querySelector('.stp-bk'); setTimeout(() => { if (!bk || !bk.isConnected) return; bk.classList.add('opening'); setTimeout(() => { if (bk.isConnected) (window.openClassBook || Reading.openBook)(SB[0]); }, 650); }, 500); }, render: () => frame('story', '讀故事', `<div class="stp"><button class="stp-bk" data-act="endStory:${SB[0]}"><img src="art/books/${SB[0]}-cover.webp" alt="" onerror="this.style.display='none'"><b>${SB[1]}</b></button><p>${Z('點一點封面，一起讀這一課的小故事！')}</p></div>`, '點封面開始讀故事')});
   // 11 完成
   add({kind: 'end', tool: 'hand', render: st => `<div class="sl sl-end">${window.Dou ? Dou.svg('cheer', 'end-dou') : '<svg class="end-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>'}
     <h1>${adult ? 'Lesson complete!' : Z('太棒了，完成這一課！')}</h1><p>${adult ? 'Today you learned' : Z('今天學會了')}</p>
@@ -257,7 +257,8 @@ function game2(level, L, li, pool, key, hasImg) {
   const items = W.slice(0, 5).map((w, i) => { const n = w.t.filter(x => x[1]).length; const right = zyOnly(w.t);
     let cand = pool.filter(x => x.t.filter(y => y[1]).length === n && zyOnly(x.t) !== right).map(x => zyOnly(x.t));
     cand = [...new Set(cand)]; if (cand.length < 2) cand = cand.concat(['ㄅㄚˋ ㄅㄚ˙', 'ㄇㄚ ㄇㄚ˙', 'ㄒㄧㄠˇ ㄇㄠ']);
-    return mk(`${pic(w)}<span class="han">${txt(w.t)}</span>`, `<span class="zline">${right}</span>`, shuffle(cand, rng(key + 'z' + i)).slice(0, 2).map(z => `<span class="zline">${z}</span>`), txt(w.t), key + 'zm' + i); });
+    const zvH = z => `<span class="zline zv">${z.split(' ').map(zyHTML).join('')}</span>`;
+    return mk(`${pic(w)}<span class="han">${txt(w.t)}</span>`, zvH(right), shuffle(cand, rng(key + 'z' + i)).slice(0, 2).map(zvH), txt(w.t), key + 'zm' + i); });
   return choose('選注音', '這個詞的注音是哪一個？', items);
   function card(w) { return `${pic(w)}<em>${rb(w.t)}</em>`; }
 }

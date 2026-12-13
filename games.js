@@ -73,7 +73,7 @@
       <div class="go-stage"></div><div class="go-dou">${window.Dou ? Dou.svg('run') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div><div class="go-tip"></div>`;
     document.body.appendChild(o); o.querySelector('.go-x').onclick = close; return o;
   }
-  function close() { clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
+  function close() { try { window.__clsOvEnd && __clsOvEnd(); } catch (e) {} clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
   function say(t) { try { G().speak && G().speak(t); } catch (e) {} }
   let streak = 0;
   function sfx(n, x) { try { G().SFX && G().SFX[n] && G().SFX[n](x); } catch (e) {} }
@@ -99,7 +99,7 @@
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
   }
   function open(id) {
-    data(); const g = GAMES.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
+    data(); const g = GAMES.find(x => x.id === id); if (!g) return; try { window.__clsGame && __clsGame(id); } catch (e) {} clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${window.GICON ? GICON(g.t.k) : g.t.ic}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
     const syms = gsyms(g.g).filter(s => SY[s]); tip(g.t.tip); dou('run');
     (ENG[g.t.k] || ENG.listen)(stg, syms);

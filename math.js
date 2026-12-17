@@ -22,12 +22,16 @@
   const myLv = () => { const m = mget(); return m.lv || guessLv(sname()); };
 
   /* ---------- 圖片素材（和課程同一套插畫） ---------- */
-  const ITEMS = [{n: '蘋果', i: '1f34e', q: '個'}, {n: '草莓', i: '1f353', q: '顆'}, {n: '小鴨', i: '1f986', q: '隻'}, {n: '金魚', i: '1f420', q: '條'}, {n: '星星', i: '2b50', q: '顆'},
-    {n: '氣球', i: '1f388', q: '個'}, {n: '小貓', i: '1f431', q: '隻'}, {n: '花', i: '1f338', q: '朵'}, {n: '香蕉', i: '1f34c', q: '根'}, {n: '足球', i: '26bd', q: '顆'},
-    {n: '烏龜', i: '1f422', q: '隻'}, {n: '小鳥', i: '1f426', q: '隻'}, {n: '橘子', i: '1f34a', q: '顆'}, {n: '蛋糕', i: '1f382', q: '個'}, {n: '小狗', i: '1f436', q: '隻'}];
+  const ITEMS = [{n: '蘋果', i: '1f34e', q: '個', e: 'apple', ep: 'apples'}, {n: '草莓', i: '1f353', q: '顆', e: 'strawberry', ep: 'strawberries'}, {n: '小鴨', i: '1f986', q: '隻', e: 'duck', ep: 'ducks'}, {n: '金魚', i: '1f420', q: '條', e: 'goldfish', ep: 'goldfish'}, {n: '星星', i: '2b50', q: '顆', e: 'star', ep: 'stars'},
+    {n: '氣球', i: '1f388', q: '個', e: 'balloon', ep: 'balloons'}, {n: '小貓', i: '1f431', q: '隻', e: 'cat', ep: 'cats'}, {n: '花', i: '1f338', q: '朵', e: 'flower', ep: 'flowers'}, {n: '香蕉', i: '1f34c', q: '根', e: 'banana', ep: 'bananas'}, {n: '足球', i: '26bd', q: '顆', e: 'soccer ball', ep: 'soccer balls'},
+    {n: '烏龜', i: '1f422', q: '隻', e: 'turtle', ep: 'turtles'}, {n: '小鳥', i: '1f426', q: '隻', e: 'bird', ep: 'birds'}, {n: '橘子', i: '1f34a', q: '顆', e: 'orange', ep: 'oranges'}, {n: '蛋糕', i: '1f382', q: '個', e: 'cake', ep: 'cakes'}, {n: '小狗', i: '1f436', q: '隻', e: 'puppy', ep: 'puppies'}];
+  const en = (it, n) => n === 1 ? it.e : it.ep;
+  /* 中文下面加英文 */
+  const bi = (zh, e) => `${zh}<small class="mz-en">${e}</small>`;
+  const ask = (zh, e, cls) => `<div class="mz-ask${cls ? ' ' + cls : ''}">${bi(zh, e)}</div>`;
   const pics = (it, n, cls) => { let h = '<span class="mz-pics ' + (cls || '') + '">'; for (let k = 0; k < n; k++) h += `<img src="${IMG(it.i)}" alt="" draggable="false"${k && k % 5 === 0 ? ' class="br5"' : ''}>`; return h + '</span>'; };
   const picsX = (it, n, x) => { let h = '<span class="mz-pics">'; for (let k = 0; k < n; k++) h += `<span class="mz-pw${k >= n - x ? ' gone' : ''}"><img src="${IMG(it.i)}" alt="" draggable="false"></span>`; return h + '</span>'; };
-  const NAMES = ['德德', '莓莓', '墨墨', '麻糬'];
+  const NAMES = [['德德', 'Wade'], ['莓莓', 'Evelyn'], ['墨墨', 'Momo'], ['麻糬', 'Evie']];
 
   /* ---------- 小插圖：時鐘、形狀、積木、分數 ---------- */
   function clockSVG(h, m, sz) { sz = sz || 200; let t = ''; for (let i = 1; i <= 12; i++) { const a = (i * 30 - 90) * Math.PI / 180; t += `<text x="${100 + 72 * Math.cos(a)}" y="${100 + 72 * Math.sin(a) + 7}" text-anchor="middle" font-size="19" font-weight="700" fill="#4A4E63" font-family="Fredoka,Arial">${i}</text>`; }
@@ -37,6 +41,7 @@
   const SHAPES = {
     '圓形': c => `<circle cx="50" cy="50" r="38" fill="${c}"/>`, '三角形': c => `<path d="M50 12L90 86H10z" fill="${c}" stroke-linejoin="round"/>`,
     '正方形': c => `<rect x="15" y="15" width="70" height="70" rx="6" fill="${c}"/>`, '長方形': c => `<rect x="6" y="28" width="88" height="46" rx="6" fill="${c}"/>`};
+  const SHAPE_EN = {'圓形': 'circle', '三角形': 'triangle', '正方形': 'square', '長方形': 'rectangle'};
   const SCOL = ['#E8A87C', '#85B79D', '#8DAED6', '#C9A0C9', '#E3C16F'];
   const shapeSVG = (k, c, sz) => `<svg viewBox="0 0 100 100" width="${sz || 96}" height="${sz || 96}">${SHAPES[k](c)}</svg>`;
   function blocksSVG(t, o) { const W = t * 26 + (o ? 18 + Math.ceil(o / 5) * 24 : 0); let s = `<svg class="mz-blk" viewBox="0 0 ${W} 132" width="${Math.min(W * 1.5, 520)}">`;
@@ -60,64 +65,72 @@
   const eq = (a, op, b) => `<span class="mz-eq">${a} ${ops[op]} ${b} ＝ ${box}</span>`;
 
   const GEN = {
-    count(max) { return () => { const it = pick(ITEMS), n = ri(1, max); return C(`<div class="mz-ask">有幾${it.q}${it.n}？</div>${pics(it, n)}`, `有幾${it.q}${it.n}？`, n, nearby(n, 1, max, 3)); }; },
-    findGroup(max) { return () => { const it = pick(ITEMS), n = ri(1, max); const ch = nearby(n, 1, max, 3); return C(`<div class="mz-ask">哪一盒有 <b class="mz-n">${n}</b> ${it.q}${it.n}？</div>`, `哪一盒有${n}${it.q}${it.n}？`, n, ch, ch.map(x => pics(it, x, 'sm'))); }; },
+    count(max) { return () => { const it = pick(ITEMS), n = ri(1, max); return C(`${ask(`有幾${it.q}${it.n}？`, `How many ${it.ep}?`)}${pics(it, n)}`, `有幾${it.q}${it.n}？`, n, nearby(n, 1, max, 3)); }; },
+    findGroup(max) { return () => { const it = pick(ITEMS), n = ri(1, max); const ch = nearby(n, 1, max, 3); return C(ask(`哪一盒有 <b class="mz-n">${n}</b> ${it.q}${it.n}？`, `Which box has ${n} ${en(it, n)}?`), `哪一盒有${n}${it.q}${it.n}？`, n, ch, ch.map(x => pics(it, x, 'sm'))); }; },
     more() { return () => { const it = pick(ITEMS); let a = ri(1, 7), b = ri(1, 7); while (a === b) b = ri(1, 7); const big = a > b ? 'L' : 'R'; const less = Math.random() < .35;
-      return C(`<div class="mz-ask">哪一邊比較${less ? '少' : '多'}？</div>`, `哪一邊的${it.n}比較${less ? '少' : '多'}？`, less ? (big === 'L' ? 'R' : 'L') : big, ['L', 'R'], [pics(it, a, 'sm'), pics(it, b, 'sm')]); }; },
+      return C(ask(`哪一邊比較${less ? '少' : '多'}？`, `Which side has ${less ? 'fewer' : 'more'}?`), `哪一邊的${it.n}比較${less ? '少' : '多'}？`, less ? (big === 'L' ? 'R' : 'L') : big, ['L', 'R'], [pics(it, a, 'sm'), pics(it, b, 'sm')]); }; },
     shape() { return () => { const ks = Object.keys(SHAPES), k = pick(ks), ch = shuffle(ks).slice(0, 3); if (!ch.includes(k)) ch[ri(0, 2)] = k; const cs = shuffle(SCOL);
-      return C(`<div class="mz-ask">哪一個是<b>${k}</b>？</div>`, `哪一個是${k}？`, k, ch, ch.map((x, i) => shapeSVG(x, cs[i]))); }; },
+      return C(ask(`哪一個是<b>${k}</b>？`, `Which one is the <b>${SHAPE_EN[k]}</b>?`), `哪一個是${k}？`, k, ch, ch.map((x, i) => shapeSVG(x, cs[i]))); }; },
     next(max) { return () => { const s = ri(1, max - 3), miss = ri(0, 3); const seq = [s, s + 1, s + 2, s + 3]; const a = seq[miss];
-      return C(`<div class="mz-ask">少了哪一個數字？</div><div class="mz-seq">${seq.map((x, i) => i === miss ? '<b class="mz-q">?</b>' : `<span>${x}</span>`).join('')}</div>`, '少了哪一個數字？', a, nearby(a, 1, max, 3)); }; },
-    addPic(max) { return () => { const it = pick(ITEMS), a = ri(1, max - 1), b = ri(1, max - a); return C(`<div class="mz-ask">${a} ${it.q}${it.n}，又來了 ${b} ${it.q}，一共幾${it.q}？</div><div class="mz-row">${pics(it, a, 'sm')}<span class="mz-op">＋</span>${pics(it, b, 'sm')}</div><div class="mz-eqs">${a} ＋ ${b} ＝ ？</div>`, `${a}${it.q}${it.n}，又來了${b}${it.q}，一共幾${it.q}？`, a + b, nearby(a + b, 1, max, 3)); }; },
-    subPic(max) { return () => { const it = pick(ITEMS), a = ri(2, max), b = ri(1, a - 1); return C(`<div class="mz-ask">有 ${a} ${it.q}${it.n}，拿走 ${b} ${it.q}，還剩幾${it.q}？</div>${picsX(it, a, b)}<div class="mz-eqs">${a} － ${b} ＝ ？</div>`, `有${a}${it.q}${it.n}，拿走${b}${it.q}，還剩幾${it.q}？`, a - b, nearby(a - b, 0, max, 3)); }; },
-    make10() { return () => { const a = ri(1, 9); return C(`<div class="mz-ask">${a} 和幾合起來是 10？</div>${frame10(a)}<div class="mz-eqs">${a} ＋ ？ ＝ 10</div>`, `${a}和幾合起來是十？`, 10 - a, nearby(10 - a, 1, 9, 3)); }; },
+      return C(`${ask('少了哪一個數字？', 'Which number is missing?')}<div class="mz-seq">${seq.map((x, i) => i === miss ? '<b class="mz-q">?</b>' : `<span>${x}</span>`).join('')}</div>`, '少了哪一個數字？', a, nearby(a, 1, max, 3)); }; },
+    addPic(max) { return () => { const it = pick(ITEMS), a = ri(1, max - 1), b = ri(1, max - a); return C(`${ask(`${a} ${it.q}${it.n}，又來了 ${b} ${it.q}，一共幾${it.q}？`, `${a} ${en(it, a)}, and ${b} more come. How many in all?`)}<div class="mz-row">${pics(it, a, 'sm')}<span class="mz-op">＋</span>${pics(it, b, 'sm')}</div><div class="mz-eqs">${a} ＋ ${b} ＝ ？</div>`, `${a}${it.q}${it.n}，又來了${b}${it.q}，一共幾${it.q}？`, a + b, nearby(a + b, 1, max, 3)); }; },
+    subPic(max) { return () => { const it = pick(ITEMS), a = ri(2, max), b = ri(1, a - 1); return C(`${ask(`有 ${a} ${it.q}${it.n}，拿走 ${b} ${it.q}，還剩幾${it.q}？`, `There are ${a} ${en(it, a)}. Take away ${b}. How many are left?`)}${picsX(it, a, b)}<div class="mz-eqs">${a} － ${b} ＝ ？</div>`, `有${a}${it.q}${it.n}，拿走${b}${it.q}，還剩幾${it.q}？`, a - b, nearby(a - b, 0, max, 3)); }; },
+    make10() { return () => { const a = ri(1, 9); return C(`${ask(`${a} 和幾合起來是 10？`, `${a} and what make 10?`)}${frame10(a)}<div class="mz-eqs">${a} ＋ ？ ＝ 10</div>`, `${a}和幾合起來是十？`, 10 - a, nearby(10 - a, 1, 9, 3)); }; },
     bigger(max) { return () => { let a = ri(1, max), b = ri(1, max); while (a === b) b = ri(1, max); const sm = Math.random() < .3;
-      return C(`<div class="mz-ask">哪個數字比較${sm ? '小' : '大'}？</div>`, `哪個數字比較${sm ? '小' : '大'}？`, sm ? Math.min(a, b) : Math.max(a, b), [a, b], [a, b].map(x => `<b class="mz-big">${x}</b>`)); }; },
+      return C(ask(`哪個數字比較${sm ? '小' : '大'}？`, `Which number is ${sm ? 'smaller' : 'bigger'}?`), `哪個數字比較${sm ? '小' : '大'}？`, sm ? Math.min(a, b) : Math.max(a, b), [a, b], [a, b].map(x => `<b class="mz-big">${x}</b>`)); }; },
     add20c() { return () => { let a = ri(2, 9), b = ri(2, 9); while (a + b < 11) { a = ri(2, 9); b = ri(2, 9); } return H(eq(a, '+', b), a + b, `${a}加${b}`); }; },
     sub20b() { return () => { const b = ri(2, 9), a = ri(11, b + 9); return H(eq(a, '-', b), a - b, `${a}減${b}`); }; },
-    pv() { return () => { const t = ri(1, 9), o = ri(0, 9); return Math.random() < .5 ? H(`<div class="mz-ask">${t} 個十和 ${o} 個一是多少？</div>${blocksSVG(t, o)}<span class="mz-eq">${box}</span>`, t * 10 + o, `${t}個十和${o}個一是多少？`)
-      : H(`<div class="mz-ask">${t * 10 + o} 裡面有幾個十？</div><span class="mz-eq">${t * 10 + o} ＝ ${box} 個十 和 ${o} 個一</span>`, t, `${t * 10 + o}裡面有幾個十？`); }; },
+    pv() { return () => { const t = ri(1, 9), o = ri(0, 9); return Math.random() < .5 ? H(`${ask(`${t} 個十和 ${o} 個一是多少？`, `${t} ten${t > 1 ? 's' : ''} and ${o} one${o === 1 ? '' : 's'} make what number?`)}${blocksSVG(t, o)}<span class="mz-eq">${box}</span>`, t * 10 + o, `${t}個十和${o}個一是多少？`)
+      : H(`${ask(`${t * 10 + o} 裡面有幾個十？`, `How many tens are in ${t * 10 + o}?`)}<span class="mz-eq">${t * 10 + o} ＝ ${box} ${bi('個十', 'tens')} ${bi('和', 'and')} ${o} ${bi('個一', 'ones')}</span>`, t, `${t * 10 + o}裡面有幾個十？`); }; },
     add100() { return () => { const k = ri(0, 2); let a, b;
       if (k === 0) { a = ri(1, 8) * 10; b = ri(1, 9 - a / 10) * 10; } else if (k === 1) { a = ri(1, 9) * 10 + ri(0, 8); b = ri(1, 9 - (a % 10)); } else { a = ri(1, 8) * 10 + ri(0, 9); b = ri(1, 9 - Math.floor(a / 10)) * 10; }
       return Math.random() < .5 ? H(eq(a, '+', b), a + b, `${a}加${b}`) : H(eq(a + b, '-', b), a, `${a + b}減${b}`); }; },
     a10() { return () => { const a = ri(1, 9), b = ri(1, 10 - a); return H(eq(a, '+', b), a + b, `${a}加${b}`); }; },
     s10() { return () => { const a = ri(2, 10), b = ri(1, a); return H(eq(a, '-', b), a - b, `${a}減${b}`); }; },
     cmp(max) { return () => { let a = ri(1, max), b = Math.random() < .15 ? a : ri(1, max); const r = a > b ? '>' : a < b ? '<' : '=';
-      return C(`<div class="mz-ask">圈圈裡要填什麼？</div><div class="mz-eq">${a} <b class="mz-q o">?</b> ${b}</div>`, `${a}和${b}，哪個大？`, r, ['>', '<', '='], ['＞', '＜', '＝'].map(x => `<b class="mz-big">${x}</b>`)); }; },
+      return C(`${ask('圈圈裡要填什麼？', 'What goes in the circle?')}<div class="mz-eq">${a} <b class="mz-q o">?</b> ${b}</div>`, `${a}和${b}，哪個大？`, r, ['>', '<', '='], ['＞', '＜', '＝'].map(x => `<b class="mz-big">${x}</b>`)); }; },
     clock(step) { return () => { const h = ri(1, 12), m = step === 30 ? pick([0, 30]) : ri(0, 11) * 5; const lab = (h, m) => m === 0 ? `${h} 點` : m === 30 && step === 30 ? `${h} 點半` : `${h} 點 ${m} 分`;
       const H12 = x => ((x - 1 + 12) % 12) + 1; const cand = step === 30 ? [[h, 30 - m], [H12(h + 1), m], [H12(h - 1), m], [H12(h + 1), 30 - m]] : [[h, (m + 30) % 60], [H12(h + 1), m], [H12(h - 1), m], [m / 5 || 12, h * 5 % 60], [h, (m + 5) % 60]];
       const opts = [lab(h, m)]; shuffle(cand).forEach(([a, b]) => { const l = lab(a, b); if (opts.length < 3 && !opts.includes(l)) opts.push(l); });
-      return C(`<div class="mz-ask">時鐘上是幾點？</div>${clockSVG(h, m)}`, '時鐘上是幾點？', lab(h, m), shuffle(opts)); }; },
+      const enT = l => { const m = l.match(/(\d+) 點(半| (\d+) 分)?/); const hh = m[1], mm = m[2] === '半' ? 30 : m[3] ? +m[3] : 0; return hh + ':' + String(mm).padStart(2, '0'); }; const so = shuffle(opts);
+      return C(`${ask('時鐘上是幾點？', 'What time is it?')}${clockSVG(h, m)}`, '時鐘上是幾點？', lab(h, m), so, so.map(l => `<b class="mz-clk">${bi(l, enT(l))}</b>`)); }; },
     vadd(da, db, carryOnly) { return () => { let a, b, g = 0; do { a = ri(10 ** (da - 1), 10 ** da - 1); b = ri(10 ** (db - 1), 10 ** db - 1); g++; } while (g < 99 && carryOnly && !String(a).split('').reverse().some((d, i) => +d + (+String(b).split('').reverse()[i] || 0) >= 10)); return V(a, b, '+'); }; },
     vsub(da, db, borrowOnly) { return () => { let a, b, g = 0; do { a = ri(10 ** (da - 1) + 1, 10 ** da - 1); b = ri(10 ** (db - 1), Math.min(a - 1, 10 ** db - 1)); g++; } while (g < 99 && (b < 1 || (borrowOnly && !String(a).split('').reverse().some((d, i) => +d < (+String(b).split('').reverse()[i] || 0))))); return V(a, b, '-'); }; },
     vmul(da) { return () => V(ri(10 ** (da - 1) + 1, 10 ** da - 1), ri(2, 9), '×'); },
     times(set) { return () => { const a = pick(set), b = ri(1, 9); return Math.random() < .5 ? H(eq(a, '×', b), a * b, `${a}乘${b}`) : H(eq(b, '×', a), a * b, `${b}乘${a}`); }; },
     timesMiss(set) { return () => { const a = pick(set), b = ri(2, 9); return H(`<span class="mz-eq">${a} × ${box} ＝ ${a * b}</span>`, b, `${a}乘多少等於${a * b}？`); }; },
     mulPic() { return () => { const it = pick(ITEMS), g = ri(2, 5), e = ri(2, 5); let grp = ''; for (let i = 0; i < g; i++) grp += `<span class="mz-plate">${pics(it, e, 'xs')}</span>`;
-      return H(`<div class="mz-ask">${g} 盤，每盤 ${e} ${it.q}${it.n}，一共幾${it.q}？</div><div class="mz-row wrap">${grp}</div><span class="mz-eq">${e} × ${g} ＝ ${box}</span>`, e * g, `${g}盤，每盤${e}${it.q}${it.n}，一共幾${it.q}？`); }; },
+      return H(`${ask(`${g} 盤，每盤 ${e} ${it.q}${it.n}，一共幾${it.q}？`, `${g} plates with ${e} ${en(it, e)} on each plate. How many in all?`)}<div class="mz-row wrap">${grp}</div><span class="mz-eq">${e} × ${g} ＝ ${box}</span>`, e * g, `${g}盤，每盤${e}${it.q}${it.n}，一共幾${it.q}？`); }; },
     miss(max) { return () => { const a = ri(2, max - 2), b = ri(1, max - a); return Math.random() < .5 ? H(`<span class="mz-eq">${a} ＋ ${box} ＝ ${a + b}</span>`, b, `${a}加多少等於${a + b}？`) : H(`<span class="mz-eq">${box} － ${b} ＝ ${a}</span>`, a + b, `多少減${b}等於${a}？`); }; },
-    word(kind) { return () => { const [A, B] = shuffle(NAMES); let a, b, t, r;
+    word(kind) { return () => { const [[A, Ae], [B, Be]] = shuffle(NAMES); let a, b, t, te, r;
       if (kind === 'as') { const k = ri(0, 3); a = ri(25, 89); b = ri(11, k % 2 ? a - 5 : 99 - a);
-        t = [`${A}有 ${a} 張貼紙，${B}又送他 ${b} 張，${A}現在有幾張？`, `${A}有 ${a} 顆彈珠，送給${B} ${b} 顆，還剩幾顆？`, `${A}跳繩跳了 ${a} 下，${B}比${A}多跳 ${b} 下，${B}跳了幾下？`, `書架上有 ${a} 本書，借走了 ${b} 本，還有幾本？`][k]; r = k % 2 ? a - b : a + b; }
-      else if (kind === 'm') { const k = ri(0, 2); a = ri(2, 9); b = ri(2, 9); t = [`一盒有 ${a} 枝鉛筆，${b} 盒一共有幾枝？`, `一張貼紙 ${a} 元，${A}買了 ${b} 張，要付幾元？`, `每輛腳踏車有 2 個輪子，${b} 輛有幾個輪子？`][k]; r = k === 2 ? 2 * b : a * b; }
-      else { const k = ri(0, 1); b = ri(2, 9); r = ri(2, 9); a = b * r; t = [`${a} 顆糖果平分給 ${b} 個小朋友，每人幾顆？`, `${a} 個餅乾，每盒裝 ${b} 個，可以裝幾盒？`][k]; }
-      return H(`<div class="mz-ask mz-wp">${t}</div><span class="mz-eq">答：${box}</span>`, r, t); }; },
+        t = [`${A}有 ${a} 張貼紙，${B}又送他 ${b} 張，${A}現在有幾張？`, `${A}有 ${a} 顆彈珠，送給${B} ${b} 顆，還剩幾顆？`, `${A}跳繩跳了 ${a} 下，${B}比${A}多跳 ${b} 下，${B}跳了幾下？`, `書架上有 ${a} 本書，借走了 ${b} 本，還有幾本？`][k];
+        te = [`${Ae} has ${a} stickers. ${Be} gives ${Ae} ${b} more. How many stickers does ${Ae} have now?`, `${Ae} has ${a} marbles and gives ${Be} ${b} of them. How many marbles are left?`, `${Ae} jumped rope ${a} times. ${Be} jumped ${b} more times than ${Ae}. How many times did ${Be} jump?`, `There are ${a} books on the shelf. ${b} books are borrowed. How many books are still there?`][k]; r = k % 2 ? a - b : a + b; }
+      else if (kind === 'm') { const k = ri(0, 2); a = ri(2, 9); b = ri(2, 9); t = [`一盒有 ${a} 枝鉛筆，${b} 盒一共有幾枝？`, `一張貼紙 ${a} 元，${A}買了 ${b} 張，要付幾元？`, `每輛腳踏車有 2 個輪子，${b} 輛有幾個輪子？`][k];
+        te = [`One box has ${a} pencils. How many pencils are in ${b} boxes?`, `One sticker costs ${a} dollars. ${Ae} buys ${b} stickers. How many dollars does ${Ae} pay?`, `A bike has 2 wheels. How many wheels do ${b} bikes have?`][k]; r = k === 2 ? 2 * b : a * b; }
+      else { const k = ri(0, 1); b = ri(2, 9); r = ri(2, 9); a = b * r; t = [`${a} 顆糖果平分給 ${b} 個小朋友，每人幾顆？`, `${a} 個餅乾，每盒裝 ${b} 個，可以裝幾盒？`][k];
+        te = [`${a} candies are shared equally among ${b} kids. How many candies does each kid get?`, `There are ${a} cookies. Each box holds ${b} cookies. How many boxes can be filled?`][k]; }
+      return H(`${ask(t, te, 'mz-wp')}<span class="mz-eq">${bi('答：', 'Answer:')}${box}</span>`, r, t); }; },
     div() { return () => { const b = ri(2, 9), r = ri(1, 9); return H(eq(b * r, '÷', b), r, `${b * r}除以${b}`); }; },
-    divR() { return () => { const b = ri(2, 9), q = ri(1, 9), m = ri(1, b - 1), a = b * q + m; return H(`<span class="mz-eq">${a} ÷ ${b} ＝ <b class="mz-box" data-f="0"></b> 餘 <b class="mz-box" data-f="1"></b></span>`, `${q},${m}`, `${a}除以${b}，商多少，餘多少？`, {two: 1}); }; },
+    divR() { return () => { const b = ri(2, 9), q = ri(1, 9), m = ri(1, b - 1), a = b * q + m; return H(`<span class="mz-eq">${a} ÷ ${b} ＝ <b class="mz-box" data-f="0"></b> ${bi('餘', 'R')} <b class="mz-box" data-f="1"></b></span>`, `${q},${m}`, `${a}除以${b}，商多少，餘多少？`, {two: 1}); }; },
     frac() { return () => { const n = pick([2, 3, 4, 5, 6, 8]), k = ri(1, n - 1); const cand = [`${n - k}/${n}`, `${k}/${n + 1}`, `${k}/${n - 1}`, `${Math.min(n - 1, k + 1)}/${n}`, `${Math.max(1, k - 1)}/${n}`, `${n}/${k}`];
       const ch = [`${k}/${n}`]; shuffle(cand).forEach(c => { const [x, y] = c.split('/').map(Number); if (ch.length < 3 && !ch.includes(c) && y >= 2 && x >= 1) ch.push(c); });
-      const sh = shuffle(ch); return C(`<div class="mz-ask">塗顏色的部分是幾分之幾？</div>${pieSVG(n, k)}`, '塗顏色的部分是幾分之幾？', `${k}/${n}`, sh, sh.map(x => fracH(...x.split('/')))); }; },
-    fcmp() { return () => { const n = pick([4, 5, 6, 8, 10]); let a = ri(1, n - 1), b = ri(1, n - 1); while (a === b) b = ri(1, n - 1); return C(`<div class="mz-ask">哪一個比較大？</div>`, '哪一個分數比較大？', `${Math.max(a, b)}/${n}`, [`${a}/${n}`, `${b}/${n}`], [fracH(a, n), fracH(b, n)]); }; }
+      const sh = shuffle(ch); return C(`${ask('塗顏色的部分是幾分之幾？', 'What fraction is colored?')}${pieSVG(n, k)}`, '塗顏色的部分是幾分之幾？', `${k}/${n}`, sh, sh.map(x => fracH(...x.split('/')))); }; },
+    fcmp() { return () => { const n = pick([4, 5, 6, 8, 10]); let a = ri(1, n - 1), b = ri(1, n - 1); while (a === b) b = ri(1, n - 1); return C(ask('哪一個比較大？', 'Which one is bigger?'), '哪一個分數比較大？', `${Math.max(a, b)}/${n}`, [`${a}/${n}`, `${b}/${n}`], [fracH(a, n), fracH(b, n)]); }; }
   };
 
   /* ---------- 各級主題（依臺灣國小數學進度安排） ---------- */
   const LV = [
-    {k: 'k4', name: '中班', c: '#D99A73', t: [['c5', '數一數 1–5', '1·2·3', GEN.count(5)], ['f5', '找一找', '●●', GEN.findGroup(5)], ['more', '哪邊比較多', '多少', GEN.more()], ['shape', '認識形狀', '△□', GEN.shape()], ['c10', '數一數 1–10', '10', GEN.count(10)], ['next5', '少了哪個數', '1 _ 3', GEN.next(10)]]},
-    {k: 'k5', name: '大班', c: '#7EAE8E', t: [['c10', '數一數 1–10', '10', GEN.count(10)], ['c20', '數一數 1–20', '20', GEN.count(20)], ['next', '數字排隊', '5 _ 7', GEN.next(20)], ['big', '哪個比較大', '7 > 3', GEN.bigger(20)], ['ap', '合起來', '2＋1', GEN.addPic(5)], ['sp', '拿走了', '3－1', GEN.subPic(5)], ['ap10', '合起來（10 以內）', '4＋5', GEN.addPic(10)], ['m10', '湊成 10', '7＋3', GEN.make10()]]},
-    {k: 'g1', name: '一年級', c: '#7C9FCB', t: [['a10', '10 以內的加法', '3＋4', GEN.a10()], ['s10', '10 以內的減法', '9－5', GEN.s10()], ['a20', '進位加法', '8＋5', GEN.add20c()], ['s20', '退位減法', '13－6', GEN.sub20b()], ['pv', '幾個十幾個一', '十 一', GEN.pv()], ['a100', '100 以內加減', '40＋30', GEN.add100()], ['cmp', '比大小', '＞＜', GEN.cmp(100)], ['clk', '認識時鐘', '3:30', GEN.clock(30)], ['miss1', '填填看', '4＋□', GEN.miss(20)]]},
-    {k: 'g2', name: '二年級', c: '#A28CC4', t: [['va', '直式加法（進位）', '直式＋', GEN.vadd(2, 2, true)], ['vs', '直式減法（退位）', '直式－', GEN.vsub(2, 2, true)], ['wp', '加減應用題', '應用題', GEN.word('as')], ['x2548', '乘法 2、5、4、8', '×2 ×5', GEN.times([2, 5, 4, 8])], ['x3697', '乘法 3、6、9、7', '×3 ×6', GEN.times([3, 6, 9, 7])], ['mp', '看圖學乘法', '3×4', GEN.mulPic()], ['x99', '九九乘法大挑戰', '9×9', GEN.times([2, 3, 4, 5, 6, 7, 8, 9])], ['xm', '乘法填空', '6×□', GEN.timesMiss([2, 3, 4, 5, 6, 7, 8, 9])], ['va3', '三位數加法', '百＋', GEN.vadd(3, 3, true)], ['vs3', '三位數減法', '百－', GEN.vsub(3, 3, true)], ['clk5', '幾點幾分', '8:25', GEN.clock(5)], ['wm', '乘法應用題', '應用題', GEN.word('m')]]},
-    {k: 'g3', name: '三年級', c: '#C98C9B', t: [['vm', '二位數×一位數', '直式×', GEN.vmul(2)], ['vm3', '三位數×一位數', '百×', GEN.vmul(3)], ['d', '除法', '24÷6', GEN.div()], ['dr', '有餘數的除法', '餘數', GEN.divR()], ['va4', '四位數加法', '千＋', GEN.vadd(4, 4, true)], ['vs4', '四位數減法', '千－', GEN.vsub(4, 4, true)], ['fr', '認識分數', '¼', GEN.frac()], ['fc', '分數比大小', '⅖ ⅗', GEN.fcmp()], ['wd', '除法應用題', '應用題', GEN.word('d')]]}];
-  const TOP = {}; LV.forEach(l => l.t.forEach(t => { TOP[l.k + '-' + t[0]] = {id: l.k + '-' + t[0], lv: l, name: t[1], ic: t[2], gen: t[3]}; }));
+    {k: 'k4', e: 'Pre-K', name: '中班', c: '#D99A73', t: [['c5', '數一數 1–5', '1·2·3', GEN.count(5)], ['f5', '找一找', '●●', GEN.findGroup(5)], ['more', '哪邊比較多', '多少', GEN.more()], ['shape', '認識形狀', '△□', GEN.shape()], ['c10', '數一數 1–10', '10', GEN.count(10)], ['next5', '少了哪個數', '1 _ 3', GEN.next(10)]]},
+    {k: 'k5', e: 'Kindergarten', name: '大班', c: '#7EAE8E', t: [['c10', '數一數 1–10', '10', GEN.count(10)], ['c20', '數一數 1–20', '20', GEN.count(20)], ['next', '數字排隊', '5 _ 7', GEN.next(20)], ['big', '哪個比較大', '7 > 3', GEN.bigger(20)], ['ap', '合起來', '2＋1', GEN.addPic(5)], ['sp', '拿走了', '3－1', GEN.subPic(5)], ['ap10', '合起來（10 以內）', '4＋5', GEN.addPic(10)], ['m10', '湊成 10', '7＋3', GEN.make10()]]},
+    {k: 'g1', e: 'Grade 1', name: '一年級', c: '#7C9FCB', t: [['a10', '10 以內的加法', '3＋4', GEN.a10()], ['s10', '10 以內的減法', '9－5', GEN.s10()], ['a20', '進位加法', '8＋5', GEN.add20c()], ['s20', '退位減法', '13－6', GEN.sub20b()], ['pv', '幾個十幾個一', '十 一', GEN.pv()], ['a100', '100 以內加減', '40＋30', GEN.add100()], ['cmp', '比大小', '＞＜', GEN.cmp(100)], ['clk', '認識時鐘', '3:30', GEN.clock(30)], ['miss1', '填填看', '4＋□', GEN.miss(20)]]},
+    {k: 'g2', e: 'Grade 2', name: '二年級', c: '#A28CC4', t: [['va', '直式加法（進位）', '直式＋', GEN.vadd(2, 2, true)], ['vs', '直式減法（退位）', '直式－', GEN.vsub(2, 2, true)], ['wp', '加減應用題', '應用題', GEN.word('as')], ['x2548', '乘法 2、5、4、8', '×2 ×5', GEN.times([2, 5, 4, 8])], ['x3697', '乘法 3、6、9、7', '×3 ×6', GEN.times([3, 6, 9, 7])], ['mp', '看圖學乘法', '3×4', GEN.mulPic()], ['x99', '九九乘法大挑戰', '9×9', GEN.times([2, 3, 4, 5, 6, 7, 8, 9])], ['xm', '乘法填空', '6×□', GEN.timesMiss([2, 3, 4, 5, 6, 7, 8, 9])], ['va3', '三位數加法', '百＋', GEN.vadd(3, 3, true)], ['vs3', '三位數減法', '百－', GEN.vsub(3, 3, true)], ['clk5', '幾點幾分', '8:25', GEN.clock(5)], ['wm', '乘法應用題', '應用題', GEN.word('m')]]},
+    {k: 'g3', e: 'Grade 3', name: '三年級', c: '#C98C9B', t: [['vm', '二位數×一位數', '直式×', GEN.vmul(2)], ['vm3', '三位數×一位數', '百×', GEN.vmul(3)], ['d', '除法', '24÷6', GEN.div()], ['dr', '有餘數的除法', '餘數', GEN.divR()], ['va4', '四位數加法', '千＋', GEN.vadd(4, 4, true)], ['vs4', '四位數減法', '千－', GEN.vsub(4, 4, true)], ['fr', '認識分數', '¼', GEN.frac()], ['fc', '分數比大小', '⅖ ⅗', GEN.fcmp()], ['wd', '除法應用題', '應用題', GEN.word('d')]]}];
+  const TE = {c5: 'Count 1–5', f5: 'Find the group', more: 'Which has more?', shape: 'Shapes', c10: 'Count 1–10', next5: 'Missing number', c20: 'Count 1–20', next: 'Number order', big: 'Which is bigger?', ap: 'Put together', sp: 'Take away', ap10: 'Put together (to 10)', m10: 'Make 10',
+    a10: 'Adding within 10', s10: 'Subtracting within 10', a20: 'Adding with regrouping', s20: 'Subtracting with regrouping', pv: 'Tens and ones', a100: 'Add & subtract to 100', cmp: 'Compare numbers', clk: 'Telling time', miss1: 'Fill in the blank',
+    va: 'Column addition (carrying)', vs: 'Column subtraction (borrowing)', wp: 'Word problems (+ −)', x2548: 'Times tables 2, 5, 4, 8', x3697: 'Times tables 3, 6, 9, 7', mp: 'Picture multiplication', x99: 'Times tables challenge', xm: 'Multiplication fill-in', va3: '3-digit addition', vs3: '3-digit subtraction', clk5: 'Time to 5 minutes', wm: 'Word problems (×)',
+    vm: '2-digit × 1-digit', vm3: '3-digit × 1-digit', d: 'Division', dr: 'Division with remainders', va4: '4-digit addition', vs4: '4-digit subtraction', fr: 'Fractions', fc: 'Compare fractions', wd: 'Word problems (÷)'};
+  const TOP = {}; LV.forEach(l => l.t.forEach(t => { TOP[l.k + '-' + t[0]] = {id: l.k + '-' + t[0], lv: l, name: t[1], en: TE[t[0]] || '', ic: t[2], gen: t[3]}; }));
   const lvOf = k => LV.find(l => l.k === k) || LV[1];
   const little = lk => lk === 'k4' || lk === 'k5';
 
@@ -126,18 +139,18 @@
   function renderHub(box) {
     if (!box) return; const m = mget(); const lk = hubLv || myLv(); const L = lvOf(lk); const st = m.stars;
     const tops = L.t.map(t => TOP[L.k + '-' + t[0]]); const nx = tops.find(t => (st[t.id] || 0) < 3) || tops[0];
-    const card = t => { const s = st[t.id] || 0; return `<button class="mz-card ${s ? 'done' : ''}" data-t="${t.id}" style="--c:${L.c}"><span class="mz-ic">${esc(t.ic)}</span><b>${esc(t.name)}</b><small>${'★'.repeat(s)}<i>${'☆'.repeat(3 - s)}</i></small></button>`; };
+    const card = t => { const s = st[t.id] || 0; return `<button class="mz-card ${s ? 'done' : ''}" data-t="${t.id}" style="--c:${L.c}"><span class="mz-ic">${esc(t.ic)}</span><b>${bi(esc(t.name), esc(t.en))}</b><small>${'★'.repeat(s)}<i>${'☆'.repeat(3 - s)}</i></small></button>`; };
     const recent = m.log.slice(-6).reverse();
     box.innerHTML = `<div class="mz-hub" style="--c:${L.c}">
-      <div class="mz-lvls">${LV.map(l => `<button class="mz-lv ${l.k === lk ? 'on' : ''}" data-lv="${l.k}" style="--c:${l.c}">${l.name}${l.k === myLv() ? '<i>我的</i>' : ''}</button>`).join('')}</div>
-      <div class="mz-acts"><button class="mz-go" data-t="${nx.id}"><small>今天的練習</small><b>${esc(nx.name)}</b><span>開始 10 題 ▶</span></button>
-        <button class="mz-pk" data-pk="1"><span class="mz-pkdou">${window.Dou ? Dou.svg('run') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}</span><b>和豆豆比賽</b><small>誰先答對 10 題？</small></button>
-        <button class="mz-pr" data-print="1"><svg class="ico"><use href="#i-pencil"/></svg><b>列印練習單</b><small>A4・附答案</small></button></div>
+      <div class="mz-lvls">${LV.map(l => `<button class="mz-lv ${l.k === lk ? 'on' : ''}" data-lv="${l.k}" style="--c:${l.c}">${bi(l.name, l.e)}${l.k === myLv() ? '<i>我的 Mine</i>' : ''}</button>`).join('')}</div>
+      <div class="mz-acts"><button class="mz-go" data-t="${nx.id}"><small>今天的練習 · Today's practice</small><b>${bi(esc(nx.name), esc(nx.en))}</b><span>開始 10 題 Start ▶</span></button>
+        <button class="mz-pk" data-pk="1"><span class="mz-pkdou">${window.Dou ? Dou.svg('run') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}</span><b>${bi('和豆豆比賽', 'Race Dou Dou')}</b><small>${bi('誰先答對 10 題？', 'Who gets 10 right first?')}</small></button>
+        <button class="mz-pr" data-print="1"><svg class="ico"><use href="#i-pencil"/></svg><b>${bi('列印練習單', 'Print a worksheet')}</b><small>${bi('A4・附答案', 'A4 · answer key')}</small></button></div>
       <div class="mz-grid">${tops.map(card).join('')}</div>
-      ${recent.length ? `<div class="mz-recent"><h4>最近的練習</h4>${recent.map(r => { const T = TOP[r.id]; return `<div><span>${esc(r.d || '')}</span><b>${esc(T ? T.lv.name + '・' + T.name : r.id)}</b><em>${r.pk ? (r.win ? '贏了豆豆' : '和豆豆比賽') : `答對 ${r.ok}/${r.n}`}</em><i>${'★'.repeat(r.s || 0)}</i></div>`; }).join('')}</div>` : ''}
+      ${recent.length ? `<div class="mz-recent"><h4>${bi('最近的練習', 'Recent practice')}</h4>${recent.map(r => { const T = TOP[r.id]; return `<div><span>${esc(r.d || '')}</span><b>${T ? bi(esc(T.lv.name + '・' + T.name), esc(T.lv.e + ' · ' + T.en)) : esc(r.id)}</b><em>${r.pk ? (r.win ? bi('贏了豆豆', 'Beat Dou Dou') : bi('和豆豆比賽', 'Raced Dou Dou')) : bi(`答對 ${r.ok}/${r.n}`, `${r.ok}/${r.n} correct`)}</em><i>${'★'.repeat(r.s || 0)}</i></div>`; }).join('')}</div>` : ''}
       </div>`;
     box.onclick = e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.lv) { hubLv = b.dataset.lv; if (b.dataset.lv !== myLv() && confirm(`要把「${lvOf(b.dataset.lv).name}」設成${sname() || '我'}的數學程度嗎？\n（按「取消」只是先看看）`)) { const mm = mget(); mm.lv = b.dataset.lv; mset(mm); } renderHub(box); return; }
+      if (b.dataset.lv) { hubLv = b.dataset.lv; if (b.dataset.lv !== myLv() && confirm(`要把「${lvOf(b.dataset.lv).name}」設成${sname() || '我'}的數學程度嗎？\nSet ${lvOf(b.dataset.lv).e} as ${sname() || 'my'} math level?\n\n（按「取消」只是先看看 / Cancel = just looking）`)) { const mm = mget(); mm.lv = b.dataset.lv; mset(mm); } renderHub(box); return; }
       if (b.dataset.t) return open(b.dataset.t); if (b.dataset.pk) return openPK(lk); if (b.dataset.print) return printPanel(lk); };
   }
 
@@ -150,11 +163,11 @@
     document.body.appendChild(o); o.querySelector('.mo-x').onclick = close; o.querySelector('.mo-say').onclick = () => S && S.q && say(S.q.say || ''); return o; }
   function close() { clearT(); S = null; document.removeEventListener('keydown', onKey); const o = $('#mathOv'); if (o) o.classList.remove('on'); document.documentElement.classList.remove('mz-lock'); try { speechSynthesis.cancel(); } catch (e) {} renderHub($('#mzBox')); }
   function dou(k) { const d = $('#mathOv .mo-dou'); if (d && window.Dou) Dou.play(d, k, k === 'cheer' ? 0 : 1300); }
-  function msg(t, cls) { const e = $('#mathOv .mo-msg'); if (!e) return; e.className = 'mo-msg ' + (cls || ''); e.textContent = t; void e.offsetWidth; e.classList.add('on'); }
+  function msg(t, cls) { const e = $('#mathOv .mo-msg'); if (!e) return; e.className = 'mo-msg ' + (cls || ''); e.innerHTML = Array.isArray(t) ? bi(esc(t[0]), esc(t[1])) : esc(t); void e.offsetWidth; e.classList.add('on'); }
   function open(id, race) {
     const T = TOP[id]; if (!T) return; clearT(); const o = ov(); o.classList.add('on'); document.documentElement.classList.add('mz-lock'); o.style.setProperty('--c', T.lv.c);
     S = {T, n: race ? 999 : 10, i: 0, ok: 0, miss: 0, race: race || null, tries: 0, mode: LSx.get('math_in', 'pad')};
-    o.querySelector('.mo-t').textContent = (race ? '和豆豆比賽・' : '') + T.lv.name + '・' + T.name; o.querySelector('.mo-race').classList.toggle('hide', !race);
+    o.querySelector('.mo-t').innerHTML = bi(esc((race ? '和豆豆比賽・' : '') + T.lv.name + '・' + T.name), esc((race ? 'Race · ' : '') + T.lv.e + ' · ' + T.en)); o.querySelector('.mo-race').classList.toggle('hide', !race);
     document.removeEventListener('keydown', onKey); document.addEventListener('keydown', onKey); dou('run'); nextQ();
   }
   function dots() { const d = $('#mathOv .mo-dots'); if (!d) return; if (S.race) { d.textContent = ''; return; } d.innerHTML = Array.from({length: S.n}, (_, i) => `<i class="${i < S.i ? (S.res && S.res[i] ? 'ok' : 'x') : i === S.i ? 'cur' : ''}"></i>`).join(''); }
@@ -176,11 +189,12 @@
     h += '<span></span>' + ra.map((d, i) => d ? `<b class="mz-d ${op === '-' ? 'bw' : ''}" data-bw="${i}">${d}</b>` : '<span></span>').join('');
     h += `<b class="mz-d op">${ops[op]}</b>` + rb.map(d => d ? `<b class="mz-d">${d}</b>` : '<span></span>').join('');
     h += `<i class="mz-ln"></i><span></span>` + Array.from({length: cols}, (_, i) => `<b class="mz-cell" data-c="${i}"></b>`).join('');
-    return h + '</div><div class="mz-vtip">' + (op === '-' ? '不夠減？點上面的數字做借位記號' : '要進位？點上面的小格子記下來') + '</div>'; }
+    return h + '</div><div class="mz-vtip">' + (op === '-' ? bi('不夠減？點上面的數字做借位記號', 'Need to borrow? Tap a top digit to mark it.') : bi('要進位？點上面的小格子記下來', 'Need to carry? Tap a little box on top.')) + '</div>'; }
+  const PADH = '把答案寫在這裡<small class="mz-en">Write your answer here</small>';
   function inputHTML() { const pad = S.mode === 'pad';
-    return `<div class="mz-tabs"><button data-m="pad" class="${pad ? 'on' : ''}">手寫</button><button data-m="key" class="${pad ? '' : 'on'}">按鍵</button></div>
-      ${pad ? `<div class="mz-padw"><canvas class="mz-pad" width="1000" height="500"></canvas><span class="mz-padh">把答案寫在這裡</span></div>` : `<div class="mz-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="0" class="z">0</button></div>`}
-      <div class="mz-btns"><button class="mz-del" data-k="del">擦掉</button><button class="mz-ok" data-k="ok">好了 ✓</button></div>`; }
+    return `<div class="mz-tabs"><button data-m="pad" class="${pad ? 'on' : ''}">手寫 Write</button><button data-m="key" class="${pad ? '' : 'on'}">按鍵 Keypad</button></div>
+      ${pad ? `<div class="mz-padw"><canvas class="mz-pad" width="1000" height="500"></canvas><span class="mz-padh">${PADH}</span></div>` : `<div class="mz-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="0" class="z">0</button></div>`}
+      <div class="mz-btns"><button class="mz-del" data-k="del">${bi('擦掉', 'Erase')}</button><button class="mz-ok" data-k="ok">${bi('好了 ✓', 'Done')}</button></div>`; }
   function bindInput(ie) {
     ie.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) { S.mode = b.dataset.m; LSx.set('math_in', S.mode); ie.innerHTML = inputHTML(); bindInput(ie); return; }
       const k = b.dataset.k; if (k === 'del') del(); else if (k === 'ok') submit(); else if (k != null) put(k); };
@@ -194,7 +208,7 @@
     const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
     const draw = () => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.lineWidth = 26; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#3E4258'; strokes.forEach(s => { ctx.beginPath(); s.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (s.length === 1) ctx.lineTo(s[0][0] + .1, s[0][1]); ctx.stroke(); }); };
     const done = () => { if (!strokes.length) return; const ds = window.MathRec ? (MathRec.recognizeMany ? MathRec.recognizeMany(strokes) : [MathRec.recognize(strokes)].filter(Boolean).map(r => r.d)) : []; strokes = []; draw(); cv.parentNode.classList.remove('ink');
-      if (ds.length) { putMany(ds.map(String)); const h = cv.parentNode.querySelector('.mz-padh'); if (h) { h.textContent = ds.join(''); h.classList.add('got'); setTimeout(() => { h.textContent = '把答案寫在這裡'; h.classList.remove('got'); }, 800); } } };
+      if (ds.length) { putMany(ds.map(String)); const h = cv.parentNode.querySelector('.mz-padh'); if (h) { h.textContent = ds.join(''); h.classList.add('got'); setTimeout(() => { h.innerHTML = PADH; h.classList.remove('got'); }, 800); } } };
     cv.onpointerdown = e => { e.preventDefault(); clearTimeout(tm); try { cv.setPointerCapture(e.pointerId); } catch (x) {} curS = [P(e)]; strokes.push(curS); cv.parentNode.classList.add('ink'); draw(); };
     cv.onpointermove = e => { if (!curS) return; e.preventDefault(); curS.push(P(e)); draw(); };
     cv.onpointerup = cv.onpointercancel = () => { if (!curS) return; curS = null; clearTimeout(tm); tm = setTimeout(done, 900); T0.push(tm); };
@@ -210,17 +224,17 @@
     if (q.kind === 'v') { if (!S.cells) { S.cells = Array(q.cols).fill(''); S.f = q.cols - 1; } document.querySelectorAll('#mathOv .mz-cell').forEach((c, i) => { c.textContent = S.cells[i] || ''; c.classList.toggle('foc', i === S.f && !S.lock); }); }
     else document.querySelectorAll('#mathOv .mz-box').forEach(b => { const f = +b.dataset.f; b.textContent = S.vals[f] || ''; b.classList.toggle('foc', f === S.f && !S.lock); }); }
   const answerOf = () => { const q = S.q; if (q.kind === 'v') { const parts = (S.cells || []); const first = parts.findIndex(x => x !== ''); if (first < 0) return ''; const tail = parts.slice(first); if (tail.some(x => x === '')) return null; return String(+tail.join('')); } return S.vals.map(v => v === '' ? '' : String(+v)).join(','); };
-  function submit() { if (!S || S.lock) return; const a = answerOf(); if (a === null) { msg('中間還有空格喔', 'warn'); return; } if (a === '' || /(^,|,$)/.test(a)) { msg('先寫答案喔', 'warn'); return; } judge(a === S.q.ans); }
+  function submit() { if (!S || S.lock) return; const a = answerOf(); if (a === null) { msg(['中間還有空格喔', 'There is a blank in the middle'], 'warn'); return; } if (a === '' || /(^,|,$)/.test(a)) { msg(['先寫答案喔', 'Write your answer first'], 'warn'); return; } judge(a === S.q.ans); }
   function checkChoice(b) { const ok = b.dataset.c === S.q.ans; if (ok) b.classList.add('good'); else { b.classList.add('bad'); b.disabled = true; } judge(ok, b); }
   function judge(ok, el) { const q = S.q;
-    if (ok) { if (!S.tries) S.ok++; (S.res = S.res || [])[S.i] = !S.tries; sfx(S.tries ? 'ok' : 'star'); dou('clap'); msg(pick(S.tries ? ['對了！', '答對了！'] : ['太棒了！', '答對了！', '好厲害！', '完全正確！']), 'good'); S.lock = true; markRight(true);
+    if (ok) { if (!S.tries) S.ok++; (S.res = S.res || [])[S.i] = !S.tries; sfx(S.tries ? 'ok' : 'star'); dou('clap'); msg(pick(S.tries ? [['對了！', 'Right!'], ['答對了！', 'Correct!']] : [['太棒了！', 'Awesome!'], ['答對了！', 'Correct!'], ['好厲害！', 'Amazing!'], ['完全正確！', 'Perfect!']]), 'good'); S.lock = true; markRight(true);
       if (S.race) { S.race.me++; race(); if (S.race.me >= 10) return later(() => raceEnd(true), 900); } S.i++; later(() => { S.lock = false; S.cells = null; nextQ(); }, 1000); return; }
     S.tries++; sfx('bad'); dou('comfort');
-    if (S.tries === 1) { if (!S.race) S.miss++; msg(q.kind === 'choice' ? '再看看別的' : '再想一想，再寫一次', 'bad'); const qe = $('#mathOv .mo-q'); qe.classList.remove('shake'); void qe.offsetWidth; qe.classList.add('shake');
+    if (S.tries === 1) { if (!S.race) S.miss++; msg(q.kind === 'choice' ? ['再看看別的', 'Try another one'] : ['再想一想，再寫一次', 'Think again and try once more'], 'bad'); const qe = $('#mathOv .mo-q'); qe.classList.remove('shake'); void qe.offsetWidth; qe.classList.add('shake');
       if (q.kind !== 'choice') { if (q.kind === 'v') { S.cells = null; } else { S.vals = S.vals.map(() => ''); S.f = 0; } paint(); } return; }
-    if (S.race) { msg('答案是 ' + q.ans.replace(',', ' 餘 '), 'bad'); S.lock = true; markRight(false); S.i++; later(() => { S.lock = false; S.cells = null; nextQ(); }, 1600); return; }
-    (S.res = S.res || [])[S.i] = false; S.lock = true; markRight(false); msg('正確答案是 ' + (q.kind === 'choice' && q.chH ? '綠色的那個' : q.ans.replace(',', ' 餘 ').replace(/^L$/, '左邊').replace(/^R$/, '右邊')), 'bad');
-    const ie = $('#mathOv .mo-in'); if (q.kind !== 'choice') { ie.querySelector('.mz-btns').innerHTML = '<button class="mz-ok" data-k="nx">知道了，下一題 ➜</button>'; ie.onclick = e => { if (e.target.closest('[data-k="nx"]')) { S.i++; S.lock = false; S.cells = null; nextQ(); } }; }
+    if (S.race) { msg(['答案是 ' + q.ans.replace(',', ' 餘 '), 'The answer is ' + q.ans.replace(',', ' R ')], 'bad'); S.lock = true; markRight(false); S.i++; later(() => { S.lock = false; S.cells = null; nextQ(); }, 1600); return; }
+    (S.res = S.res || [])[S.i] = false; S.lock = true; markRight(false); msg(['正確答案是 ' + (q.kind === 'choice' && q.chH ? '綠色的那個' : q.ans.replace(',', ' 餘 ')), 'The answer is ' + (q.kind === 'choice' && q.chH ? 'the green one' : q.ans.replace(',', ' R '))], 'bad');
+    const ie = $('#mathOv .mo-in'); if (q.kind !== 'choice') { ie.querySelector('.mz-btns').innerHTML = `<button class="mz-ok" data-k="nx">${bi('知道了，下一題 ➜', 'Got it — next ➜')}</button>`; ie.onclick = e => { if (e.target.closest('[data-k="nx"]')) { S.i++; S.lock = false; S.cells = null; nextQ(); } }; }
     else later(() => { S.i++; S.lock = false; nextQ(); }, 1800); }
   function markRight(ok) { const q = S.q; if (q.kind === 'choice') { const g = [...document.querySelectorAll('#mathOv .mz-ch')].find(b => b.dataset.c === q.ans); g && g.classList.add('good'); return; }
     if (q.kind === 'v') { const A = String(q.ans).padStart(q.cols, ' ').split(''); document.querySelectorAll('#mathOv .mz-cell').forEach((c, i) => { c.classList.remove('foc'); if (A[i] !== ' ') { if (!ok && c.textContent !== A[i]) { c.innerHTML = `<s>${c.textContent}</s>${A[i]}`; c.classList.add('fix'); } else c.classList.add('right'); } }); return; }
@@ -231,16 +245,16 @@
   function finish() { clearT(); const n = S.n, ok = S.ok; const stars = S.miss === 0 ? 3 : S.miss <= 2 ? 2 : 1; const m = mget(); m.stars[S.T.id] = Math.max(m.stars[S.T.id] || 0, stars);
     m.log.push({id: S.T.id, d: today(), t: Date.now(), ok, n, s: stars}); m.log = m.log.slice(-80); mset(m); sfx('win'); dou('cheer'); try { G().burst && G().burst(60); } catch (e) {}
     const T = S.T; const tops = T.lv.t.map(t => T.lv.k + '-' + t[0]); const nx = tops[(tops.indexOf(T.id) + 1) % tops.length];
-    $('#mathOv .mo-main').dataset.k = 'end'; $('#mathOv .mo-q').innerHTML = `<div class="mz-end"><div class="mz-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div><h2>${stars === 3 ? '全部答對，太厲害了！' : stars === 2 ? '好棒！再練一次拿三顆星！' : '完成了！多練幾次會更快喔！'}</h2><p>答對 ${ok} / ${n} 題</p></div>`;
-    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-x="again">再練一次</button><button data-x="next" class="alt">下一個：${esc(TOP[nx].name)} ➜</button><button data-x="hub" class="ghost">回數學區</button></div>`;
+    $('#mathOv .mo-main').dataset.k = 'end'; $('#mathOv .mo-q').innerHTML = `<div class="mz-end"><div class="mz-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div><h2>${stars === 3 ? bi('全部答對，太厲害了！', 'All correct — amazing!') : stars === 2 ? bi('好棒！再練一次拿三顆星！', 'Great job! Try again for 3 stars!') : bi('完成了！多練幾次會更快喔！', 'Done! Practice makes you faster!')}</h2><p>${bi(`答對 ${ok} / ${n} 題`, `${ok} / ${n} correct`)}</p></div>`;
+    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-x="again">${bi('再練一次', 'Practice again')}</button><button data-x="next" class="alt">${bi(`下一個：${esc(TOP[nx].name)} ➜`, `Next: ${esc(TOP[nx].en)} ➜`)}</button><button data-x="hub" class="ghost">${bi('回數學區', 'Back to Math')}</button></div>`;
     $('#mathOv .mo-in').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'again') open(T.id); else if (b.dataset.x === 'next') open(nx); else close(); };
     say(stars === 3 ? '全部答對，太厲害了' : '完成了，好棒'); dots(); }
 
   /* ---------- 和豆豆比賽 ---------- */
   function openPK(lk) { const L = lvOf(lk); const o = ov(); o.classList.add('on'); document.documentElement.classList.add('mz-lock'); o.style.setProperty('--c', L.c); clearT(); S = null;
-    o.querySelector('.mo-t').textContent = '和豆豆比賽'; o.querySelector('.mo-race').classList.add('hide'); o.querySelector('.mo-dots').innerHTML = ''; $('#mathOv .mo-main').dataset.k = 'pk';
-    $('#mathOv .mo-q').innerHTML = `<div class="mz-pksel"><h3>選一個題目</h3><div class="mz-pkt">${L.t.map(t => `<button data-t="${L.k}-${t[0]}">${esc(t[1])}</button>`).join('')}</div><h3>豆豆跑多快？</h3><div class="mz-pks"><button data-sp="slow" class="on">慢慢跑</button><button data-sp="mid">普通</button><button data-sp="fast">很快</button></div></div>`;
-    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-go="1">開始比賽！</button></div>`; let sp = 'slow', tid = L.k + '-' + L.t[0][0]; $('#mathOv .mz-pkt button').classList.add('on');
+    o.querySelector('.mo-t').innerHTML = bi('和豆豆比賽', 'Race Dou Dou'); o.querySelector('.mo-race').classList.add('hide'); o.querySelector('.mo-dots').innerHTML = ''; $('#mathOv .mo-main').dataset.k = 'pk';
+    $('#mathOv .mo-q').innerHTML = `<div class="mz-pksel"><h3>${bi('選一個題目', 'Pick a topic')}</h3><div class="mz-pkt">${L.t.map(t => `<button data-t="${L.k}-${t[0]}">${bi(esc(t[1]), esc(TE[t[0]] || ''))}</button>`).join('')}</div><h3>${bi('豆豆跑多快？', 'How fast is Dou Dou?')}</h3><div class="mz-pks"><button data-sp="slow" class="on">${bi('慢慢跑', 'Slow')}</button><button data-sp="mid">${bi('普通', 'Medium')}</button><button data-sp="fast">${bi('很快', 'Fast')}</button></div></div>`;
+    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-go="1">${bi('開始比賽！', 'Start the race!')}</button></div>`; let sp = 'slow', tid = L.k + '-' + L.t[0][0]; $('#mathOv .mz-pkt button').classList.add('on');
     const f = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sp) { sp = b.dataset.sp; document.querySelectorAll('#mathOv [data-sp]').forEach(x => x.classList.toggle('on', x === b)); }
       if (b.dataset.t) { tid = b.dataset.t; document.querySelectorAll('#mathOv .mz-pkt button').forEach(x => x.classList.toggle('on', x === b)); } if (b.dataset.go) startPK(tid, sp); };
     $('#mathOv .mo-q').onclick = f; $('#mathOv .mo-in').onclick = f; }
@@ -251,16 +265,16 @@
     e.innerHTML = `<div class="rl"><span class="rn">${esc(nm.slice(0, 2))}</span><div class="rt"><i style="width:${r.me * 10}%"></i><span class="rr me" style="left:${r.me * 10}%">${esc(nm.slice(0, 1))}</span></div><b>${r.me}</b></div><div class="rl"><span class="rn">豆豆</span><div class="rt dou"><i style="width:${r.dou * 10}%"></i><span class="rr" style="left:${r.dou * 10}%">${window.Dou ? Dou.svg('run') : ''}</span></div><b>${r.dou}</b></div>`; }
   function raceEnd(win) { clearT(); const r = S.race; const T = S.T; const m = mget(); m.log.push({id: T.id, d: today(), t: Date.now(), ok: r.me, n: 10, pk: 1, win: win ? 1 : 0, s: win ? 3 : 0}); m.log = m.log.slice(-80); mset(m);
     sfx(win ? 'win' : 'ding'); dou(win ? 'cheer' : 'comfort'); if (win) try { G().burst && G().burst(80); } catch (e) {}
-    $('#mathOv .mo-main').dataset.k = 'end'; $('#mathOv .mo-q').innerHTML = `<div class="mz-end"><div class="mz-trophy">${win ? '<svg viewBox="0 0 64 64" width="110"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#E3C16F"/><path d="M18 12H8v4a10 10 0 0 0 10 10M46 12h10v4a10 10 0 0 1-10 10" fill="none" stroke="#C9A24E" stroke-width="4"/><rect x="28" y="36" width="8" height="10" fill="#C9A24E"/><rect x="20" y="46" width="24" height="8" rx="3" fill="#B98F45"/></svg>' : (window.Dou ? Dou.svg('cheer') : '')}</div><h2>${win ? '你贏了！比豆豆還快！' : '豆豆先到了，再比一次！'}</h2><p>${r.me} : ${r.dou}</p></div>`;
-    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-x="again">再比一次</button><button data-x="hub" class="ghost">回數學區</button></div>`;
+    $('#mathOv .mo-main').dataset.k = 'end'; $('#mathOv .mo-q').innerHTML = `<div class="mz-end"><div class="mz-trophy">${win ? '<svg viewBox="0 0 64 64" width="110"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#E3C16F"/><path d="M18 12H8v4a10 10 0 0 0 10 10M46 12h10v4a10 10 0 0 1-10 10" fill="none" stroke="#C9A24E" stroke-width="4"/><rect x="28" y="36" width="8" height="10" fill="#C9A24E"/><rect x="20" y="46" width="24" height="8" rx="3" fill="#B98F45"/></svg>' : (window.Dou ? Dou.svg('cheer') : '')}</div><h2>${win ? bi('你贏了！比豆豆還快！', 'You won! Faster than Dou Dou!') : bi('豆豆先到了，再比一次！', 'Dou Dou got there first. Try again!')}</h2><p>${r.me} : ${r.dou}</p></div>`;
+    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-x="again">${bi('再比一次', 'Race again')}</button><button data-x="hub" class="ghost">${bi('回數學區', 'Back to Math')}</button></div>`;
     $('#mathOv .mo-in').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'again') startPK(T.id, r.sp); else close(); };
     say(win ? '你贏了，好厲害' : '豆豆先到了，再比一次'); S.race = null; }
 
   /* ---------- 列印練習單 ---------- */
   function printPanel(lk) { const L = lvOf(lk); const o = ov(); o.classList.add('on'); document.documentElement.classList.add('mz-lock'); o.style.setProperty('--c', L.c); clearT(); S = null;
-    o.querySelector('.mo-t').textContent = '列印練習單・' + L.name; o.querySelector('.mo-race').classList.add('hide'); o.querySelector('.mo-dots').innerHTML = ''; $('#mathOv .mo-main').dataset.k = 'pk';
-    $('#mathOv .mo-q').innerHTML = `<div class="mz-pksel"><h3>要練哪些？（可以選好幾個）</h3><div class="mz-pkt">${L.t.map((t, i) => `<button data-t="${L.k}-${t[0]}" class="${i === 0 ? 'on' : ''}">${esc(t[1])}</button>`).join('')}</div><h3>幾題？</h3><div class="mz-pks"><button data-n="10">10 題</button><button data-n="20" class="on">20 題</button><button data-n="30">30 題</button></div><label class="mz-chk"><input type="checkbox" id="mzAns" checked> 最後一頁附答案</label></div>`;
-    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-go="1">產生練習單 ➜</button></div>`; let n = 20;
+    o.querySelector('.mo-t').innerHTML = bi('列印練習單・' + L.name, 'Print a worksheet · ' + L.e); o.querySelector('.mo-race').classList.add('hide'); o.querySelector('.mo-dots').innerHTML = ''; $('#mathOv .mo-main').dataset.k = 'pk';
+    $('#mathOv .mo-q').innerHTML = `<div class="mz-pksel"><h3>${bi('要練哪些？（可以選好幾個）', 'What to practice? (pick one or more)')}</h3><div class="mz-pkt">${L.t.map((t, i) => `<button data-t="${L.k}-${t[0]}" class="${i === 0 ? 'on' : ''}">${bi(esc(t[1]), esc(TE[t[0]] || ''))}</button>`).join('')}</div><h3>${bi('幾題？', 'How many questions?')}</h3><div class="mz-pks"><button data-n="10">10 題</button><button data-n="20" class="on">20 題</button><button data-n="30">30 題</button></div><label class="mz-chk"><input type="checkbox" id="mzAns" checked> ${bi('最後一頁附答案', 'Answer key on the last page')}</label></div>`;
+    $('#mathOv .mo-in').innerHTML = `<div class="mz-endb"><button data-go="1">${bi('產生練習單 ➜', 'Make worksheet ➜')}</button></div>`; let n = 20;
     const f = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) { b.classList.toggle('on'); if (!document.querySelector('#mathOv .mz-pkt .on')) b.classList.add('on'); }
       if (b.dataset.n) { n = +b.dataset.n; document.querySelectorAll('#mathOv [data-n]').forEach(x => x.classList.toggle('on', x === b)); }
       if (b.dataset.go) { const ids = [...document.querySelectorAll('#mathOv .mz-pkt .on')].map(x => x.dataset.t); printSheet(L, ids, n, $('#mzAns').checked); } };
@@ -271,11 +285,12 @@
     let h = q.q.replace(/<b class="mz-box"[^>]*><\/b>/g, '<b class="bx"></b>');
     if (q.kind === 'choice') h += `<div class="pch">${q.ch.map((c, i) => `<span><i>${'ABCD'[i]}</i>${q.chH ? q.chH[i] : esc(c)}</span>`).join('')}</div>`;
     return h; }
-  const pans = q => q.kind === 'choice' ? 'ABCD'[q.ch.indexOf(q.ans)] + (q.chH ? '' : '（' + q.ans + '）') : q.ans.replace(',', ' 餘 ');
+  const pans = q => q.kind === 'choice' ? 'ABCD'[q.ch.indexOf(q.ans)] + (q.chH && !/mz-clk/.test(q.chH[0]) ? '' : '（' + q.ans + '）') : q.ans.replace(',', ' 餘 ');
   function printSheet(L, ids, n, withAns) { const qs = []; for (let i = 0; i < n; i++) { const T = TOP[ids[i % ids.length]]; let q, g = 0; do { q = T.gen(); g++; } while (g < 15 && qs.some(x => x.q === q.q && x.ans === q.ans && x.kind !== 'v')); q.T = T; qs.push(q); }
     const vert = qs.filter(q => q.kind === 'v').length > qs.length / 2, kid = little(L.k); const cols = kid ? 2 : vert ? 4 : 2;
-    const ttl = ids.map(i => TOP[i].name).join('、');
+    const ttl = ids.map(i => TOP[i].name).join('、'), ttlE = ids.map(i => TOP[i].en).join(', ');
     const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>數學練習單・${esc(L.name)}</title><style>
+.mz-en{display:block;font:500 9.5pt/1.3 Arial,sans-serif;color:#666;margin-top:.5mm}h1 .mz-en{font-size:11pt;font-weight:600}.mz-eq .mz-en,.pch .mz-en{display:inline;margin-left:1mm;font-size:8.5pt}
 @page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#222}
 h1{font-size:19pt;margin:0 0 2mm}.meta{display:flex;justify-content:space-between;font-size:11pt;color:#555;margin-bottom:5mm;border-bottom:1.5px solid #ccc;padding-bottom:2mm}
 .g{display:grid;grid-template-columns:repeat(${cols},1fr);gap:${vert ? '6mm 6mm' : '6mm 8mm'}}.it{break-inside:avoid;display:flex;gap:2mm;align-items:flex-start;font-size:${kid ? 15 : 16}pt;min-height:${vert ? 36 : kid ? 40 : 14}mm}.it>div>svg{width:26mm;height:26mm}
@@ -290,11 +305,11 @@ h1{font-size:19pt;margin:0 0 2mm}.meta{display:flex;justify-content:space-betwee
 .ans{break-before:page}.ans .g{grid-template-columns:repeat(5,1fr);gap:3mm}.ans .it{min-height:0;font-size:12pt}.foot{margin-top:8mm;font-size:11pt;color:#555;display:flex;justify-content:space-between}
 .back{position:fixed;top:10px;left:10px;padding:10px 16px;border-radius:99px;border:0;background:#1F2A44;color:#fff;font-weight:800;font-size:15px;z-index:9}.btn{position:fixed;top:10px;right:10px;padding:10px 16px;border-radius:99px;border:0;background:#E8584F;color:#fff;font-weight:800;font-size:15px}
 @media print{.btn,.back{display:none}}@media screen{body{padding:56px 16px 16px;max-width:210mm;margin:auto}}
-</style></head><body><button class="back" onclick="try{if(window.opener){window.close();setTimeout(function(){history.back()},300)}else{history.back()}}catch(e){history.back()}">← 返回</button><button class="btn" onclick="print()">列印／存成 PDF</button>
-<h1>數學練習單・${esc(L.name)}</h1><div class="meta"><span>${esc(ttl)}　共 ${n} 題</span><span>姓名：＿＿＿＿＿＿　日期：＿＿＿＿＿＿</span></div>
+</style></head><body><button class="back" onclick="try{if(window.opener){window.close();setTimeout(function(){history.back()},300)}else{history.back()}}catch(e){history.back()}">← 返回 Back</button><button class="btn" onclick="print()">列印／存成 PDF · Print</button>
+<h1>數學練習單・${esc(L.name)}<small class="mz-en">Math Worksheet · ${esc(L.e)}</small></h1><div class="meta"><span>${esc(ttl)}　共 ${n} 題<small class="mz-en">${esc(ttlE)} · ${n} questions</small></span><span>姓名 Name：＿＿＿＿＿＿　日期 Date：＿＿＿＿＿＿</span></div>
 <div class="g">${qs.map((q, i) => `<div class="it"><span class="no">${i + 1}.</span><div>${pq(q)}</div></div>`).join('')}</div>
-<div class="foot"><span>答對：＿＿＿ / ${n}</span><span>家長簽名：＿＿＿＿＿＿</span></div>
-${withAns ? `<div class="ans"><h1>答案</h1><div class="g">${qs.map((q, i) => `<div class="it"><span class="no">${i + 1}.</span><b>${esc(pans(q))}</b></div>`).join('')}</div></div>` : ''}
+<div class="foot"><span>答對 Correct：＿＿＿ / ${n}</span><span>家長簽名 Parent signature：＿＿＿＿＿＿</span></div>
+${withAns ? `<div class="ans"><h1>答案 Answers</h1><div class="g">${qs.map((q, i) => `<div class="it"><span class="no">${i + 1}.</span><b>${esc(pans(q))}</b></div>`).join('')}</div></div>` : ''}
 <script>(function(){var im=[].slice.call(document.images),n=0,go=function(){try{print()}catch(e){}},t=setTimeout(go,4000);if(!im.length){clearTimeout(t);setTimeout(go,500);return}im.forEach(function(i){if(i.complete){if(++n===im.length){clearTimeout(t);setTimeout(go,300)}}else i.onload=i.onerror=function(){if(++n===im.length){clearTimeout(t);setTimeout(go,300)}}})})()<\/script></body></html>`;
     const w = window.open('', '_blank'); if (w) { w.document.open(); w.document.write(html); w.document.close(); return; }
     const blob = new Blob([html], {type: 'text/html'}); location.href = URL.createObjectURL(blob); }

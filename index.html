@@ -235,7 +235,7 @@ body.adult #tBook{display:none}#bkPick{position:fixed;inset:0;z-index:140;backgr
 .tcard .tt{display:flex;align-items:center;gap:12px}.tcard .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#3a2a00;font:700 24px var(--num)}
 .tcard b{font-size:22px}.tcard small{color:var(--soft)}
 .tcard select{width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff}
-body.is-teacher #hero,body.is-teacher #tabCourse,body.is-teacher #tabRecords,body.is-teacher #tabHw,body.is-teacher #tabVideos,body.is-teacher #tabRead,body.is-teacher .nav{display:none!important}
+body.is-teacher #hero,body.is-teacher #tabCourse,body.is-teacher #tabRecords,body.is-teacher #tabHw,body.is-teacher #tabVideos,body.is-teacher #tabRead,body.is-teacher #tabMath,body.is-teacher .nav{display:none!important}
 body.is-teacher #teach{display:block!important}
 .rec{display:grid;gap:12px}
 .rc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
@@ -248,7 +248,7 @@ footer{padding:28px max(4vw,14px) 40px;color:var(--soft);font-size:14px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{min-height:180px;order:-1}
   .nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:60;display:flex;justify-content:space-around;gap:2px;background:#fff;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
   .nav button{flex:1;font-size:14px;padding:10px 2px}
-  body:has(#room:not(.hide)) .nav,body:has(#gameOv.on) .nav{display:none!important}}
+  body:has(#room:not(.hide)) .nav,body:has(#gameOv.on) .nav,body:has(#mathOv.on) .nav{display:none!important}}
 /* Account dropdown: responsive and unobtrusive on mobile/tablet */
 #home .top .acct{position:relative;flex:0 0 auto;z-index:65}
 #accountBtn{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);transition:background .15s,border-color .15s}
@@ -301,7 +301,7 @@ body.is-teacher #accJoinRoom{display:flex!important}
 <div id="home" class="hide">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 200 200"><use href="#dou"/></svg>字遊小學堂</div>
-    <nav class="nav"><button data-tab="course" aria-current="true"><svg class="ico"><use href="#i-home"/></svg>課程地圖</button><button data-tab="games"><svg class="ico"><use href="#i-game"/></svg>遊戲區</button><button data-tab="videos"><svg class="ico"><use href="#i-film"/></svg>影片區</button><button data-tab="read"><svg class="ico"><use href="#i-book"/></svg>閱讀館</button><button data-tab="hw"><svg class="ico"><use href="#i-pencil"/></svg>功課區</button><button data-tab="records"><svg class="ico"><use href="#i-chart"/></svg>學習紀錄</button></nav>
+    <nav class="nav"><button data-tab="course" aria-current="true"><svg class="ico"><use href="#i-home"/></svg>課程地圖</button><button data-tab="games"><svg class="ico"><use href="#i-game"/></svg>遊戲區</button><button data-tab="math"><svg class="ico"><use href="#i-math"/></svg>數學區</button><button data-tab="videos"><svg class="ico"><use href="#i-film"/></svg>影片區</button><button data-tab="read"><svg class="ico"><use href="#i-book"/></svg>閱讀館</button><button data-tab="hw"><svg class="ico"><use href="#i-pencil"/></svg>功課區</button><button data-tab="records"><svg class="ico"><use href="#i-chart"/></svg>學習紀錄</button></nav>
     <div class="sp"></div>
     <button class="btn tonly-home" id="joinRoom">輸入教室代碼</button><button class="btn ponly" id="editProfiles">編輯學生</button>
     <div class="acct" id="accountMenu">
@@ -355,6 +355,9 @@ body.is-teacher #accJoinRoom{display:flex!important}
   <section class="band hide" id="tabGames">
     
     <div id="gzBox"></div>
+  </section>
+  <section class="band hide" id="tabMath">
+    <div id="mzBox"></div>
   </section>
   <section class="band hide" id="tabVideos">
     <div class="sec-h"><h2>影片區</h2><span class="sp"></span><span style="color:var(--soft)">先看動畫再上課，記得更快！</span></div>
@@ -1829,7 +1832,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20"/><circle cx="12" cy="12" r="10"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M15 7l5 5-5 5M20 12H9"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
- <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5 4 20z"/><path d="M14.5 6l3.5 3.5"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="8" y="12" width="3" height="5" rx="1"/><rect x="13.5" y="7" width="3" height="10" rx="1"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></symbol><symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></symbol>
+ <symbol id="i-math" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8.5h4M9 6.5v4M13.5 8.5h4M7.5 14.5l3 3M10.5 14.5l-3 3M13.5 15h4M13.5 17.5h4"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5 4 20z"/><path d="M14.5 6l3.5 3.5"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="8" y="12" width="3" height="5" rx="1"/><rect x="13.5" y="7" width="3" height="10" rx="1"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></symbol><symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></symbol>
 </defs>
 </svg>
 
@@ -1846,6 +1849,9 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="dou.js?v=243"></script>
 <script src="gicons.js?v=243"></script>
 <script src="games.js?v=260"></script>
+<script src="mathrec.js?v=261"></script>
+<script src="math.js?v=261"></script>
+<link rel="stylesheet" href="math.css?v=261">
 <script src="phrases.js?v=243"></script>
 <script src="videos.js?v=260"></script>
 <script src="evie-practice.js?v=243"></script>
@@ -1859,11 +1865,11 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=260"></script>
+<script src="app.js?v=261"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>
 <script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(x){if(!/INPUT|TEXTAREA/.test(x.target.tagName))x.preventDefault()},{passive:false});document.addEventListener('selectstart',function(x){if(!/INPUT|TEXTAREA/.test((x.target.tagName||x.target.parentNode&&x.target.parentNode.tagName)||''))x.preventDefault()});document.addEventListener('touchmove',function(x){if(x.touches.length>1)x.preventDefault()},{passive:false})})();</script>
-<script src="cloud.js?v=243"></script>
+<script src="cloud.js?v=261"></script>
 </body>
 </html>

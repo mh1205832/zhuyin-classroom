@@ -13,6 +13,7 @@
   function snap(name) {
     const d = Z().progSnap(name);
     try { d.books = LS.get('books_done_' + name, {}); } catch (e) {}
+    try { d.math = LS.get('math_' + name, {}); } catch (e) {}
     d.t = Date.now(); return d;
   }
   async function push() {
@@ -32,6 +33,7 @@
     if (d.en) { const en = LS.get('en_prog_' + name, {}); Object.entries(d.en).forEach(([k, v]) => { const m = en[k] || (en[k] = {}); Object.entries(v || {}).forEach(([n, s]) => { if (m[n] == null) { m[n] = s; ch = true; } }); }); LS.set('en_prog_' + name, en); }
     const e30 = arr(d.en30); if (e30.length) { const cur30 = LS.get('en30_' + name, []) || []; const ks = new Set(cur30.map(r => r.date + '|' + (r.stories || []).join('+'))); e30.forEach(r => { const k = r.date + '|' + arr(r.stories).join('+'); if (!ks.has(k)) { cur30.push(r); ks.add(k); ch = true; } }); LS.set('en30_' + name, cur30); }
     if (d.books) { const b = LS.get('books_done_' + name, {}); Object.entries(d.books).forEach(([k, v]) => { if ((b[k] || 0) < v) { b[k] = v; ch = true; } }); LS.set('books_done_' + name, b); }
+    if (d.math) { const m = LS.get('math_' + name, {}) || {}; m.stars = m.stars || {}; const ml = Array.isArray(m.log) ? m.log : arr(m.log); Object.entries(d.math.stars || {}).forEach(([k, v]) => { if ((m.stars[k] || 0) < v) { m.stars[k] = v; ch = true; } }); const ts = new Set(ml.map(r => r.t)); arr(d.math.log).forEach(r => { if (r && !ts.has(r.t)) { ml.push(r); ts.add(r.t); ch = true; } }); ml.sort((a, b) => (a.t || 0) - (b.t || 0)); m.log = ml.slice(-80); if (!m.lv && d.math.lv) { m.lv = d.math.lv; ch = true; } LS.set('math_' + name, m); }
     if (ch) { LS.set('progress', progress); LS.set('records', records); try { Z().renderHome(); } catch (e) {} }
   }
   async function pull() {

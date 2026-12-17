@@ -179,7 +179,7 @@
     return h + '</div><div class="mz-vtip">' + (op === '-' ? '不夠減？點上面的數字做借位記號' : '要進位？點上面的小格子記下來') + '</div>'; }
   function inputHTML() { const pad = S.mode === 'pad';
     return `<div class="mz-tabs"><button data-m="pad" class="${pad ? 'on' : ''}">手寫</button><button data-m="key" class="${pad ? '' : 'on'}">按鍵</button></div>
-      ${pad ? `<div class="mz-padw"><canvas class="mz-pad" width="600" height="600"></canvas><span class="mz-padh">在這裡寫一個數字</span></div>` : `<div class="mz-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="0" class="z">0</button></div>`}
+      ${pad ? `<div class="mz-padw"><canvas class="mz-pad" width="1000" height="500"></canvas><span class="mz-padh">把答案寫在這裡</span></div>` : `<div class="mz-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="0" class="z">0</button></div>`}
       <div class="mz-btns"><button class="mz-del" data-k="del">擦掉</button><button class="mz-ok" data-k="ok">好了 ✓</button></div>`; }
   function bindInput(ie) {
     ie.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) { S.mode = b.dataset.m; LSx.set('math_in', S.mode); ie.innerHTML = inputHTML(); bindInput(ie); return; }
@@ -193,12 +193,14 @@
   function padInit(cv) { const ctx = cv.getContext('2d'); let strokes = [], curS = null, tm = 0;
     const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
     const draw = () => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.lineWidth = 26; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#3E4258'; strokes.forEach(s => { ctx.beginPath(); s.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (s.length === 1) ctx.lineTo(s[0][0] + .1, s[0][1]); ctx.stroke(); }); };
-    const done = () => { if (!strokes.length) return; const r = window.MathRec && MathRec.recognize(strokes); strokes = []; draw(); cv.parentNode.classList.remove('ink'); if (r) { put(String(r.d)); const h = cv.parentNode.querySelector('.mz-padh'); if (h) { h.textContent = r.d; h.classList.add('got'); setTimeout(() => { h.textContent = '在這裡寫一個數字'; h.classList.remove('got'); }, 700); } } };
+    const done = () => { if (!strokes.length) return; const ds = window.MathRec ? (MathRec.recognizeMany ? MathRec.recognizeMany(strokes) : [MathRec.recognize(strokes)].filter(Boolean).map(r => r.d)) : []; strokes = []; draw(); cv.parentNode.classList.remove('ink');
+      if (ds.length) { putMany(ds.map(String)); const h = cv.parentNode.querySelector('.mz-padh'); if (h) { h.textContent = ds.join(''); h.classList.add('got'); setTimeout(() => { h.textContent = '把答案寫在這裡'; h.classList.remove('got'); }, 800); } } };
     cv.onpointerdown = e => { e.preventDefault(); clearTimeout(tm); try { cv.setPointerCapture(e.pointerId); } catch (x) {} curS = [P(e)]; strokes.push(curS); cv.parentNode.classList.add('ink'); draw(); };
     cv.onpointermove = e => { if (!curS) return; e.preventDefault(); curS.push(P(e)); draw(); };
-    cv.onpointerup = cv.onpointercancel = () => { if (!curS) return; curS = null; clearTimeout(tm); tm = setTimeout(done, 650); T0.push(tm); };
+    cv.onpointerup = cv.onpointercancel = () => { if (!curS) return; curS = null; clearTimeout(tm); tm = setTimeout(done, 900); T0.push(tm); };
   }
   /* 作答欄 */
+  function putMany(ds) { if (!S || !S.q) return; if (S.q.kind === 'v') ds.slice().reverse().forEach(put); else ds.forEach(put); }
   function put(d) { if (!S || !S.q || S.lock) return; sfx('tick'); const q = S.q;
     if (q.kind === 'v') { if (!S.cells) S.cells = Array(q.cols).fill(''); if (S.f == null || S.f < 0 || S.f >= q.cols) S.f = q.cols - 1; S.cells[S.f] = d; S.f = Math.max(0, S.f - 1); }
     else { const v = S.vals[S.f] || ''; if (v.length >= 5) return; S.vals[S.f] = (v === '0' ? '' : v) + d; }

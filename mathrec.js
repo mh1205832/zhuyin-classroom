@@ -46,5 +46,19 @@
     const ranks = Object.entries(best).map(([d, s]) => ({d: +d, s})).sort((a, b) => a.s - b.s);
     return {d: ranks[0].d, score: ranks[0].s, ranks};
   }
-  W.MathRec = {recognize, T};
+  /* 一次寫好幾個數字（例如 14）：依左右位置把筆畫分成一個一個數字，再分別辨識 */
+  function split(strokes) {
+    const bx = s => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; s.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return {x0: a, x1: b, y0: c, y1: d}; };
+    const items = strokes.filter(s => s.length).map(s => ({s, b: bx(s)})).sort((p, q) => (p.b.x0 + p.b.x1) - (q.b.x0 + q.b.x1));
+    if (!items.length) return []; let H = 0; { let y0 = 1e9, y1 = -1e9; items.forEach(i => { y0 = Math.min(y0, i.b.y0); y1 = Math.max(y1, i.b.y1); }); H = y1 - y0; }
+    const groups = [];
+    items.forEach(it => { const cx = (it.b.x0 + it.b.x1) / 2, w = it.b.x1 - it.b.x0;
+      const g = groups.find(g => { const ov = Math.min(g.x1, it.b.x1) - Math.max(g.x0, it.b.x0); return (cx >= g.x0 - H * .04 && cx <= g.x1 + H * .04) || ov > Math.min(w, g.x1 - g.x0) * .3 || (ov > -H * .02 && (w < H * .12 || g.x1 - g.x0 < H * .12) && ov > 0); });
+      if (g) { g.s.push(it.s); g.x0 = Math.min(g.x0, it.b.x0); g.x1 = Math.max(g.x1, it.b.x1); } else groups.push({s: [it.s], x0: it.b.x0, x1: it.b.x1}); });
+    /* 兩組之間如果還重疊很多，合成同一個數字 */
+    groups.sort((a, b) => a.x0 - b.x0); for (let i = 0; i < groups.length - 1; i++) { const a = groups[i], b = groups[i + 1]; const ov = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0); if (ov > Math.min(a.x1 - a.x0, b.x1 - b.x0) * .5) { a.s.push(...b.s); a.x1 = Math.max(a.x1, b.x1); groups.splice(i + 1, 1); i--; } }
+    return groups.map(g => g.s);
+  }
+  function recognizeMany(strokes) { const out = []; split(strokes).forEach(g => { const r = recognize(g); if (r) out.push(r.d); }); return out; }
+  W.MathRec = {recognize, recognizeMany, split, T};
 })(typeof window !== 'undefined' ? window : globalThis);

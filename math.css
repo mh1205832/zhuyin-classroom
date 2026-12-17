@@ -133,3 +133,7 @@ html.mz-lock,html.mz-lock body{overflow:hidden}
 .mz-pics.sm{max-width:220px}.mz-pics.sm img,.mz-pics.sm .mz-pw img{width:38px;height:38px}
 @media (max-width:640px){.mo-dou{left:auto;right:20px;bottom:auto;top:calc(104px + env(safe-area-inset-top));width:52px;height:52px}.mz-pk b{font-size:18px}}
 .mz-keys{width:100%}
+/* 手寫板加寬：可以一次寫兩三個數字（例如 14） */
+.mz-padw{width:min(460px,90vw);aspect-ratio:2/1;background-image:linear-gradient(#0000 calc(100% - 26%),#EFE8DC calc(100% - 26%) calc(100% - 25%),#0000 calc(100% - 25%))}
+@media (min-width:900px) and (orientation:landscape){.mz-padw{width:min(440px,100%)}}
+@media (orientation:landscape) and (max-height:520px){.mz-padw{width:min(320px,100%)}}

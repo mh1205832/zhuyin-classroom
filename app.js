@@ -364,6 +364,9 @@ const SFX = {
   tick() { tn(1500, 0, .03, 'square', .03); },
 };
 let voice = null;
+/* 全站語音：手機中文語音常把「嚇（ㄒㄧㄚˋ）」唸成 ㄏㄜˋ，唸之前換成同音字（恐嚇、嚇阻 除外） */
+(function () { try { const ss = window.speechSynthesis; if (!ss || ss.__zyfix) return; ss.__zyfix = 1; const sp = ss.speak.bind(ss);
+  ss.speak = function (u) { try { if (u && /^zh/i.test(u.lang || '') && /嚇/.test(u.text || '')) u.text = u.text.replace(/(恐)?嚇(?!阻)/g, (m, k) => k ? m : '下'); } catch (e) {} return sp(u); }; } catch (e) {} })();
 window.ZHV = function () { try { const vs = speechSynthesis.getVoices().filter(v => /^zh/i.test(v.lang)); if (!vs.length) return null; const sc = v => { let s = 0; const n = v.name || ''; if (/zh[-_]TW/i.test(v.lang)) s += 40; else if (/zh[-_]HK/i.test(v.lang)) s += 10; if (/Premium/i.test(n)) s += 60; if (/Enhanced/i.test(n)) s += 45; if (/Natural|Online/i.test(n)) s += 55; if (/Siri/i.test(n)) s += 35; if (/Mei-?Jia|Meijia|HsiaoChen|Hsiao|Yating|Hanhan/i.test(n)) s += 8; if (/Google/i.test(n)) s += 6; if (v.localService === false && /Google/i.test(n)) s += 2; if (/compact/i.test(v.voiceURI || '')) s -= 10; return s; }; return vs.slice().sort((x, y) => sc(y) - sc(x))[0]; } catch (e) { return null; } };
 function pickVoice() { if (!window.speechSynthesis) return; voice = window.ZHV(); }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }

@@ -310,6 +310,9 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sfx = k => { try { window.GAPI && GAPI.SFX && GAPI.SFX[k] && GAPI.SFX[k](); } catch (e) {} };
   const say = (t, en) => { try { const ss = speechSynthesis; try { ss.cancel(); ss.resume(); } catch (x) {} const go = () => { try { if (en) { const e = new SpeechSynthesisUtterance(en); e.lang = 'en-US'; e.rate = .85; e.__en = 1; ss.speak(e); } const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; const v = window.ZHV && window.ZHV(); if (v) u.voice = v; u.rate = (window.ADULT ? .8 : .65); ss.speak(u); } catch (x) {} }; clearTimeout(say._t); say._t = setTimeout(go, 80); } catch (e) {} };
+  /* 語音用：手機語音容易唸錯的破音字，依注音換成同音字再唸（畫面上的字不變） */
+  const SAYSUB = {'嚇ㄒㄧㄚˋ': '下'};
+  const spk = (arr, k) => arr.map(([c, z]) => SAYSUB[c + (z || '')] || c).map(c => c === '{E}' ? elfN().zh : c === '{N}' ? k.name : c === '{T}' ? k.pr : c).join('');
   const zyH = z => window.Slides && Slides.zyHTML ? Slides.zyHTML(z) : `<span class="zy">${z}</span>`;
   /* 每組：[顯示名, icons 檔, ICONS key, [[詞, 注音(字與字以空白隔開)] ×12]] —— 順序要和圖一致 */
   const SETS = [
@@ -491,7 +494,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const plain = (arr, k) => arr.map(([c]) => c === '{E}' ? elfN().zh : c === '{N}' ? k.name : c === '{T}' ? k.pr : c).join('');
   const zyH = z => window.Slides && Slides.zyHTML ? Slides.zyHTML(z) : `<span class="zy">${z}</span>`;
   const ruby = (arr, k) => { const tk = rubyT(arr, k); const out = []; tk.forEach((t, i) => { if (/^<span class="pu">/.test(t) && out.length) out[out.length - 1] = `<span class="nw">${out[out.length - 1]}${t}</span>`; else out.push(t); }); return out.join(''); };
-  const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);
+  const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"${SAYSUB[c + z] ? ` data-s="${SAYSUB[c + z]}"` : ''}><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);
   const bookDone = () => LS.get('books_done_' + (who().name || 'kid'), {});
   const SPINE = ['#7a2e2e', '#2f5d50', '#2e4a7a', '#8a6a2a', '#5a3a6e', '#9a4a2a', '#2a6a7a', '#6a2e4a', '#4a5a2a', '#7a4a2e'];
   function spineHTML(it, i) { const c = it.color || SPINE[i % SPINE.length], h = 150 + ((i * 37) % 5) * 9, w = 38 + ((i * 11) % 4) * 4; return `<button class="bk-sp ${it.next ? 'next' : ''} ${it.done ? 'dn' : ''}" data-k="${i}" style="--c:${c};height:${h}px;width:${w}px" aria-label="${esc(it.title)}"><i class="b1"></i><span>${esc(it.title)}</span><i class="b2"></i>${it.done ? '<em>✦</em>' : ''}</button>`; }
@@ -593,7 +596,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     const o = ov('book'); o._act = null; o._go = null; let p = 0; let lastInkPage = p; let lastSentPage = null; const solved = {};
     o.style.setProperty('--a', th[0]); o.style.setProperty('--b', th[1]);
     const pages = b.pages.length;
-    function textOf(pg) { let t = plain(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += plain(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => plain(x.l, k)).join('，還是'); } return t; }
+    function textOf(pg) { let t = spk(pg.t, k); if (pg.act && pg.act.type === 'choice') { if (solved[p] != null) t += spk(pg.act.opts[solved[p]].t, k); else t += '。' + pg.act.opts.map(x => spk(x.l, k)).join('，還是'); } return t; }
     function draw() {
       const oldTextSheet = document.getElementById('rdTextSheet'); if (oldTextSheet) oldTextSheet.remove();
       if (window.__rdClass && p !== lastInkPage) { try { window.__rdClearBookInk && window.__rdClearBookInk(); } catch (e) {} }
@@ -639,7 +642,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           }
         }
       }
-      $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
+      $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.s || r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
       $$('.rd-nm', o).forEach(r => r.onclick = () => { if (window.__rdClass) sfx('pop'); else sayZh(k.name); });
       if (act) drawAct(act);
       // Reserve controls on interactive classroom story pages.
@@ -704,7 +707,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       layer.querySelector('.rd-fulltext-close')?.focus();
     }
     function readPage() { const ls = $$('.rd-txt .zc, .rd-txt .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = textOf(b.pages[p]); let i = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (i > 0 && ls[i - 1]) ls[i - 1].classList.remove('lit'); if (i >= ls.length) { clearInterval(readPage.t); return; } ls[i++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
-    function readBranch(i) { const ls = $$('.rd-branch .zc, .rd-branch .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = plain(b.pages[p].act.opts[i].t, k); let j = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (j > 0 && ls[j - 1]) ls[j - 1].classList.remove('lit'); if (j >= ls.length) { clearInterval(readPage.t); return; } ls[j++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
+    function readBranch(i) { const ls = $$('.rd-branch .zc, .rd-branch .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = spk(b.pages[p].act.opts[i].t, k); let j = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (j > 0 && ls[j - 1]) ls[j - 1].classList.remove('lit'); if (j >= ls.length) { clearInterval(readPage.t); return; } ls[j++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
     function autoRead() { if (!window.__rdClass && LS.get('rd_auto', true)) setTimeout(readPage, 450); }
     // The same named tap is replayed on the peer so choices and egg taps agree.
     function bookTap(kind, i) {
@@ -740,12 +743,12 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         box.innerHTML = `<div class="rd-choice">${a.opts.map((x, i) => `<div class="rd-opt ${solved[p] === i ? 'sel' : ''}" data-i="${i}" role="button" tabindex="0">${em(x.i, 'em m')}<span class="rd-ol">${ruby(x.l, k)}</span><button class="rd-hear" aria-label="聽一聽" data-h="${i}">🔊</button></div>`).join('')}</div>`;
         let lock = 0;
         $$('.rd-opt', box).forEach(btn => btn.onclick = e => { const i = +btn.dataset.i; const hear = e.target.closest('.rd-hear'); if (lock || solved[p] != null) return;
-          if (hear) { e.stopPropagation(); sayZh(plain(a.opts[i].l, k)); return; }
+          if (hear) { e.stopPropagation(); sayZh(spk(a.opts[i].l, k)); return; }
           lock = 1; bookTap('choice', i); btn.classList.add('sel'); sfx('pop');
           /* 選了之後：先唸選項，再唸選完的故事（在點擊當下開始發聲，iPhone 才不會擋） */
           const pp = p, talk = !window.__rdClass; let labDone = !talk, drawn = false, said = false;
           const go = () => { if (said || !labDone || !drawn || p !== pp || !o.isConnected) return; said = true; readBranch(i); };
-          if (talk) { sayZh(plain(a.opts[i].l, k), () => { labDone = true; go(); }); setTimeout(() => { labDone = true; go(); }, 4500); }
+          if (talk) { sayZh(spk(a.opts[i].l, k), () => { labDone = true; go(); }); setTimeout(() => { labDone = true; go(); }, 4500); }
           setTimeout(() => { solved[p] = i; sfx('ok'); draw(); drawn = true; go(); }, 1500); });
       } else if (a.type === 'find') {
         if (solved[p] != null) { box.innerHTML = `<div class="rd-found">${em(a.target, 'em m')} × ${a.n} ✓</div>`; return; }

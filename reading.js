@@ -456,7 +456,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const stop = () => { try { speechSynthesis.cancel(); } catch (e) {} try { if (aud) aud.pause(); } catch (e) {} };
   const enAuto = () => LS.get('en_auto', false); /* 英文預設不自動念，點 🔊 才念 */
   const sayEn = (t, rate, onend) => { stop(); try { if (!enVoice) pickEn(); const u = new SpeechSynthesisUtterance(t); u.lang = window.__GB ? 'en-GB' : 'en-US'; if (enVoice) u.voice = enVoice; u.rate = rate || .85; u.pitch = 1.05; if (onend) u.onend = u.onerror = onend; speechSynthesis.speak(u); } catch (e) { onend && onend(); } };
-  const sayZh = (t, onend) => { stop(); try { const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; const v = window.ZHV && window.ZHV(); if (v) u.voice = v; u.rate = (window.ADULT ? .85 : .68); if (onend) u.onend = u.onerror = onend; speechSynthesis.speak(u); } catch (e) { onend && onend(); } };
+  const sayZh = (t, onend) => { stop(); try { const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; const v = window.ZHV && window.ZHV(); if (v) u.voice = v; u.rate = (window.ADULT ? .85 : .68); if (onend) u.onend = u.onerror = onend; try { speechSynthesis.resume(); } catch (x) {} speechSynthesis.speak(u); } catch (e) { onend && onend(); } };
   const phon = (k, cb) => { let fired = false; const onend = () => { if (fired) return; fired = true; clearTimeout(t); cb && cb(); }; const t = setTimeout(onend, 1600); const src = window.ENA && ENA[k]; if (!src) { onend(); return; } try { try { speechSynthesis.cancel(); } catch (e) {} const a = aud = (window.__unlockA || new Audio()); a.loop = false; a.src = src; a.volume = 1; a.onended = () => onend && onend(); a.onerror = () => onend && onend(); a.play().catch(() => onend && onend()); } catch (e) { onend && onend(); } };
   const seq = (ks, gap, done) => { let i = 0; const nx = () => { if (i >= ks.length) { done && done(); return; } const k = ks[i++]; typeof k === 'function' ? (k(), setTimeout(nx, gap)) : phon(k, () => setTimeout(nx, gap)); }; nx(); };
 
@@ -704,6 +704,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       layer.querySelector('.rd-fulltext-close')?.focus();
     }
     function readPage() { const ls = $$('.rd-txt .zc, .rd-txt .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = textOf(b.pages[p]); let i = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (i > 0 && ls[i - 1]) ls[i - 1].classList.remove('lit'); if (i >= ls.length) { clearInterval(readPage.t); return; } ls[i++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
+    function readBranch(i) { const ls = $$('.rd-branch .zc, .rd-branch .rd-nm', o); ls.forEach(x => x.classList.remove('lit')); const t = plain(b.pages[p].act.opts[i].t, k); let j = 0; const per = Math.max(180, 3800 / Math.max(ls.length, 1)); clearInterval(readPage.t); readPage.t = setInterval(() => { if (j > 0 && ls[j - 1]) ls[j - 1].classList.remove('lit'); if (j >= ls.length) { clearInterval(readPage.t); return; } ls[j++].classList.add('lit'); }, per * 1.15); sayZh(t, () => { clearInterval(readPage.t); ls.forEach(x => x.classList.remove('lit')); }); }
     function autoRead() { if (!window.__rdClass && LS.get('rd_auto', true)) setTimeout(readPage, 450); }
     // The same named tap is replayed on the peer so choices and egg taps agree.
     function bookTap(kind, i) {
@@ -741,7 +742,11 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         $$('.rd-opt', box).forEach(btn => btn.onclick = e => { const i = +btn.dataset.i; const hear = e.target.closest('.rd-hear'); if (lock || solved[p] != null) return;
           if (hear) { e.stopPropagation(); sayZh(plain(a.opts[i].l, k)); return; }
           lock = 1; bookTap('choice', i); btn.classList.add('sel'); sfx('pop');
-          setTimeout(() => { solved[p] = i; sfx('ok'); draw(); }, 1500); });
+          /* 選了之後：先唸選項，再唸選完的故事（在點擊當下開始發聲，iPhone 才不會擋） */
+          const pp = p, talk = !window.__rdClass; let labDone = !talk, drawn = false, said = false;
+          const go = () => { if (said || !labDone || !drawn || p !== pp || !o.isConnected) return; said = true; readBranch(i); };
+          if (talk) { sayZh(plain(a.opts[i].l, k), () => { labDone = true; go(); }); setTimeout(() => { labDone = true; go(); }, 4500); }
+          setTimeout(() => { solved[p] = i; sfx('ok'); draw(); drawn = true; go(); }, 1500); });
       } else if (a.type === 'find') {
         if (solved[p] != null) { box.innerHTML = `<div class="rd-found">${em(a.target, 'em m')} × ${a.n} ✓</div>`; return; }
         const items = []; for (let i = 0; i < a.n; i++) items.push({e: a.target, t: 1}); const am = [...a.among.matchAll(/\p{Extended_Pictographic}(️)?/gu)].map(m => m[0]); for (let i = 0; i < 9 - a.n; i++) items.push({e: am[i % am.length], t: 0});

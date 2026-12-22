@@ -310,9 +310,6 @@ window.VEN={"一": "one", "七": "seven", "三": "three", "三角形": "triangle
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sfx = k => { try { window.GAPI && GAPI.SFX && GAPI.SFX[k] && GAPI.SFX[k](); } catch (e) {} };
   const say = (t, en) => { try { const ss = speechSynthesis; try { ss.cancel(); ss.resume(); } catch (x) {} const go = () => { try { if (en) { const e = new SpeechSynthesisUtterance(en); e.lang = 'en-US'; e.rate = .85; e.__en = 1; ss.speak(e); } const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; const v = window.ZHV && window.ZHV(); if (v) u.voice = v; u.rate = (window.ADULT ? .8 : .65); ss.speak(u); } catch (x) {} }; clearTimeout(say._t); say._t = setTimeout(go, 80); } catch (e) {} };
-  /* 語音用：手機語音容易唸錯的破音字，依注音換成同音字再唸（畫面上的字不變） */
-  const SAYSUB = {'嚇ㄒㄧㄚˋ': '下'};
-  const spk = (arr, k) => arr.map(([c, z]) => SAYSUB[c + (z || '')] || c).map(c => c === '{E}' ? elfN().zh : c === '{N}' ? k.name : c === '{T}' ? k.pr : c).join('');
   const zyH = z => window.Slides && Slides.zyHTML ? Slides.zyHTML(z) : `<span class="zy">${z}</span>`;
   /* 每組：[顯示名, icons 檔, ICONS key, [[詞, 注音(字與字以空白隔開)] ×12]] —— 順序要和圖一致 */
   const SETS = [
@@ -492,6 +489,9 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   }
   const nameIt = (s, k) => String(s).replace(/\{N\}/g, k.name).replace(/\{T\}/g, k.pr);
   const plain = (arr, k) => arr.map(([c]) => c === '{E}' ? elfN().zh : c === '{N}' ? k.name : c === '{T}' ? k.pr : c).join('');
+  /* 語音用：手機語音容易唸錯的破音字，依注音換成同音字再唸（畫面上的字不變） */
+  const SAYSUB = {'嚇ㄒㄧㄚˋ': '下'};
+  const spk = (arr, k) => arr.map(([c, z]) => SAYSUB[c + (z || '')] || c).map(c => c === '{E}' ? elfN().zh : c === '{N}' ? k.name : c === '{T}' ? k.pr : c).join('');
   const zyH = z => window.Slides && Slides.zyHTML ? Slides.zyHTML(z) : `<span class="zy">${z}</span>`;
   const ruby = (arr, k) => { const tk = rubyT(arr, k); const out = []; tk.forEach((t, i) => { if (/^<span class="pu">/.test(t) && out.length) out[out.length - 1] = `<span class="nw">${out[out.length - 1]}${t}</span>`; else out.push(t); }); return out.join(''); };
   const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"${SAYSUB[c + z] ? ` data-s="${SAYSUB[c + z]}"` : ''}><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);

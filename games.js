@@ -48,8 +48,8 @@
   const LSG = {get() { try { return JSON.parse(localStorage.getItem(gKey()) || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(gKey(), JSON.stringify(v)); } catch (e) {} }};
 
   /* ---------- 遊戲區首頁 ---------- */
-  function renderHub(box) {
-    if (isAd()) return renderAd(box);
+  function renderHub(box) { if (isAd()) return renderAd(box); if (window.GX) return GX.hub(box, renderZy); renderZy(box); }
+  function renderZy(box) {
     data(); const st = LSG.get(); const total = Object.values(st).reduce((a, b) => a + b, 0);
     let rec = []; try { const w = G().who && G().who(); if (w) { const f = w.next && w.next.focus; const grp = (f && GROUPS.find(g => g.k !== 'all' && g.s.includes(f))) || (w.lv === 'k' ? GROUPS[0] : GROUPS[GROUPS.length - 1]);
       const pool = GAMES.filter(x => x.g === grp); rec = pool.filter(x => (st[x.id] || 0) < 3).slice(0, 3); if (rec.length < 3) rec = rec.concat(pool.filter(x => !rec.includes(x))).slice(0, 3);
@@ -59,7 +59,7 @@
     const pick = list[Math.floor(Math.random() * list.length)];
     box.innerHTML = `<button class="gz-play big" data-g="${pick.id}" style="--c:${g0.c}"><b>玩遊戲！</b><span>▶ 隨便來一個</span></button><div class="gz-lvl"><div class="gz-kgrp">${GROUPS.filter(g => g.k !== 'all').concat(GROUPS.filter(g => g.k === 'all')).map(g => { const stt = g.k === 'all' ? 'all' : gState(g); return `<button class="gz-gt ${g === g0 ? 'on' : ''} s-${stt}" data-grp="${g.k}" style="--c:${g.c}"><b>${g.name}</b><i>${stt === 'done' ? '學完了' : stt === 'now' ? '正在學' : stt === 'future' ? '還沒學' : '大挑戰'}</i></button>`; }).join('')}</div><label class="gz-only"><input type="checkbox" id="gzAll" ${window.__gzAll ? '' : 'checked'}> 只玩學過的符號（${gsyms(g0).join(' ')}）</label></div><div class="gz-kgrid">${list.map(card).join('')}</div>
       `;
-    box.onclick = e => { const bk = e.target.closest('[data-back]'); if (bk) { window.__gzGrp = null; renderHub(box); window.scrollTo(0, 0); return; } if (e.target.id === 'gzAll') { window.__gzAll = !e.target.checked; renderHub(box); return; } const gp = e.target.closest('[data-grp]'); if (gp) { window.__gzGrp = gp.dataset.grp; renderHub(box); window.scrollTo(0, 0); return; } const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };
+    box.onclick = e => { const bk = e.target.closest('[data-back]'); if (bk) { window.__gzGrp = null; renderZy(box); window.scrollTo(0, 0); return; } if (e.target.id === 'gzAll') { window.__gzAll = !e.target.checked; renderZy(box); return; } const gp = e.target.closest('[data-grp]'); if (gp) { window.__gzGrp = gp.dataset.grp; renderZy(box); window.scrollTo(0, 0); return; } const b = e.target.closest('[data-g]'); if (b) open(b.dataset.g); };
   }
 
   /* ---------- 共用的遊戲畫面 ---------- */
@@ -89,18 +89,19 @@
     p.animate([{transform: 'translate(-50%,-50%) scale(.4)', opacity: 1}, {transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(1.1)`, opacity: 0}], {duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => p.remove(); } }
   function finish(miss, total) {
     clearT(); const stars = miss === 0 ? 3 : miss <= Math.max(1, Math.round(total * .25)) ? 2 : 1;
-    const st = LSG.get(); st[cur.id] = Math.max(st[cur.id] || 0, stars); LSG.set(st);
+    const st = LSG.get(); st[cur.id] = Math.max(st[cur.id] || 0, stars); LSG.set(st); try { window.CLOUD && CLOUD.push && setTimeout(CLOUD.push, 800); } catch (e) {}
     sfx('win'); dou('cheer'); try { G().burst && G().burst(60); } catch (e) {}
     const g = cur; const stg = $('#gameOv .go-stage'); if (g.ad) return finishAd(g, stars, stg);
     stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
       <h2>${stars === 3 ? '太厲害了！全部答對！' : stars === 2 ? '好棒！再玩一次拿三顆星！' : '完成了！多練幾次會更快喔！'}</h2>
       <div class="go-btns"><button class="go-b" data-x="again"><svg class="gi"><use href="#i-undo"/></svg> 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">回遊戲區</button></div></div>`;
     say(stars === 3 ? '太厲害了，全部答對' : '完成了，好棒');
-    stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
+    stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next' && g.run) open(GX.next(g.id)); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
   }
   function open(id) {
-    data(); const g = GAMES.find(x => x.id === id); if (!g) return; try { window.__clsGame && __clsGame(id); } catch (e) {} clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
-    o.querySelector('.go-t').innerHTML = `<span class="go-ic">${window.GICON ? GICON(g.t.k) : g.t.ic}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
+    data(); const g = GAMES.find(x => x.id === id) || (window.GX && GX.find(id)); if (!g) return; try { window.__clsGame && __clsGame(id); } catch (e) {} clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
+    o.querySelector('.go-t').innerHTML = `<span class="go-ic">${g.icon || (window.GICON ? GICON(g.t.k) : g.t.ic)}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
+    if (g.run) { dou('run'); return g.run(stg); }
     const syms = gsyms(g.g).filter(s => SY[s]); tip(g.t.tip); dou('run');
     (ENG[g.t.k] || ENG.listen)(stg, syms);
   }
@@ -309,7 +310,7 @@
       <div class="go-btns"><button class="go-b" data-x="again">↻ Play again</button><button class="go-b alt" data-x="next">Next game ➜</button><button class="go-b ghost" data-x="hub">Back to games</button></div></div>`;
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; const D = adData(); if (x === 'again') openAd(g.id); else if (x === 'next') { const i = D.games.findIndex(q => q.id === g.id); openAd(D.games[(i + 1) % D.games.length].id); } else close(); };
   }
-  window.Games = {renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
+  window.Games = {kit: {say, sfx, dou, score, tip, good, bad, finish, later, stars: () => LSG.get()}, renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
 
   /* 遊戲裡單一注音符號 → 改用可愛的注音小精靈 */
   (function () {

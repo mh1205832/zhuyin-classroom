@@ -1,0 +1,23 @@
+#qCard{background:#fff;border:2px solid #F1E6D6;border-radius:22px;padding:14px 16px;margin:0 0 18px;box-shadow:0 8px 22px -18px #0005}
+#qCard .q-t{display:flex;align-items:center;gap:12px;margin-bottom:10px}#qCard .q-t>b{font-size:20px}
+.q-dots{display:flex;gap:6px;flex:1}.q-dots i{width:14px;height:14px;border-radius:50%;background:#EFE6DA}.q-dots i.on{background:#7FB08A}
+.q-col{border:0;background:#FFF7E8;border-radius:16px;padding:4px 12px 4px 8px;display:flex;align-items:center;gap:8px;min-height:48px;font:inherit;cursor:pointer}.q-col svg{width:36px;height:40px}.q-col em{font-style:normal;font-weight:800;color:#7a6a55}
+.q-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.q-i{border:2px solid #EFE6DA;background:#FFFCF7;border-radius:18px;padding:12px;min-height:72px;display:flex;align-items:center;gap:12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.q-i b{display:block;font-size:19px}.q-i small{color:#7d7466;font-size:13px}.q-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#FBE3D0;color:#B4622E;flex:none}.q-ic .ico{width:24px;height:24px}
+.q-i[data-q=r] .q-ic{background:#DCE8F3;color:#3F6D96}.q-i[data-q=p] .q-ic{background:#E1EEDC;color:#4C7D4F}
+.q-i.ok{background:#F1F7EE;border-color:#BFD8B8}.q-i.ok .q-ic{background:#7FB08A;color:#fff}.q-i.ok .q-ic .ico{display:none}.q-i.ok .q-ic::after{content:"";width:10px;height:19px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(43deg) translate(-2px,-2px)}
+.q-d{margin:10px 2px 0;color:#5c7a58;font-weight:700}
+.q-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:100001;background:#4C7D4F;color:#fff;border-radius:999px;padding:12px 22px;display:flex;gap:10px;align-items:center;font-size:18px;animation:qin .35s}.q-toast svg{width:24px;height:24px}
+#qHatch,#qBook{position:fixed;inset:0;z-index:100002;background:#3d3326cc;display:grid;place-items:center;padding:16px}
+.q-box{background:#FFFBF3;border-radius:30px;padding:26px 40px;text-align:center;min-width:min(320px,86vw)}.q-egg{cursor:pointer;touch-action:manipulation}.q-egg svg{width:190px;height:236px}.q-egg.shake{animation:qsh .45s}.q-h{font-size:24px;font-weight:800;margin:8px 0 0}
+.q-new svg{width:220px;height:246px;animation:qpop .5s}.q-box h2{margin:6px 0;font-size:28px}.q-box p{margin:0 0 12px;color:#7d7466;font-weight:700}.q-ok{min-width:140px;font-size:20px}
+.q-pg{background:#FFFBF3;border-radius:26px;width:min(860px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}.q-pg header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px solid #F1E6D6;font-size:20px}.q-pg header span{flex:1;color:#7d7466;font-weight:800}.q-pg header>b span{color:inherit}.q-x{width:48px;height:48px;border-radius:50%;border:0;background:#F3EADC;font-size:20px;cursor:pointer}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;padding:16px;overflow:auto;-webkit-overflow-scrolling:touch}.q-grid button,.q-no{border:0;border-radius:18px;background:#FFF;aspect-ratio:1/1.1;display:grid;place-items:center;font:800 34px inherit;color:#DDD0BD;box-shadow:inset 0 0 0 2px #F1E6D6}.q-grid button{cursor:pointer}.q-grid svg{width:78%;height:auto}.hop{animation:qsh .45s}
+@keyframes qin{from{opacity:0;transform:translate(-50%,-16px)}}@keyframes qsh{25%{transform:rotate(-7deg) scale(1.04)}60%{transform:rotate(7deg) scale(1.04)}}@keyframes qpop{from{transform:scale(.3)}70%{transform:scale(1.12)}}
+@media(max-width:620px){.q-row{grid-template-columns:1fr}.q-i{min-height:60px;padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.q-egg.shake,.q-new svg,.hop{animation:none}}
+/* 繪本字：iPad 直拿時放大 */
+@media(min-width:700px) and (max-width:1100px) and (orientation:portrait){#rdOv.book:not(.rd-class) .rd-line{font-size:34px!important;line-height:2!important}}
+@media(min-width:900px) and (orientation:landscape) and (min-height:620px){#rdOv.book:not(.rd-class) .rd-line{font-size:27px!important;line-height:1.95!important}}
+@media(max-width:620px){.rd-art.pd .en-credit,.en-pimg.pd .en-credit{max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px}}

@@ -16,7 +16,7 @@
   /* ---------- 語音 ---------- */
   let env = null;
   const pickEn = () => { try { const bad = /Fred|Albert|Junior|Ralph|Daniel|Alex|Eddy|Reed|Rocko|Grand|Flo|Sandy|Shelley|Kathy|Whisper|Zarvox|Trinoids|Bells|Boing|Bubbles|Cellos|Jester|Organ|Superstar|Wobble|Bad|Good|Bahh/i;
-    const sc = v => (/premium/i.test(v.name) ? 50 : 0) + (/enhanced|natural/i.test(v.name) ? 40 : 0) + (/Samantha|Ava|Allison|Susan|Zoe|Joelle|Nicky|Aria|Jenny|Google US English/i.test(v.name) ? 20 : 0) + (/en[-_]US/i.test(v.lang) ? 5 : 0) - (bad.test(v.name) ? 100 : 0);
+    const sc = v => (/premium/i.test(v.name) ? 50 : 0) + (/enhanced|natural/i.test(v.name) ? 40 : 0) + (/Samantha|Ava|Allison|Susan|Zoe|Joelle|Nicky|Aria|Jenny|Google US English/i.test(v.name) ? 20 : 0) + (/en[-_]US/i.test(v.lang) ? 5 : 0) - (bad.test(v.name) || /eloquence/i.test(v.voiceURI || '') ? 100 : 0);
     env = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => sc(b) - sc(a))[0] || null; } catch (e) {} };
   const sayEn = (t, rate) => { try { speechSynthesis.cancel(); if (!env) pickEn(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; if (env) u.voice = env; u.rate = rate || .82; u.pitch = 1.05; setTimeout(() => speechSynthesis.speak(u), 60); } catch (e) {} };
   const say = t => T().say(t);

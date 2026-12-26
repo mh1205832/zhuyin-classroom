@@ -15,6 +15,7 @@
     try { d.books = LS.get('books_done_' + name, {}); } catch (e) {}
     try { d.math = LS.get('math_' + name, {}); } catch (e) {}
     try { d.gstars = JSON.parse(localStorage.getItem('zyxt_gstars_' + name) || '{}'); } catch (e) {}
+    try { if (window.QUEST) d.quest = QUEST.snap(name); } catch (e) {}
     d.t = Date.now(); return d;
   }
   async function push() {
@@ -26,6 +27,7 @@
   function mergeIn(name, d) {
     if (!d) return;
     let ch = false;
+    try { if (window.QUEST && d.quest) QUEST.merge(name, d.quest); } catch (e) {}
     const progress = Z().progress, records = Z().records;
     const pg = progress[name] || (progress[name] = {});
     Object.entries(d.progress || {}).forEach(([lv, ls]) => { const m = pg[lv] || (pg[lv] = {}); Object.entries(ls || {}).forEach(([n, s]) => { if ((m[n] || 0) < s) { m[n] = s; ch = true; } }); });

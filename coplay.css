@@ -54,3 +54,5 @@ body.is-solo #togPanel{display:none}
 }
 @media(orientation:landscape) and (max-height:520px){#ovBack{grid-column:1/3;width:88px;height:auto;min-height:44px;padding:6px 4px;font-size:14px;line-height:1.25;white-space:normal;justify-content:center;text-align:center}#room .side .vid .ph-tip{display:none}}
 @media(max-width:620px){#room .side .vid .ph-tip{display:none}#room:not(.stu) #rLogout,#room:not(.stu) #rPrint,#room:not(.stu) #rSnap,#room:not(.stu) #rFull{display:none}}
+/* 手機：連上了就不佔位置，沒連上才顯示 */
+@media(max-width:620px){#room .conn{display:none}body:not(.is-solo) #room .conn:not(.on){display:block;position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:30;background:#22263A;color:#fff}}

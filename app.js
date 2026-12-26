@@ -727,8 +727,8 @@ function startNet() { const ses = ++NETSES;
     peer.on('error', e => { if (e.type === 'peer-unavailable') setConn('等待老師上線…'); else if (/network|server-error|socket-error|socket-closed|webrtc|unavailable-id/.test(e.type)) { setConn('重新連線中…'); try { peer.destroy(); } catch (x) {} setTimeout(() => { if (ses === NETSES) startNet(); }, 2500); } else setConn('連線問題：' + e.type); });
     peer.on('call', answerCall); peer.on('disconnected', () => { try { peer.reconnect(); } catch (x) {} });
   }
-  function connectT() { if (ses !== NETSES || !peer || peer.destroyed) return; if (conns.some(c => c.open) || (S._try && !S._try.dead && Date.now() - S._try.at < 7000)) return;
-    const c = peer.connect(base + '-t', {reliable: true}); if (!c) return; const tr = S._try = {at: Date.now()}; setupConn(c); setTimeout(() => { if (!c.open) { tr.dead = 1; try { c.close(); } catch (e) {} connectT(); } }, 6000); }
+  function connectT() { if (ses !== NETSES || !peer || peer.destroyed) return; if (conns.some(c => c.open) || (S._try && S._try.ses === ses && !S._try.dead && Date.now() - S._try.at < 7000)) return;
+    const c = peer.connect(base + '-t', {reliable: true}); if (!c) return; const tr = S._try = {at: Date.now(), ses}; setupConn(c); setTimeout(() => { if (!c.open) { tr.dead = 1; try { c.close(); } catch (e) {} connectT(); } }, 6000); }
   S._reconnect = connectT;
 }
 function setupConn(c) {

@@ -1326,8 +1326,8 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
     const o = document.createElement('div'); o.id = 'cpYT'; o.innerHTML = '<div id="cpYTp"></div><div class="cp-ytm"></div>'; $('#stage').insertBefore(o, $('#ink')); const y = yt = {id, o, p: null, at: at || 0, t0: Date.now(), play: play !== false, ok: 0, hush: 0};
     const msg = t => { const e = o.querySelector('.cp-ytm'); e.textContent = t; e.classList.toggle('on', !!t); }; clearInk(); sync();
     ytApi().then(() => { if (yt !== y) return; y.p = new YT.Player('cpYTp', {width: 1280, height: 800, videoId: id, host: 'https://www.youtube-nocookie.com', playerVars: {autoplay: y.play ? 1 : 0, start: Math.floor(ytNow()), rel: 0, modestbranding: 1, playsinline: 1}, events: {
-      onReady: () => { if (y.play) { y.p.playVideo(); setTimeout(() => { if (yt === y && !y.ok) msg(adult() ? 'Tap the video to start' : '點一下影片，就會開始'); }, 2500); } },
-      onError: () => msg(adult() ? 'This video cannot be played here. Please pick another one.' : '這支影片不能在這裡播放，請換一支'),
+      onReady: () => { if (y.play) { y.p.playVideo(); setTimeout(() => { if (yt === y && !y.ok && !y.err) msg(adult() ? 'Tap the video to start' : '點一下影片，就會開始'); }, 2500); } },
+      onError: () => { y.err = 1; msg(adult() ? 'This video cannot be played here. Please pick another one.' : '這支影片不能在這裡播放，請換一支'); },
       onStateChange: e => { const s = e.data; if (s === 1) msg(''); if (s !== 1 && s !== 2) return; const t = y.p.getCurrentTime();
         if (s === 1 && !y.ok) { y.ok = 1; if (y.play && Math.abs(ytNow() - t) > 1.5) { y.hush = Date.now() + 1200; y.p.seekTo(ytNow(), true); } return; } // 第一次開始播：追上對方的時間
         if (Date.now() < y.hush) return; if (S.role === 'student' && S.lockClick) { ytCmd({play: y.play, at: ytNow()}); popCard(aImg('🙌'), '先聽老師說喔'); return; }

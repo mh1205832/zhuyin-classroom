@@ -17,7 +17,7 @@
   /* 只有孩子真的在書、遊戲、數學、動畫或教室裡時才算（雲端還原資料時不算） */
   Storage.prototype.setItem = function (k, v) { const r = rawSet.apply(this, arguments);
     try { if (this === localStorage && typeof k === 'string') {
-      const t = /^zyxt_(books_done_|en_prog_|en30_)/.test(k) && on('#rdOv') ? 'r' : (/^zyxt_gstars/.test(k) && on('#gameOv')) || (/^zyxt_math_/.test(k) && on('#mathOv')) ? 'p' : (k === 'zyxt_vseen' && on('#vidOv')) || (k === 'zyxt_progress' && inRoom()) ? 'l' : '';
+      const t = /^zyxt_(books_done_|en_prog_|en30_)/.test(k) && on('#rdOv') ? 'r' : (/^zyxt_gstars/.test(k) && on('#gameOv')) || (/^zyxt_math_(?!in$)/.test(k) && /"log":\[\{/.test(v) && on('#mathOv')) ? 'p' : (k === 'zyxt_vseen' && on('#vidOv')) || (k === 'zyxt_progress' && inRoom()) ? 'l' : '';
       if (t) setTimeout(() => mark(t), 60); } } catch (e) {} return r; };
   function mark(t) { const n = who(); if (!n || !kidMode()) return; const q = get(n); if (q[t]) return; q[t] = 1; const full = q.l && q.r && q.p; let sym = '';
     if (full && !q.got[q.day]) { const has = new Set(Object.values(q.got)); sym = [...ZYC.ALL].find(c => !has.has(c)) || ZYC.ALL[Object.keys(q.got).length % 37]; q.got[q.day] = sym; }

@@ -1723,7 +1723,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 /* 課堂中的遊戲／動畫：放在白板上，不蓋住視訊 */
 #stage #gameOv.in-stage,#stage #vidOv.in-stage{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1280px!important;height:800px!important;z-index:3!important;border-radius:26px;overflow:hidden;box-sizing:border-box}
 </style>
-<link rel="stylesheet" href="coplay.css?v=278">
+<link rel="stylesheet" href="coplay.css?v=282">
 <div id="room" class="hide">
   <div class="rbar">
     <button class="rb" id="rHome" aria-label="回首頁"><svg class="ico"><use href="#i-home"/></svg></button><button class="rb" id="rLogout" type="button" title="登出帳號" aria-label="登出帳號"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg></button>
@@ -1751,7 +1751,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
       <label class="vol live-only"><svg class="ico"><use href="#i-snd"/></svg><span id="volLbl">對方音量</span><input type="range" id="vol" min="0" max="200" value="100" aria-label="對方音量"><b id="volN">100%</b></label>
       <label class="vol"><svg class="ico"><use href="#i-spk"/></svg><span>音效朗讀</span><input type="range" id="sfxVol" min="0" max="100" value="80" aria-label="音效與朗讀音量"><b id="sfxN">80%</b></label>
       <div class="vrow live-only"><button class="btn" id="camBtn"><svg class="ico"><use href="#i-cam"/></svg>開鏡頭</button><button class="btn" id="micBtn"><svg class="ico"><use href="#i-mic"/></svg>麥克風</button></div>
-      <div class="panel tool tonly" id="togPanel"><h4>一起上課</h4><div class="tog"><button data-cp="book"><svg class="ico"><use href="#i-book"/></svg>讀書</button><button data-cp="game"><svg class="ico"><use href="#i-game"/></svg>玩遊戲</button><button data-cp="vid"><svg class="ico"><use href="#i-film"/></svg>看影片</button></div></div>
+      <div class="panel tool tonly" id="togPanel"><h4>一起上課</h4><div class="tog"><button data-cp="book"><svg class="ico"><use href="#i-book"/></svg>讀書</button><button data-cp="game"><svg class="ico"><use href="#i-game"/></svg>玩遊戲</button><button data-cp="math"><svg class="ico"><use href="#i-pencil"/></svg>算數學</button><button data-cp="vid"><svg class="ico"><use href="#i-film"/></svg>看影片</button></div></div>
       <div class="panel tool tonly" id="praisePanel"><h4>給獎勵</h4><div class="praise" id="praise"></div></div>
       <div class="panel tool tonly"><h4>老師工具</h4>
         <div class="vrow" style="flex-wrap:wrap">
@@ -1849,15 +1849,15 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="print.js?v=243"></script>
 <script src="mouth.js?v=243"></script>
 <script src="gifs.js?v=243"></script>
-<script src="slides.js?v=260"></script>
+<script src="slides.js?v=282"></script>
 <script src="dou.js?v=243"></script>
 <script src="gicons.js?v=243"></script>
 <script src="games.js?v=276"></script>
 <script src="games2.js?v=274"></script>
 <script src="mathrec.js?v=263"></script>
-<script src="math.js?v=281"></script>
-<link rel="stylesheet" href="math.css?v=281">
-<link rel="stylesheet" href="games2.css?v=272">
+<script src="math.js?v=282"></script>
+<link rel="stylesheet" href="math.css?v=282">
+<link rel="stylesheet" href="games2.css?v=282">
 <script src="phrases.js?v=274"></script>
 <script src="videos.js?v=276"></script>
 <script src="evie-practice.js?v=243"></script>
@@ -1876,13 +1876,13 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=280"></script>
+<script src="app.js?v=282"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>
 <script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(x){if(!/INPUT|TEXTAREA/.test(x.target.tagName))x.preventDefault()},{passive:false});document.addEventListener('selectstart',function(x){if(!/INPUT|TEXTAREA/.test((x.target.tagName||x.target.parentNode&&x.target.parentNode.tagName)||''))x.preventDefault()});document.addEventListener('touchmove',function(x){if(x.touches.length>1)x.preventDefault()},{passive:false})})();</script>
 <link rel="stylesheet" href="quest.css?v=274">
-<script src="quest.js?v=274"></script>
+<script src="quest.js?v=282"></script>
 <script src="cloud.js?v=274"></script>
 </body>
 </html>

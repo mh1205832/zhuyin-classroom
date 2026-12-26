@@ -1177,7 +1177,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
    鏡像畫在一個固定 1280×800 的框（iframe）裡，所以手機、iPad、電腦看到的排版完全一樣；
    白板的畫筆在它上面，照常可以用。中文繪本用 reading.js 原本的翻頁同步。 */
 (function () {
-  const OV = {game: 'gameOv', vid: 'vidOv', en: 'rdOv'}, BIG = 400;
+  const OV = {game: 'gameOv', vid: 'vidOv', en: 'rdOv', math: 'mathOv'}, BIG = 400;
   const inRoom = () => S.role !== 'solo' && !!S.role && !$('#room').classList.contains('hide');
   const online = () => conns.some(c => c.open);
   const adult = () => { try { return !!lvOf(S.lv).adult; } catch (e) { return false; } };
@@ -1233,7 +1233,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
     queueMicrotask(() => { if (host !== h) return; host = null; if (!o.classList.contains('on')) return; host = Host(k, o); openView(host.v, k, true); host.snap(); sync(); });
     return true;
   }
-  const shut = k => { const r = rootOf(k); if (!r || !r.classList.contains('on')) return; own++; try { if (k === 'game') Games.close(); else if (k === 'vid') Videos.stop(); else Reading.close(); } catch (e) {} own--; };
+  const shut = k => { const r = rootOf(k); if (!r || !r.classList.contains('on')) return; own++; try { if (k === 'game') Games.close(); else if (k === 'vid') Videos.stop(); else if (k === 'math') MathZone.close(); else Reading.close(); } catch (e) {} own--; };
   function end() { const h = host; host = null; if (!h) return; if (h.stop) { h.stop(); net({t: 'cp', o: 'end', v: h.v}); } if (view && view.v === h.v) closeView(); sync(); }
 
   /* ---------- 顯示畫面 ---------- */
@@ -1243,7 +1243,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
     frame = document.createElement('iframe'); frame.id = 'cpView'; frame.title = '一起上課的畫面'; frame.setAttribute('scrolling', 'no');
     ready = new Promise(res => { frame.onload = () => { const d = frame.contentDocument; if (!d || d.__cp) return res(d); d.__cp = 1;
       document.querySelectorAll('style,link[rel="stylesheet"]').forEach(s => { if (s.closest('#stage,#cpHost')) return; d.head.appendChild(d.importNode(s, true)); });
-      const st = d.createElement('style'); st.textContent = 'html,body{margin:0;width:1280px;height:800px;overflow:hidden;background:#fff}html,body,*{-webkit-user-select:none;user-select:none}body{touch-action:manipulation}#gameOv,#vidOv,#rdOv{z-index:1!important}#rdOv.en .en-body{max-width:1120px}#vidOv{background:#1d2740}'; d.head.appendChild(st);
+      const st = d.createElement('style'); st.textContent = 'html,body{margin:0;width:1280px;height:800px;overflow:hidden;background:#fff}html,body,*{-webkit-user-select:none;user-select:none}body{touch-action:manipulation}#gameOv,#vidOv,#rdOv,#mathOv{z-index:1!important}#rdOv.en .en-body{max-width:1120px}#vidOv{background:#1d2740}'; d.head.appendChild(st);
       document.querySelectorAll('body>svg').forEach(s => { if (s.querySelector('symbol,defs')) d.body.appendChild(d.importNode(s, true)); });
       const r = d.createElement('div'); r.id = 'cpRoot'; d.body.appendChild(r); wire(d); res(d); }; });
     frame.srcdoc = '<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"></head><body></body></html>';
@@ -1271,7 +1271,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
 
   /* ---------- 點畫面 ---------- */
   function mayTap(n) { if (S.role !== 'student') return true; if (S.lockClick) { popCard(aImg('🙌'), '先聽老師說喔'); return false; }
-    if (S.follow && online() && n.closest('.go-x,.vo-x,.rd-x,.rd-x2,[data-x="hub"]')) { popCard(aImg('🙌'), adult() ? 'Your teacher will close it' : '老師會幫你關喔'); return false; } return true; }
+    if (S.follow && online() && n.closest('.go-x,.vo-x,.rd-x,.rd-x2,.mo-x,[data-x="hub"]')) { popCard(aImg('🙌'), adult() ? 'Your teacher will close it' : '老師會幫你關喔'); return false; } return true; }
   function tap(n, x, y, quiet) { const w = view; if (!w || !w.root) return; while (n && !w.rev.has(n)) n = n.parentNode; if (!n) return; const e = n.nodeType === 3 ? n.parentNode : n; if (!mayTap(e)) return; const id = w.rev.get(n);
     if (w.mine) { if (host && host.act) host.act({id}); } else net({t: 'cpi', v: w.v, e: 'click', id, x, y}); if (!quiet) { ring(x, y, 'me'); if (w.mine) net({t: 'cpi', v: w.v, e: 'ring', x, y}); } }
   function ring(x, y, c) { const r = document.createElement('i'); r.className = 'cp-ring ' + (c || ''); r.style.left = x + 'px'; r.style.top = y + 'px'; $('#stage').appendChild(r); setTimeout(() => r.remove(), 650); }
@@ -1362,7 +1362,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   }
   /* 有人剛連上：把正在進行的東西補給他 */
   function greet(c) { if (host && host.snap) host.snap([c]); else if (yt) { try { c.send({t: 'yt', o: 'open', id: yt.id, at: ytNow(), play: yt.play}); } catch (e) {} } else if (kind() === 'book' && window.__clsBook) { const o = el('rdOv'); try { c.send({t: 'book', id: window.__clsBook, solo: 1}); c.send({t: 'bpg', id: window.__clsBook, p: o._p ? o._p() : 0}); } catch (e) {} } }
-  function open(k, id) { if (k === 'book') { openClassBook(String(id)); return; } if (k === 'game') Games.open(String(id)); else if (k === 'ad') Games.openAd(String(id)); else if (k === 'vid') Videos.play(String(id)); else if (k === 'phr') Videos.playPhr([+id], 0); else if (k === 'en') Reading.openEn(+id); else if (k === 'yt') playYT(String(id)); }
+  function open(k, id) { if (k === 'book') { openClassBook(String(id)); return; } if (k === 'game') Games.open(String(id)); else if (k === 'math') MathZone.open(String(id)); else if (k === 'ad') Games.openAd(String(id)); else if (k === 'vid') Videos.play(String(id)); else if (k === 'phr') Videos.playPhr([+id], 0); else if (k === 'en') Reading.openEn(+id); else if (k === 'yt') playYT(String(id)); }
   /* 鍵盤：書用左右鍵翻頁，遊戲不會翻到下面的教材 */
   function keys(e) { const k = kind(); if (!k) return false; const nx = /^(ArrowRight|PageDown|>|\.|。)$/.test(e.key), pv = /^(ArrowLeft|PageUp|<|,|，)$/.test(e.key);
     if (k === 'game') { const b = !view.mine && /^Arrow/.test(e.key) && view.doc && view.doc.querySelector(`[data-d="${e.key.slice(5).toLowerCase()}"]`); if (b) { tap(b, 0, 0, 1); return true; } return nx || pv; }
@@ -1370,12 +1370,12 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
 
   /* ---------- 畫筆模式也能按按鈕：輕點一下＝按；拖著畫＝畫 ---------- */
   function under(e) { const st = $('#stage').getBoundingClientRect(), x = (e.clientX - st.left) * 1280 / st.width, y = (e.clientY - st.top) * 800 / st.height; const BT = 'button,[role=button],[data-act],a,.w,.zc[data-c],.rd-nm,.rd-opt';
-    if (view && view.doc) { const n = view.doc.elementFromPoint(x, y); const b = n && n.closest && n.closest(BT + ',.gw-hole,.gm-card,.gb-b,.gq-img'); return b ? () => tap(n, x, y) : null; }
+    if (view && view.doc) { const n = view.doc.elementFromPoint(x, y); const b = n && n.closest && n.closest(BT + ',.mz-cell,.mz-box,.mz-d.bw,.gw-hole,.gm-card,.gb-b,.gq-img'); return b ? () => tap(n, x, y) : null; }
     const n = document.elementsFromPoint(e.clientX, e.clientY).find(a => a.id !== 'ink' && a.id !== 'gifL'); const b = n && n.closest && n.closest('#stage') && n.closest(BT); return b && !b.disabled ? () => (n.click ? n : b).click() : null; }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden && host && host.out && host.k === 'game' && online()) net({t: 'chat', name: '系統', x: '老師暫時離開畫面，遊戲會變慢'}); });
   const pt = (x, y) => { snd('pt', {x, y}); if (view && view.mine && view.doc) pt2(x, y); };
-  window.CP = {pt, inRoom, take, place, snd, tap, open, playYT, closeAll, back, kind, inkPage, sync, keys, under, onNet, greet, warm: () => { if (inRoom()) mkFrame(); }, get hosting() { return !!(host && host.out); }, get view() { return view; }, get yt() { return yt; }};
+  window.CP = {pt, wipe: () => { if (!inRoom() || !(S.ink.ov || []).length) return; clearInk(); net({t: 'clr', page: 'ov'}); }, inRoom, take, place, snd, tap, open, playYT, closeAll, back, kind, inkPage, sync, keys, under, onNet, greet, warm: () => { if (inRoom()) mkFrame(); }, get hosting() { return !!(host && host.out); }, get view() { return view; }, get yt() { return yt; }};
   window.__clsPlace = place;
   $('#ovBack') && ($('#ovBack').onclick = back);
 
@@ -1383,7 +1383,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   const h = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const mem = {}; let tabs = null;
   function pick(tab) {
-    const ad = adult(); tabs = ad ? [['game', 'Games', 'i-game'], ['vid', 'Videos', 'i-film']] : [['book', '一起讀書', 'i-book'], ['game', '一起玩', 'i-game'], ['vid', '一起看', 'i-film']]; if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
+    const ad = adult(); tabs = ad ? [['game', 'Games', 'i-game'], ['vid', 'Videos', 'i-film']] : [['book', '一起讀書', 'i-book'], ['game', '一起玩', 'i-game'], ['math', '算數學', 'i-pencil'], ['vid', '一起看', 'i-film']]; if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
     let o = el('clsPick'); if (!o) { o = document.createElement('div'); o.id = 'clsPick'; document.body.appendChild(o); }
     o.innerHTML = `<div class="cp-box" role="dialog" aria-modal="true"><header><div class="cp-tabs">${tabs.map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === tab}"><svg class="ico"><use href="#${t[2]}"/></svg>${t[1]}</button>`).join('')}</div><button class="cp-x" aria-label="${ad ? 'Close' : '關閉'}">✕</button></header><div class="cp-sub"></div><div class="cp-grid g-${tab}"></div></div>`;
     const sub = o.querySelector('.cp-sub'), grid = o.querySelector('.cp-grid'); const go = (k, id) => { o.remove(); if (S.role === 'student' && online()) net({t: 'cpr', k, id}); else open(k, id); };
@@ -1393,6 +1393,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
         const list = Reading.catalog().filter(b => c === 'zh' ? b.lang === 'zh' && !b.zy : c === 'zy' ? !!b.zy : b.lang === 'en' && (c === 'en1' ? b.gr <= 1 : b.gr >= 2)).filter(b => !mem.q || b.title.toLowerCase().includes(mem.q.toLowerCase()));
         grid.innerHTML = list.map(b => `<button data-k="${b.lang === 'zh' ? 'book' : 'en'}" data-id="${b.lang === 'zh' ? b.id : b.idx}"><span class="cv">${b.cover ? `<img src="${b.cover}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${h(b.title)}</i></span><b>${h(b.title)}</b></button>`).join('') || '<p>沒有找到</p>'; }
       else if (tab === 'game' && ad) { const D = Games.adData(); c = c && D.units.some(u => String(u.k) === c) ? c : String(D.units[0].k); sub.innerHTML = chips(D.units.map(u => [String(u.k), u.k === 'all' ? u.name : `${u.k + 1}. ${u.name}`]), c); grid.innerHTML = D.games.filter(g => String(g.u.k) === c).map(g => `<button data-k="ad" data-id="${g.id}"><span class="ic">${window.GICON ? GICON(g.t.k) || g.t.ic : g.t.ic}</span><b>${h(g.t.name)}</b></button>`).join(''); }
+      else if (tab === 'math') { const LV = MathZone.LV; c = c || MathZone.myLv(); const L = LV.find(l => l.k === c) || LV[1]; sub.innerHTML = chips(LV.map(l => [l.k, l.name]), L.k); grid.innerHTML = L.t.map(t => `<button data-k="math" data-id="${L.k}-${t[0]}"><span class="ic mt" style="color:${L.c}">${h(t[2])}</span><b>${h(t[1])}</b></button>`).join(''); }
       else if (tab === 'game') { const Z = [...new Set(Games.list().map(g => g.g))], X = [['math', '數學'], ['en', '英文'], ['zh', '中文'], ['sci', '自然']]; const f = [...((lvOf(S.lv).lessons[S.n] || {}).focus || '')].find(x => /[ㄅ-ㄩ]/.test(x)); if (!c) c = (Z.find(g => f && g.k !== 'all' && g.s.includes(f)) || Z[0]).k; const L = mem.lv || 1, sj = X.find(x => x[0] === c);
         sub.innerHTML = chips(Z.map(g => [g.k, g.name]).concat(X), c) + (sj ? `<span class="cp-lv">${['簡單', '普通', '挑戰'].map((n, i) => `<button data-l="${i + 1}" aria-pressed="${L === i + 1}">${n}</button>`).join('')}</span>` : '');
         grid.innerHTML = (sj ? GX.list.filter(g => g.sub === c && g.L === L) : Games.list().filter(g => g.g.k === c)).map(g => `<button data-k="game" data-id="${g.id}"><span class="ic">${g.icon || (window.GICON ? GICON(g.t.k) : '')}</span><b>${h(g.t.name)}</b><small>${h(g.t.tip || '')}</small></button>`).join(''); }

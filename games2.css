@@ -114,3 +114,5 @@ body:has(#labOv) .nav{display:none!important}
 .low~.go-tip{bottom:auto;top:calc(56px + env(safe-area-inset-top))}
 .x-spk.x-spk{box-shadow:none;border:0}
 .low .x-beam{transform:rotate(calc(var(--t)*.55))}.low .x-pan{transform:rotate(calc(var(--t)*-.55))}.low .x-sc{max-height:calc(var(--h)*42)}.low .x-bal{gap:18px}.low .x-bag p{margin:0 auto}.low .x-bag p small{display:none}
+/* iPad：句子小火車放大 */
+@media (min-width:641px) and (min-height:641px){.x-rail .car{min-width:84px;height:66px;font-size:28px}.x-rail .eng img{width:88px;height:88px}.x-tr .x-lt.w button{font-size:32px;min-height:72px;padding:10px 24px}}

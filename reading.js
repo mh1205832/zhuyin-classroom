@@ -469,7 +469,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const MK = () => 'rd_mode_' + (who().name || ''); let mode = LS.get(MK(), 'books');
   function renderHub(box) {
     box = box || $('#rdBox'); if (!box) return; mode = LS.get(MK(), 'books');
-    box.classList.toggle('magic', mode === 'en'); box.classList.toggle('lb-box', mode !== 'en'); if (mode !== 'en') box.removeAttribute('style'); try { window.scrollTo(0, 0); } catch (e) {} box.dataset.mode = mode;
+    box.classList.remove('magic'); box.classList.add('lb-box'); box.classList.toggle('lb-en', mode === 'en'); try { window.scrollTo(0, 0); } catch (e) {} box.dataset.mode = mode;
     if (mode === 'en') { box.innerHTML = '<div class="lib-top"><button class="lib-btn lib-back">← 回圖書館</button></div><div id="rdIn"></div>'; $('.lib-back', box).onclick = () => { mode = 'books'; LS.set(MK(), mode); sfx('pop'); renderHub(box); }; enHub($('#rdIn', box)); return; }
     box.innerHTML = '<div id="rdIn"></div>'; booksHub($('#rdIn', box));
     if (!renderHub.ld) { renderHub.ld = 1; setTimeout(() => ['kids', ...(window.BOOKS || []).filter(b => !b.pd).map(b => b.id + '-c')].forEach(pack), 5000); } // 書裡的插圖晚點再下載，不要和書架搶
@@ -497,6 +497,31 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const ruby = (arr, k) => { const tk = rubyT(arr, k); const out = []; tk.forEach((t, i) => { if (/^<span class="pu">/.test(t) && out.length) out[out.length - 1] = `<span class="nw">${out[out.length - 1]}${t}</span>`; else out.push(t); }); return out.join(''); };
   const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"${SAYSUB[c + z] ? ` data-s="${SAYSUB[c + z]}"` : ''}><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);
   const bookDone = () => LS.get('books_done_' + (who().name || 'kid'), {});
+  /* 閱讀館固定一個畫面、不能上下捲（v288）：回傳 el 上緣到畫面底（或底部選單）還剩多少高度 */
+  const roomH = el => { const nav = $('nav.nav') || $('nav'), nr = nav && nav.getBoundingClientRect(), bot = nr && nr.width > innerWidth / 2 && nr.top > innerHeight / 2 ? nr.top : innerHeight; return bot - el.getBoundingClientRect().top; };
+  /* 左右滑：手指跟著整頁動，放開就換一批；只移動一層、沒有逐格計算。can(d) 能不能換、turn(d) 換頁 */
+  function swiper(grid, can, turn) {
+    const back = () => { grid.style.transition = 'transform .22s ease-out,opacity .22s'; grid.style.transform = 'translate3d(0,0,0)'; grid.style.opacity = '1'; };
+    const go = d => { if (!can(d)) return false; sfx('flip'); turn(d); grid.style.transition = 'none'; grid.style.transform = `translate3d(${d * 60}%,0,0)`; grid.style.opacity = '.3'; grid.offsetWidth; back(); return true; };
+    let t0 = null, slid = 0;
+    grid.addEventListener('touchstart', e => { slid = 0; t0 = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: 0, dx: 0} : null; }, {passive: true});
+    grid.addEventListener('touchmove', e => { if (!t0) return; const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y; if (!t0.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { t0 = null; return; } if (Math.abs(dx) < 10) return; t0.on = 1; slid = 1; grid.style.transition = 'none'; }
+      if (e.cancelable) e.preventDefault(); t0.dx = dx; grid.style.transform = `translate3d(${can(dx < 0 ? 1 : -1) ? dx : dx * .25}px,0,0)`; }, {passive: false});
+    const lift = () => { const t = t0; t0 = null; if (!t || !t.on) return; setTimeout(() => { slid = 0; }, 350); const far = Math.abs(t.dx) > Math.min(110, grid.clientWidth * .16) || (Math.abs(t.dx) > 30 && Date.now() - t.t < 260); if (!far || !go(t.dx < 0 ? 1 : -1)) back(); };
+    grid.addEventListener('touchend', lift); grid.addEventListener('touchcancel', () => { if (t0 && t0.on) back(); t0 = null; });
+    grid.addEventListener('click', e => { if (slid) { e.stopPropagation(); e.preventDefault(); } }, true); // 滑的時候不會誤點
+    return go; }
+  const PAGER = '<div class="lb-pager"><button class="lb-pv" aria-label="上一頁">‹</button><span class="lb-no"></span><button class="lb-nx" aria-label="下一頁">›</button></div>';
+  const pagerSet = (p, pg, mx) => { p.hidden = mx < 2; $('.lb-no', p).textContent = `${pg + 1} / ${mx}`; $('.lb-pv', p).disabled = !pg; $('.lb-nx', p).disabled = pg >= mx - 1; };
+  /* 英文課程的課次清單：一頁放得下幾個就放幾個，左右換頁 */
+  function pageList(list) {
+    const it = [...list.children]; if (!it.length || list.hidden) return; list.insertAdjacentHTML('afterend', PAGER); const p = list.nextElementSibling; list.classList.add('lb-list');
+    let pg = 0, per = 6, from = Math.max(0, it.findIndex(x => x.classList.contains('next')));
+    const draw = () => { const W = list.clientWidth, cols = W >= 900 ? 3 : W >= 560 ? 2 : innerHeight < 520 ? 2 : 1, lo = innerHeight < 520, av = roomH(list) - (lo ? 42 : 70); per = Math.max(1, Math.floor((av + 12) / (lo ? 64 : 82))) * cols; pg = Math.floor(from / per); show(); list.style.setProperty('--n', cols); };
+    const mx = () => Math.ceil(it.length / per), show = () => { it.forEach((x, i) => { x.style.display = i >= pg * per && i < (pg + 1) * per ? '' : 'none'; }); pagerSet(p, pg, mx()); };
+    const go = swiper(list, d => pg + d >= 0 && pg + d < mx(), d => { pg += d; from = pg * per; show(); });
+    p.onclick = e => { const b = e.target.closest('button'); if (b) go(b.classList.contains('lb-nx') ? 1 : -1); };
+    const rs = () => list.isConnected ? draw() : removeEventListener('resize', rs); addEventListener('resize', rs); draw(); requestAnimationFrame(draw); }
   /* ---------- 書架（v284）：一頁一頁的封面牆，點一下就打開。
      不能滑、沒有 3D 和逐格動畫，一次只放一頁的封面，舊 iPad 也順。 ---------- */
   const TOPICS = [['', '✨', '全部', 'All'], ['新書', '🆕', '新書', 'New'], ['注音', 'ㄅ', '注音', 'Zhuyin'], ['動物', '🐻', '動物', 'Animals'], ['冒險', '🧭', '冒險', 'Adventure'], ['童話', '🏰', '童話', 'Tales'], ['節日', '🎄', '節日', 'Holidays'], ['美食', '🍰', '美食', 'Food'], ['日常', '🏠', '日常', 'Daily life'], ['世界繪本', '🌍', '世界', 'World']];
@@ -511,7 +536,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
     if (full) { curGr = LS.get('rd_gr_' + nm, KID[kidOf()].lv === 'g2' ? 'g2' : kidOf() === 'kid' ? '' : 'k1') || ''; curLang = LS.get('rd_lang_' + nm, '') || ''; } // 年級、語言：每個孩子各自記住
     let pg = full ? libPg : 0, per = 8, cols = 4, list = [], from = 0;
     const wrap = document.createElement('div'); wrap.className = 'lb ' + (full ? '' : 'lb-sub');
-    wrap.innerHTML = (full ? '<div class="lb-tabs"></div><div class="lb-top"></div><div class="lb-now"></div>' : '') + '<div class="lb-grid"></div><div class="lb-pager"><button class="lb-pv" aria-label="上一頁">‹</button><span class="lb-no"></span><button class="lb-nx" aria-label="下一頁">›</button></div>';
+    wrap.innerHTML = (full ? '<div class="lb-tabs"></div><div class="lb-top"></div><div class="lb-now"></div>' : '') + '<div class="lb-grid"></div>' + PAGER;
     const grid = $('.lb-grid', wrap), pager = $('.lb-pager', wrap);
     const inG = it => it.lang !== 'en' || !curGr || (curGr === 'k1' ? it.gr <= 1 : it.gr >= 2);
     const base = () => full ? items.filter(it => (!curLang || it.lang === curLang) && inG(it)) : items;
@@ -522,16 +547,13 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       $('.lb-top', wrap).innerHTML = TOPICS.filter(t => !t[0] || b.some(it => (it.cats || []).includes(t[0]))).map(t => `<button data-c="${t[0]}" aria-pressed="${t[0] === curCat}"><i>${t[1]}</i><b>${t[2]}</b><small>${t[3]}</small></button>`).join('');
       const n = b.find(it => !it.done) || b[0], d = b.filter(it => it.done).length, now = $('.lb-now', wrap); now.hidden = !n; if (n) { now.dataset.k = items.indexOf(n);
         now.innerHTML = `<button class="lb-go"><span class="lb-cv ${n.cover ? '' : 'no'}" style="--c:${n.color || '#7fbf8e'}" data-t="${esc(n.title)}">${coverHTML(n)}</span><span class="lb-tx"><small>下一本讀這個 · Read next</small><b>${esc(n.title)}</b><em>開始看 Read ▶</em></span></button><div class="lb-pr"><b>${d}<small> / ${b.length}</small></b><span>讀完的書 Finished</span><i><u style="width:${b.length ? d / b.length * 100 : 0}%"></u></i></div>`; } };
-    /* 依畫面大小決定一頁放幾本 */
-    const fit = () => { const W = grid.clientWidth || (box && box.clientWidth) || innerWidth - 24, ph = W < 520, land = innerHeight < 520;
-      const nav = $('nav.nav') || $('nav'), nr = nav && nav.getBoundingClientRect(), bot = nr && nr.top > innerHeight / 2 ? nr.top : innerHeight, gap = ph ? 10 : 14, av = bot - (grid.getBoundingClientRect().top + scrollY) - 70;
-      const rows = c => Math.floor((av + gap) / ((W - gap * (c - 1)) / c * 4 / 3 + (ph ? 44 : 50) + gap));
-      cols = ph ? 3 : land ? 5 : W < 1000 ? 4 : 6; let n = 2; if (full && !ph && !land) { while (cols < 8 && rows(cols) < 2) cols++; n = Math.max(2, Math.min(3, rows(cols))); } else if (land) n = 1; else if (ph) n = 3; // 盡量兩排剛好一個畫面，不用捲
-      grid.style.setProperty('--n', cols); per = cols * n; };
+    /* 依畫面大小決定一頁放幾本：先決定幾排，再算封面多寬才剛好塞進剩下的高度 */
+    const fit = () => { const W = grid.clientWidth || (box && box.clientWidth) || innerWidth - 24, ph = W < 520, gap = ph ? 10 : 14, tt = innerHeight < 520 ? 24 : ph ? 44 : 60, av = Math.max(90, roomH(grid) - (innerHeight < 520 ? 44 : 64));
+      const cw = n => ((av - gap * (n - 1)) / n - tt) * .75; let n = 3; while (n > 1 && cw(n) < (ph ? 78 : n === 3 ? 125 : 90)) n--;
+      cols = Math.max(ph ? 3 : 4, Math.ceil((W + gap) / (Math.max(44, cw(n)) + gap))); grid.style.setProperty('--n', cols); grid.style.height = av + 'px'; per = cols * n; };
     const draw = () => { fit(); const mx = Math.max(1, Math.ceil(list.length / per)); pg = Math.max(0, Math.min(mx - 1, pg)); if (full) libPg = pg; from = pg * per;
       grid.innerHTML = list.slice(from, from + per).map((it, i) => cardHTML(it, from + i)).join('') || '<p class="cat-empty">這一類還沒有書 No books here yet</p>';
-      grid.style.minHeight = ''; if (mx > 1 && grid.firstChild) { const n = per / cols; grid.style.minHeight = grid.firstChild.offsetHeight * n + (parseFloat(getComputedStyle(grid).rowGap) || 0) * (n - 1) + 'px'; } // 最後一頁書少，高度也不變：按鈕不會跳、空白處也能滑
-      pager.hidden = mx < 2; $('.lb-no', pager).textContent = `${pg + 1} / ${mx}`; $('.lb-pv', pager).disabled = !pg; $('.lb-nx', pager).disabled = pg >= mx - 1;
+      pagerSet(pager, pg, mx);
       list.slice(from + per, from + per * 2).forEach(it => { if (it.cover && !/^data:/.test(it.cover)) { const im = new Image(); im.src = it.cover; } }); }; // 先下載下一頁的封面
     const all = () => { pick(); head(); draw(); };
     wrap.onclick = e => { const b = e.target.closest('button'); if (!b) return;
@@ -540,17 +562,8 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       if (b.classList.contains('lb-pv') || b.classList.contains('lb-nx')) return void go(b.classList.contains('lb-nx') ? 1 : -1);
       sfx('pop'); pg = 0; if ('l' in b.dataset) { curLang = b.dataset.l; LS.set('rd_lang_' + nm, curLang); } else if ('g' in b.dataset) { curGr = b.dataset.g; LS.set('rd_gr_' + nm, curGr); } else if ('c' in b.dataset) curCat = b.dataset.c; all(); };
     if (full) $('.lb-gr', box).onclick = wrap.onclick;
-    /* 左右滑：手指跟著整頁動，放開就換一批；只移動一層、沒有逐格計算 */
-    const back = () => { grid.style.transition = 'transform .22s ease-out,opacity .22s'; grid.style.transform = 'translate3d(0,0,0)'; grid.style.opacity = '1'; };
-    const go = d => { const mx = Math.ceil(list.length / per); if (pg + d < 0 || pg + d >= mx) return false; pg += d; sfx('flip'); draw(); grid.style.transition = 'none'; grid.style.transform = `translate3d(${d * 60}%,0,0)`; grid.style.opacity = '.3'; grid.offsetWidth; back(); return true; };
-    let t0 = null, slid = 0;
-    grid.addEventListener('touchstart', e => { slid = 0; t0 = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: 0, dx: 0} : null; }, {passive: true});
-    grid.addEventListener('touchmove', e => { if (!t0) return; const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y; if (!t0.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { t0 = null; return; } if (Math.abs(dx) < 10) return; t0.on = 1; slid = 1; grid.style.transition = 'none'; }
-      if (e.cancelable) e.preventDefault(); const end = (dx > 0 && !pg) || (dx < 0 && (pg + 1) * per >= list.length); t0.dx = dx; grid.style.transform = `translate3d(${end ? dx * .25 : dx}px,0,0)`; }, {passive: false});
-    const lift = () => { const t = t0; t0 = null; if (!t || !t.on) return; setTimeout(() => { slid = 0; }, 350); const far = Math.abs(t.dx) > Math.min(110, grid.clientWidth * .16) || (Math.abs(t.dx) > 30 && Date.now() - t.t < 260); if (!far || !go(t.dx < 0 ? 1 : -1)) back(); };
-    grid.addEventListener('touchend', lift); grid.addEventListener('touchcancel', () => { if (t0 && t0.on) back(); t0 = null; });
-    grid.addEventListener('click', e => { if (slid) { e.stopPropagation(); e.preventDefault(); } }, true); // 滑的時候不會誤開書
-    let w0 = 0, h0 = 0; const rs = () => { if (!wrap.isConnected) return w0 && removeEventListener('resize', rs); if (innerWidth === w0 && Math.abs(innerHeight - h0) < 90) return; w0 = innerWidth; h0 = innerHeight; const p = per; fit(); pg = Math.floor(from / per); if (p !== per || 1) draw(); };
+    const go = swiper(grid, d => pg + d >= 0 && pg + d < Math.ceil(list.length / per), d => { pg += d; draw(); });
+    let w0 = 0, h0 = 0; const rs = () => { if (!wrap.isConnected) return w0 && removeEventListener('resize', rs); if (innerWidth === w0 && Math.abs(innerHeight - h0) < 8) return; w0 = innerWidth; h0 = innerHeight; const p = per; fit(); pg = Math.floor(from / per); if (p !== per || 1) draw(); };
     addEventListener('resize', rs); pick(); head(); requestAnimationFrame(() => { w0 = innerWidth; h0 = innerHeight; draw(); });
     wrap.refresh = () => { head(); draw(); }; return wrap; }
   function magicOpen(el, e, cb) { try { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; for (let i = 0; i < 0; i++) { const d = document.createElement('i'); d.className = 'mg-spark'; const a = i / 14 * 6.283, L = 50 + (i % 3) * 22; d.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * L}px;--dy:${Math.sin(a) * L}px`; document.body.appendChild(d); setTimeout(() => d.remove(), 800); } el.classList.add('mg-lift'); } catch (err) {} setTimeout(() => { el.classList.remove('mg-lift'); cb(); }, 160); }
@@ -822,7 +835,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
     $$('.en-band button', box).forEach(b => b.onclick = () => { LS.set('en_band_' + nm, b.dataset.b); LS.set('en_lv_' + nm, BANDS[b.dataset.b][0]); sfx('pop'); enHub(box); });
     $$('.en-lv button', box).forEach(b => b.onclick = () => { LS.set('en_lv_' + (who().name || k.key), b.dataset.k); sfx('pop'); enHub(box); });
     $$('.en-stone, .sb-book', box).forEach(b => b.onclick = e => { sfx('card'); if (b.classList.contains('sb-book')) magicOpen(b, e, () => openLesson(L, +b.dataset.i)); else openLesson(L, +b.dataset.i); });
-    const n = $('.en-stone.next, .sb-book.next', box); if (n) setTimeout(() => { const r = n.getBoundingClientRect(); if (r.top > innerHeight * .85) window.scrollBy({top: r.top - innerHeight * .5, behavior: 'smooth'}); }, 200);
+    { const pl = $('.en-path', box); if (pl) pageList(pl); }
   }
   /* 拆字成 tiles（grapheme → 發音 key） */
   const GR = ['tch', 'igh', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'nk', 'qu', 'ee', 'ea', 'ai', 'ay', 'oa', 'ow', 'oo', 'ar', 'or', 'er', 'ir', 'ur', 'ou', 'oi', 'oy', 'aw', 'au', 'll', 'ss', 'ff', 'zz', 'ed'];

@@ -1856,7 +1856,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="games2.js?v=274"></script>
 <script src="mathrec.js?v=263"></script>
 <script src="math.js?v=282"></script>
-<link rel="stylesheet" href="math.css?v=282"><link rel="stylesheet" href="library.css?v=286">
+<link rel="stylesheet" href="math.css?v=282"><link rel="stylesheet" href="library.css?v=288">
 <link rel="stylesheet" href="games2.css?v=282">
 <script src="phrases.js?v=274"></script>
 <script src="videos.js?v=285"></script>
@@ -1869,7 +1869,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="sb3.js?v=262"></script>
 <script src="sb4.js?v=286"></script>
 <script src="sb5.js?v=274"></script>
-<script src="reading.js?v=287"></script>
+<script src="reading.js?v=288"></script>
 <script src="books_pd.js?v=274"></script>
 <script src="books_cc.js?v=274"></script>
 <script src="zyaudio.js?v=243"></script>
@@ -1879,7 +1879,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="app.js?v=285"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
-<script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>
+<script>(function(){/* 閱讀館：固定一個畫面，不能上下捲 */var h=document.documentElement;function f(){var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('lb-box')&&b.getClientRects().length);if(on!==h.classList.contains('lb-lock')){h.classList.toggle('lb-lock',on);if(on)window.scrollTo(0,0);dispatchEvent(new Event('resize'))}}setInterval(f,300);f();document.addEventListener('click',function(){setTimeout(f,0)});document.addEventListener('touchmove',function(e){if(!h.classList.contains('lb-lock'))return;var t=e.target;if(t===h||t===document.body||(t.closest&&t.closest('#tabRead,header,nav')&&!t.closest('#rdOv,#elfAsk'))){if(e.cancelable)e.preventDefault()}},{passive:false})})();</script>
 <script>(function(){['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(x){x.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(x){if(!/INPUT|TEXTAREA/.test(x.target.tagName))x.preventDefault()},{passive:false});document.addEventListener('selectstart',function(x){if(!/INPUT|TEXTAREA/.test((x.target.tagName||x.target.parentNode&&x.target.parentNode.tagName)||''))x.preventDefault()});document.addEventListener('touchmove',function(x){if(x.touches.length>1)x.preventDefault()},{passive:false})})();</script>
 <link rel="stylesheet" href="quest.css?v=274">
 <script src="quest.js?v=282"></script>

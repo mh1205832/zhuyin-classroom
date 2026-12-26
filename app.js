@@ -1385,7 +1385,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   function pick(tab) {
     const ad = adult(); tabs = ad ? [['game', 'Games', 'i-game'], ['vid', 'Videos', 'i-film']] : [['book', '一起讀書', 'i-book'], ['game', '一起玩', 'i-game'], ['vid', '一起看', 'i-film']]; if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
     let o = el('clsPick'); if (!o) { o = document.createElement('div'); o.id = 'clsPick'; document.body.appendChild(o); }
-    o.innerHTML = `<div class="cp-box" role="dialog" aria-modal="true"><header><div class="cp-tabs">${tabs.map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === tab}"><svg class="ico"><use href="#${t[2]}"/></svg>${t[1]}</button>`).join('')}</div><button class="cp-x" aria-label="${ad ? 'Close' : '關閉'}">✕</button></header><div class="cp-sub"></div><div class="cp-grid ${tab}"></div></div>`;
+    o.innerHTML = `<div class="cp-box" role="dialog" aria-modal="true"><header><div class="cp-tabs">${tabs.map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === tab}"><svg class="ico"><use href="#${t[2]}"/></svg>${t[1]}</button>`).join('')}</div><button class="cp-x" aria-label="${ad ? 'Close' : '關閉'}">✕</button></header><div class="cp-sub"></div><div class="cp-grid g-${tab}"></div></div>`;
     const sub = o.querySelector('.cp-sub'), grid = o.querySelector('.cp-grid'); const go = (k, id) => { o.remove(); if (S.role === 'student' && online()) net({t: 'cpr', k, id}); else open(k, id); };
     const chips = (list, cur) => list.map(c => `<button data-c="${c[0]}" aria-pressed="${c[0] === cur}">${h(c[1])}</button>`).join('');
     const draw = () => { let c = mem[tab];
@@ -1401,7 +1401,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
         else if (ad) grid.innerHTML = PHR.list.map((p, i) => [p, i]).filter(([p]) => p.cat === c).map(([p, i]) => `<button data-k="phr" data-id="${i}" class="tx"><b>${h(p.toks.map(t => t[0]).join(''))}</b><small>${h(p.toks.map(t => t[1] || '').join(' '))}<br>${h(p.en)}</small></button>`).join('');
         else grid.innerHTML = Object.keys(Games.data()).map(s => `<button data-k="vid" data-id="${s}"><span class="ic zy">${window.ZYC ? ZYC.svg(s) : s}</span><b>${s}</b></button>`).join(''); }
     };
-    draw(); if (tab === 'book') Reading.loadCovers().then(() => { if (o.isConnected && grid.classList.contains('book')) { const y = grid.scrollTop; draw(); grid.scrollTop = y; } });
+    draw(); if (tab === 'book') Reading.loadCovers().then(() => { if (o.isConnected && grid.classList.contains('g-book')) { const y = grid.scrollTop; draw(); grid.scrollTop = y; } });
     o.oninput = e => { if (e.target.type !== 'search') return; mem.q = e.target.value; draw(); const i = sub.querySelector('input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
     o.onclick = e => { if (e.target === o || e.target.closest('.cp-x')) return o.remove(); const t = e.target.closest('[data-t]'); if (t) return pick(t.dataset.t); const c = e.target.closest('[data-c]'); if (c) { mem[tab] = c.dataset.c; SFX.pop(); return draw(); } const l = e.target.closest('[data-l]'); if (l) { mem.lv = +l.dataset.l; SFX.pop(); return draw(); }
       if (e.target.id === 'cpUrlGo') { const u = el('cpUrl'), m = u.value.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/) || u.value.trim().match(/^([\w-]{11})$/); if (!m) { u.value = ''; u.placeholder = ad ? 'That is not a YouTube link' : '這不是 YouTube 連結喔'; return; } return go('yt', m[1]); }

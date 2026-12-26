@@ -1723,7 +1723,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 /* 課堂中的遊戲／動畫：放在白板上，不蓋住視訊 */
 #stage #gameOv.in-stage,#stage #vidOv.in-stage{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1280px!important;height:800px!important;z-index:3!important;border-radius:26px;overflow:hidden;box-sizing:border-box}
 </style>
-<link rel="stylesheet" href="coplay.css?v=277">
+<link rel="stylesheet" href="coplay.css?v=278">
 <div id="room" class="hide">
   <div class="rbar">
     <button class="rb" id="rHome" aria-label="回首頁"><svg class="ico"><use href="#i-home"/></svg></button><button class="rb" id="rLogout" type="button" title="登出帳號" aria-label="登出帳號"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg></button>
@@ -1876,7 +1876,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=277"></script>
+<script src="app.js?v=278"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>

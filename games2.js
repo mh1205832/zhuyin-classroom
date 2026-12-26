@@ -407,6 +407,9 @@
     zh: {name: '中文', en: 'Chinese', c: '#B5607A', g: [['reels', '注音拉霸機', 'Zhuyin Spinner', '轉一轉，拼出注音', reels], ['ancient', '古字連連看', 'Ancient Words', '三千年前的字長這樣', ancient], ['combine', '合體字工廠', 'Word Builder', '兩個字合成一個新字', combine], ['measure', '量詞大分類', 'Counting Words', '一隻、一朵、一輛', measure], ['seek', '聽聽找找', 'Listen & Find', '聽一聽，把它找出來', seek]]},
     sci: {name: '自然', en: 'Science', c: '#5B8F6A', g: [['feed', '動物吃什麼', 'Feed the Animals', '幫肚子餓的動物找食物', feed], ['floats', '浮起來沉下去', 'Float or Sink', '先猜猜看，再放進水裡', floats], ['life', '長大變變變', 'Life Cycles', '照長大的順序排', life], ['space', '太空找行星', 'Planet Hunt', '認識太陽系的行星', space], ['circuit', '小電工', 'Light the Bulb', '接好電線，燈泡就會亮', circuit]]}};
   const LABS = {math: [['number-play', '認識數目', 'Number Play'], ['make-a-ten', '湊到 10', 'Make a Ten']], sci: [['balloons-and-static-electricity', '氣球和靜電', 'Balloons & Static'], ['energy-skate-park-basics', '能量滑板場', 'Skate Park']]};
+  /* 第三批（games3.js） */
+  SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
+  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L)]); }));
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
   const who = () => { try { return GAPI.who() || {}; } catch (e) { return {}; } };

@@ -10,6 +10,7 @@
 - 語音：[Kokoro-82M](https://github.com/hexgrad/kokoro)（Apache 2.0），模型檔取自 sherpa-onnx。
 - 繪本 `sb5.js`、`books_cc.js`、`art/cc/`：[African Storybook](https://www.africanstorybook.org)／[Global ASP](https://github.com/global-asp/global-asp)，CC BY。作者、插畫者寫在每本書上；英文略有簡化，中文為改寫。
 - 公版書 `sb4.js`、`books_pd.js`：Project Gutenberg。
+- 小二、小三英文書 `sb6.js`（v290，107 本）：《The Aesop for Children》（1919，Milo Winter 插圖，公版）61 篇，文字以簡單英文改寫；[Book Dash](https://bookdash.org) 30 本（CC BY 4.0）；African Storybook 16 本（CC BY）。圖在 `art/pd/aesop/`、`art/cc/bd-*`、`art/cc/as-*`。
 
 - 注音依據：教育部《國語辭典簡編本》（114/09/25 版）逐詞比對；「一、不」照《國語小字典》例句標連讀變調，三聲連讀標本調（語音會變調）。
 
@@ -18,6 +19,10 @@
 - 左右滑或按 ‹ › 換一整頁（`realShelf` 的 `go`）。
 - 故事裡 `{K}` 是讀者、`{S}` 是另一個孩子（Evelyn ↔ Wade）。
 - 沒有封面圖的書用 `CVE` 對照表的圖案。
+
+## 遊戲區
+- `games.js` 注音遊戲與共用外框；`games2.js` 各科目遊戲與選單；`games3.js`（v290）22 款新遊戲，由 `games2.js` 接進各科目，另加「動腦」分類。
+- 每款有三級，全部用點的玩（不必拖拉），上課時才能同步給學生。新增英文語句後要補語音檔。
 
 ## 一起上課（v276，`app.js` 的「一起上課」段落＋`coplay.css`）
 - 遊戲、注音動畫、英文書：老師那台真的在跑，畫面用鏡像傳給學生；學生按的每一下傳回老師那台執行，聲音也一起傳。

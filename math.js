@@ -181,15 +181,15 @@
     else { qe.innerHTML = q.kind === 'v' ? vHTML(q) : q.q; ie.innerHTML = inputHTML(); bindInput(ie); paint(); }
     if (little(S.T.lv.k) || /mz-wp/.test(q.q || '')) later(() => say(q.say), 250);
   }
-  /* 直式：上面兩列數字＋答案列；加法、乘法可點上方小格記進位，減法可點上面的數字做退位記號 */
+  /* 直式：上面兩列數字＋答案列；加法、乘法可點上方小格記進位；減法每個數字上面有借位格，點了就能寫（14 或 10 都可以，不算分），寫了下面的數字會劃掉 */
   function vHTML(q) { const {a, b, op} = q.v; const A = String(a), B = String(b); const W = Math.max(A.length, B.length + (op === '-' ? 0 : 0)) + (op === '-' ? 0 : 1);
-    const cols = Math.max(W, String(q.ans).length); q.cols = cols; const pad = (s, c) => Array(c - s.length).fill('').concat(s.split(''));
+    S.bb = null; const cols = Math.max(W, String(q.ans).length); q.cols = cols; const pad = (s, c) => Array(c - s.length).fill('').concat(s.split(''));
     const ra = pad(A, cols), rb = pad(B, cols); let h = `<div class="mz-v" style="--n:${cols + 1}">`;
-    h += '<span></span>' + ra.map((d, i) => op !== '-' && i < cols - 1 ? `<button class="mz-cy" data-cy="${i}" aria-label="進位"></button>` : '<span></span>').join('');
+    h += '<span></span>' + ra.map((d, i) => op === '-' ? (d ? `<button class="mz-bb" data-bb="${i}" aria-label="借位格"></button>` : '<span></span>') : i < cols - 1 ? `<button class="mz-cy" data-cy="${i}" aria-label="進位"></button>` : '<span></span>').join('');
     h += '<span></span>' + ra.map((d, i) => d ? `<b class="mz-d ${op === '-' ? 'bw' : ''}" data-bw="${i}">${d}</b>` : '<span></span>').join('');
     h += `<b class="mz-d op">${ops[op]}</b>` + rb.map(d => d ? `<b class="mz-d">${d}</b>` : '<span></span>').join('');
     h += `<i class="mz-ln"></i><span></span>` + Array.from({length: cols}, (_, i) => `<b class="mz-cell" data-c="${i}"></b>`).join('');
-    return h + '</div><div class="mz-vtip">' + (op === '-' ? bi('不夠減？點上面的數字做借位記號', 'Need to borrow? Tap a top digit to mark it.') : bi('要進位？點上面的小格子記下來', 'Need to carry? Tap a little box on top.')) + '</div>'; }
+    return h + '</div><div class="mz-vtip">' + (op === '-' ? bi('不夠減？點上面的格子，寫借位後的數字', 'Need to borrow? Tap a box on top and write the new number.') : bi('要進位？點上面的小格子記下來', 'Need to carry? Tap a little box on top.')) + '</div>'; }
   const PADH = '把答案寫在這裡<small class="mz-en">Write your answer here</small>';
   function inputHTML() { const pad = S.mode === 'pad';
     return `<div class="mz-tabs"><button data-m="pad" class="${pad ? 'on' : ''}">手寫 Write</button><button data-m="key" class="${pad ? '' : 'on'}">按鍵 Keypad</button></div>
@@ -198,9 +198,9 @@
   function bindInput(ie) {
     ie.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) { S.mode = b.dataset.m; LSx.set('math_in', S.mode); ie.innerHTML = inputHTML(); bindInput(ie); return; }
       const k = b.dataset.k; if (k === 'del') del(); else if (k === 'ok') submit(); else if (k != null) put(k); };
-    const qe = $('#mathOv .mo-q'); qe.onclick = e => { const c = e.target.closest('.mz-cell'); if (c) { S.f = +c.dataset.c; paint(); return; } const bx = e.target.closest('.mz-box'); if (bx) { S.f = +bx.dataset.f; paint(); return; }
+    const qe = $('#mathOv .mo-q'); qe.onclick = e => { const c = e.target.closest('.mz-cell'); if (c) { S.bb = null; S.f = +c.dataset.c; paint(); return; } const bx = e.target.closest('.mz-box'); if (bx) { S.f = +bx.dataset.f; paint(); return; }
       const cy = e.target.closest('.mz-cy'); if (cy) { const v = +cy.textContent || 0, mx = S.q.v.op === '×' ? 8 : 1; cy.textContent = v >= mx ? '' : String(v + 1); sfx('pop'); return; }
-      const bw = e.target.closest('.mz-d.bw'); if (bw) { bw.classList.toggle('bwon'); if (bw.classList.contains('bwon')) bw.dataset.n = Math.max(0, +bw.textContent - 1); sfx('pop'); } };
+      const bw = e.target.closest('.mz-bb,.mz-d.bw'); if (bw && !S.lock) { S.bb = +(bw.dataset.bb || bw.dataset.bw); S.bbNew = 1; sfx('pop'); paint(); } };
     const cv = ie.querySelector('.mz-pad'); if (cv) padInit(cv);
   }
   /* 手寫板 */
@@ -214,14 +214,18 @@
     cv.onpointerup = cv.onpointercancel = () => { if (!curS) return; curS = null; clearTimeout(tm); tm = setTimeout(done, 900); T0.push(tm); };
   }
   /* 作答欄 */
-  function putMany(ds) { if (!S || !S.q) return; if (S.q.kind === 'v') ds.slice().reverse().forEach(put); else ds.forEach(put); }
-  function put(d) { if (!S || !S.q || S.lock) return; sfx('tick'); const q = S.q;
+  const bbEl = i => document.querySelector(`#mathOv .mz-bb[data-bb="${i}"]`);
+  /* 借位格：最左邊只會有一位數；其他格先寫 1 就等第二位（10～18），寫完自動回到答案格 */
+  function putBB(t) { const b = bbEl(S.bb); if (!b) { S.bb = null; return; } const v = (S.bbNew ? '' : b.textContent) + t; b.textContent = v.slice(0, 2); S.bbNew = 0; const left = !bbEl(S.bb - 1); if (v.length > 1 || left || v !== '1') { S.bb = null; if (S.cells) { const e = S.cells.lastIndexOf(''); if (e >= 0) S.f = e; } } paint(); }
+  function putMany(ds) { if (!S || !S.q) return; if (S.q.kind === 'v' && S.bb != null) { if (!S.lock) { sfx('tick'); putBB(ds.join('')); } return; } if (S.q.kind === 'v') ds.slice().reverse().forEach(put); else ds.forEach(put); }
+  function put(d) { if (!S || !S.q || S.lock) return; sfx('tick'); const q = S.q; if (q.kind === 'v' && S.bb != null) return putBB(d);
     if (q.kind === 'v') { if (!S.cells) S.cells = Array(q.cols).fill(''); if (S.f == null || S.f < 0 || S.f >= q.cols) S.f = q.cols - 1; S.cells[S.f] = d; S.f = Math.max(0, S.f - 1); }
     else { const v = S.vals[S.f] || ''; if (v.length >= 5) return; S.vals[S.f] = (v === '0' ? '' : v) + d; }
     paint(); }
-  function del() { if (!S || S.lock) return; const q = S.q; if (q.kind === 'v') { if (!S.cells) return; let i = S.f; if (!S.cells[i]) i = Math.min(q.cols - 1, i + 1); S.cells[i] = ''; S.f = i; } else { S.vals[S.f] = (S.vals[S.f] || '').slice(0, -1); if (!S.vals[S.f] && S.f > 0) S.f--; } paint(); }
+  function del() { if (!S || S.lock) return; const q = S.q; if (q.kind === 'v' && S.bb != null) { const b = bbEl(S.bb); if (b) b.textContent = ''; S.bbNew = 1; return paint(); } if (q.kind === 'v') { if (!S.cells) return; let i = S.f; if (!S.cells[i]) i = Math.min(q.cols - 1, i + 1); S.cells[i] = ''; S.f = i; } else { S.vals[S.f] = (S.vals[S.f] || '').slice(0, -1); if (!S.vals[S.f] && S.f > 0) S.f--; } paint(); }
   function paint() { const q = S.q; if (!q) return;
-    if (q.kind === 'v') { if (!S.cells) { S.cells = Array(q.cols).fill(''); S.f = q.cols - 1; } document.querySelectorAll('#mathOv .mz-cell').forEach((c, i) => { c.textContent = S.cells[i] || ''; c.classList.toggle('foc', i === S.f && !S.lock); }); }
+    if (q.kind === 'v') { if (!S.cells) { S.cells = Array(q.cols).fill(''); S.f = q.cols - 1; } document.querySelectorAll('#mathOv .mz-cell').forEach((c, i) => { c.textContent = S.cells[i] || ''; c.classList.toggle('foc', i === S.f && S.bb == null && !S.lock); });
+      document.querySelectorAll('#mathOv .mz-bb').forEach(b => { const i = +b.dataset.bb; b.classList.toggle('foc', i === S.bb && !S.lock); const d = document.querySelector(`#mathOv .mz-d[data-bw="${i}"]`); if (d) d.classList.toggle('bwon', !!b.textContent); }); }
     else document.querySelectorAll('#mathOv .mz-box').forEach(b => { const f = +b.dataset.f; b.textContent = S.vals[f] || ''; b.classList.toggle('foc', f === S.f && !S.lock); }); }
   const answerOf = () => { const q = S.q; if (q.kind === 'v') { const parts = (S.cells || []); const first = parts.findIndex(x => x !== ''); if (first < 0) return ''; const tail = parts.slice(first); if (tail.some(x => x === '')) return null; return String(+tail.join('')); } return S.vals.map(v => v === '' ? '' : String(+v)).join(','); };
   function submit() { if (!S || S.lock) return; const a = answerOf(); if (a === null) { msg(['中間還有空格喔', 'There is a blank in the middle'], 'warn'); return; } if (a === '' || /(^,|,$)/.test(a)) { msg(['先寫答案喔', 'Write your answer first'], 'warn'); return; } judge(a === S.q.ans); }

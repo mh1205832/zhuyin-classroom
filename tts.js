@@ -38,6 +38,11 @@
   const url = (k, l) => 'audio/' + (l === 'z' ? 'zh' : 'en') + '/' + k + '.mp3';
   const blobs = new Map(); const load = (k, l) => { const id = l + k; if (blobs.has(id)) return; blobs.set(id, ''); fetch(url(k, l)).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { blobs.set(id, URL.createObjectURL(new Blob([b], {type: 'audio/mpeg'}))); if (blobs.size > 90) { const f = blobs.keys().next().value, u = blobs.get(f); blobs.delete(f); if (u && !els.some(a => a.src === u)) URL.revokeObjectURL(u); } }).catch(() => blobs.delete(id)); };
 
+  /* 中文一律台灣口音：裝置有台灣（zh-TW）聲音就用裝置的；沒有才播錄音（Kokoro 的中文是大陸口音）。
+     將來 audio/zh 換成台灣口音的錄音，把 ZH_CLIP_TW 改成 true 就會改回播錄音。 */
+  const ZH_CLIP_TW = false, APPLE = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+  const twV = () => { try { const v = window.ZHV && window.ZHV(); return v && /[-_]TW/i.test(v.lang) ? v : null; } catch (e) { return null; } };
+  const dev = () => { if (ZH_CLIP_TW) return false; if (twV()) return true; try { return APPLE && !ss.getVoices().length; } catch (e) { return false; } }; // iPad 剛開時清單是空的，但 zh-TW 一定有
   let Q = [], cur = null;
   const fire = (u, n, x) => { try { const e = Object.assign(new Event(n), x || {}); const h = u['on' + n]; if (typeof h === 'function') h.call(u, e); } catch (e) { console.warn(e); } };
   const langOf = u => /^zh/i.test(u.lang || '') ? 'z' : /^en/i.test(u.lang || '') ? 'e' : '';
@@ -45,9 +50,11 @@
   const times = (k, l) => { const s = M[l].get(k) || ''; const o = []; for (let i = 0; i < s.length; i += 2) o.push(parseInt(s.slice(i, i + 2), 36) / 100); return o; };
   const units = (t, l) => { const o = []; const re = l === 'z' ? /[\u3400-\u9fff]|[A-Za-z]+/g : /\S+/g; let m; while ((m = re.exec(t))) o.push(m.index); return o; };
   function next() { if (cur || !Q.length) return; const u = Q.shift(); cur = {u};
-    const l = langOf(u), raw = u.__raw || u.text || ''; const seq = l && !(l === 'e' && /GB/i.test(u.lang)) ? resolve(raw, l) : null;
+    const l = langOf(u), raw = u.__raw || u.text || ''; const seq = l && !(l === 'z' && dev()) && !(l === 'e' && /GB/i.test(u.lang)) ? resolve(raw, l) : null;
     if (seq) return clip(u, seq, l, raw); native(u); }
-  function native(u) { const c = cur; c.native = 1; let done = 0; const fin = () => { if (done) return; done = 1; clearTimeout(c.wd); if (cur === c) { cur = null; next(); } }; try { u.addEventListener('end', fin); u.addEventListener('error', fin); } catch (e) {} c.wd = setTimeout(fin, 3000 + (u.text || '').length * 700); nat.speak(u); }
+  function native(u) { const c = cur; c.native = 1; let done = 0; const fin = () => { if (done) return; done = 1; clearTimeout(c.wd); if (cur === c) { cur = null; next(); } }; try { u.addEventListener('end', fin); u.addEventListener('error', fin); } catch (e) {}
+    if (/^zh/i.test(u.lang || '')) { const v = twV(); try { if (v) u.voice = v; u.lang = 'zh-TW'; u.rate = Math.max(u.rate < .55 ? .6 : .8, u.rate); } catch (e) {} } // 放太慢聲音會拖長變怪
+    c.wd = setTimeout(fin, 3000 + (u.text || '').length * 700); nat.speak(u); }
   function clip(u, seq, l, raw) {
     const c = cur; let i = 0, base = 0, ord = 0, raf = 0; const rt = +u.rate || 1; const rate = rt < .5 ? .75 : rt < .6 ? .82 : (l === 'z' && window.ADULT ? 1.06 : 1);
     { let p = 0; seq.forEach(s => { const q = raw.indexOf(s.t.trim(), p); s.off = q < 0 ? p : q; s.t = s.t.trim(); p = s.off + s.t.length; }); }
@@ -67,5 +74,5 @@
   ss.speak = u => { if (!u) return; if (!String(u.text || '').trim()) { if (!cur && !Q.length) nat.speak(u); return; } Q.push(u); next(); };
   ss.cancel = () => { Q = []; const c = cur; cur = null; if (c) { if (c.stop && !c.native) { c.stop(); setTimeout(() => fire(c.u, 'error', {error: 'canceled'}), 0); } clearTimeout(c.wd); } nat.cancel(); };
   try { Object.defineProperty(ss, 'speaking', {configurable: true, get: () => !!cur || natSpeaking()}); Object.defineProperty(ss, 'pending', {configurable: true, get: () => Q.length > 0 || natPending()}); } catch (e) {}
-  window.TTS = {has: (t, l) => !!resolve(t, l), resolve, preload: (t, l) => { try { const s = resolve(t, l); if (s) s.forEach(x => load(x.k, l)); } catch (e) {} }};
+  window.TTS = {dev, has: (t, l) => !(l === 'z' && dev()) && !!resolve(t, l), resolve, preload: (t, l) => { try { if (l === 'z' && dev()) return; const s = resolve(t, l); if (s) s.forEach(x => load(x.k, l)); } catch (e) {} }};
 })();

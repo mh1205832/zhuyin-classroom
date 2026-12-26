@@ -22,7 +22,7 @@
   /* 回傳 [{k, t}] 或 null（有任何一段沒有檔案，就整句改用裝置語音，避免一句話兩種聲音） */
   function resolve(t, l) {
     const k0 = find(t, l); if (k0) return [{k: k0, t}]; const out = [];
-    const put = x => { const k = find(x, l); if (k === null) { if (out.length) out[out.length - 1].t += x; return true; } if (k) { out.push({k, t: x}); return true; } return false; };
+    const put = x => { let k = find(x, l); if (k === '' && l === 'z') k = find(x.replace(/[？！]/g, ''), l); if (k === null) { if (out.length) out[out.length - 1].t += x; return true; } if (k) { out.push({k, t: x}); return true; } return false; };
     const parts = l === 'z' ? sentZ(t) : sentE(t);
     for (const s of parts) { if (put(s)) continue; const cl = l === 'z' ? s.match(/[^，、：；]+[，、：；]*/g) || [] : (s.match(/[^,]+,?\s*/g) || []);
       for (const c of cl) { if (put(c)) continue; if (l !== 'z' || !/\d/.test(c)) return null;

@@ -469,10 +469,10 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const MK = () => 'rd_mode_' + (who().name || ''); let mode = LS.get(MK(), 'books');
   function renderHub(box) {
     box = box || $('#rdBox'); if (!box) return; mode = LS.get(MK(), 'books');
-    box.classList.add('magic'); try { window.scrollTo(0, 0); } catch (e) {} box.dataset.mode = mode;
+    box.classList.toggle('magic', mode === 'en'); box.classList.toggle('lb-box', mode !== 'en'); if (mode !== 'en') box.removeAttribute('style'); try { window.scrollTo(0, 0); } catch (e) {} box.dataset.mode = mode;
     if (mode === 'en') { box.innerHTML = '<div class="lib-top"><button class="lib-btn lib-back">← 回圖書館</button></div><div id="rdIn"></div>'; $('.lib-back', box).onclick = () => { mode = 'books'; LS.set(MK(), mode); sfx('pop'); renderHub(box); }; enHub($('#rdIn', box)); return; }
     box.innerHTML = '<div id="rdIn"></div>'; booksHub($('#rdIn', box));
-    if (!renderHub.ld) { renderHub.ld = 1; Promise.all(['kids', ...(window.BOOKS || []).filter(b => !b.pd).map(b => b.id + '-c')].map(pack)).then(r => { if (r.some(Boolean) && !$('#rdOv.on') && $('#rdBox') && mode !== 'en') renderHub(); }); }
+    if (!renderHub.ld) { renderHub.ld = 1; setTimeout(() => ['kids', ...(window.BOOKS || []).filter(b => !b.pd).map(b => b.id + '-c')].forEach(pack), 5000); } // 書裡的插圖晚點再下載，不要和書架搶
   }
   /* ---------- 繪本 ---------- */
   const THEME = {river: ['#BDEBFF', '#E8FFF4'], forest: ['#CFF3C8', '#F4FFE6'], candy: ['#FFD6EC', '#FFF3D6'], park: ['#D8F5C4', '#E6F4FF'], night: ['#2B2A6B', '#5B4BA8'], beach: ['#FFE9B8', '#BFEFFF'], xmas: ['#FFD9D9', '#DDF3E4']};
@@ -497,68 +497,51 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const ruby = (arr, k) => { const tk = rubyT(arr, k); const out = []; tk.forEach((t, i) => { if (/^<span class="pu">/.test(t) && out.length) out[out.length - 1] = `<span class="nw">${out[out.length - 1]}${t}</span>`; else out.push(t); }); return out.join(''); };
   const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"${SAYSUB[c + z] ? ` data-s="${SAYSUB[c + z]}"` : ''}><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);
   const bookDone = () => LS.get('books_done_' + (who().name || 'kid'), {});
-  const SPINE = ['#7a2e2e', '#2f5d50', '#2e4a7a', '#8a6a2a', '#5a3a6e', '#9a4a2a', '#2a6a7a', '#6a2e4a', '#4a5a2a', '#7a4a2e'];
-  function spineHTML(it, i) { const c = it.color || SPINE[i % SPINE.length], h = 150 + ((i * 37) % 5) * 9, w = 38 + ((i * 11) % 4) * 4; return `<button class="bk-sp ${it.next ? 'next' : ''} ${it.done ? 'dn' : ''}" data-k="${i}" style="--c:${c};height:${h}px;width:${w}px" aria-label="${esc(it.title)}"><i class="b1"></i><span>${esc(it.title)}</span><i class="b2"></i>${it.done ? '<em>✦</em>' : ''}</button>`; }
-  function hardbackHTML(it, i) { return `<button class="bk-hb" data-k="${i}" aria-label="${esc(it.title)}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}<i class="hb-sh"></i></span><span class="hb-pg"></span></button>`; }
-  const ZF = ['Huninn', 'Mochiy Pop One', 'Iansui', 'Cherry Bomb One', 'Chocolate Classical Sans', 'Hachi Maru Pop', 'LXGW WenKai TC', 'Potta One', 'Yuji Mai', 'Kaisei Decol', 'Rampart One', 'Zen Kurenaido', 'Reggae One', 'DotGothic16'];
-  const EF = ['Fredoka', 'Chewy', 'Baloo 2', 'Sniglet', 'Bubblegum Sans', 'Gochi Hand', 'Pacifico', 'Lilita One', 'Shantell Sans', 'Grandstander', 'Caveat Brush', 'Patrick Hand', 'Luckiest Guy', 'Kalam', 'Comic Neue'];
-  const TC = [['#fff6c9', '#c2410c'], ['#ffffff', '#1d4ed8'], ['#fff3d6', '#9d174d'], ['#fef08a', '#166534'], ['#ffffff', '#7e22ce'], ['#ffe4e6', '#be123c'], ['#e0f2fe', '#075985'], ['#fff', '#b45309']];
-function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f = fs[(it.fi != null ? it.fi : i) % fs.length], c = TC[(i * 3 + (en ? 1 : 0)) % TC.length], rot = ((i * 7) % 5 - 2) * 1.2, len = [...it.title].length;
-    const sz = en ? Math.max(7.5, Math.min(12.5, 150 / Math.max(len, 8) * 1.05)) : Math.max(8.5, Math.min(14, 120 / Math.max(len, 6) * 1.3));
-    return `<span class="cv-t" style="font-family:'${f}',system-ui,sans-serif;color:${c[0]};-webkit-text-stroke:0;text-shadow:0 0 0 ${c[1]},-2px 0 ${c[1]},2px 0 ${c[1]},0 -2px ${c[1]},0 2px ${c[1]},-1.5px -1.5px ${c[1]},1.5px 1.5px ${c[1]},-1.5px 1.5px ${c[1]},1.5px -1.5px ${c[1]},0 4px 0 ${c[1]}99;font-size:${sz}cqw;transform:rotate(${rot}deg)">${esc(it.title)}</span>`; }
-  function makeFl(items, onOpen) {
-    const n = items.length, wrap = document.createElement('div'); wrap.className = 'bk-lib bk-fl';
-    wrap.innerHTML = `<div class="fl-stage">${items.map((it, i) => `<div class="fl-bk" data-k="${i}"><span class="hb-cv">${it.cover ? `<img src="${it.cover}" alt="" draggable="false" data-t="${esc(it.title)}" data-c="${it.color || '#7a2e2e'}" onerror="var b=document.createElement('b');b.textContent=this.dataset.t;b.style.background=this.dataset.c;this.replaceWith(b)">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}${coverTitle(it, it.gi)}<i class="hb-sh"></i></span><span class="hb-pg"></span><span class="fl-tag">${it.zy ? '學 ' + it.zy : it.lang === 'en' ? 'English · ' + (it.gr === 3 ? '三年級' : it.gr === 1 ? 'K–一年級' : '二年級') : '中文'}</span></div>`).join('')}</div><div class="fl-floor"></div><div class="fl-title"></div><div class="fl-hint">滑一滑，挑一本；點中間那本打開</div><div class="fl-glow"></div>`;
-    const st = $('.fl-stage', wrap), els = $$('.fl-bk', wrap), tt = $('.fl-title', wrap);
-    const start = Math.max(0, items.findIndex(x => x.next)); let f = start, vel = 0, pause = 0, drag = null, snap = null, last = performance.now(), moved = 0;
-    const wr = d => { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };
-    const step = () => 150;
-    let BW = 0;
-    const pos = (a, W) => a <= 1 ? a * W * 1.0 : W * 1.0 + (a - 1) * W * .42;
-    function draw(t) {
-      const H = st.clientHeight || 320; const w0 = Math.max(80, Math.min(H * .52, (st.clientWidth || 600) * .36)); if (Math.abs(w0 - BW) > 1) { BW = w0; els.forEach(el => el.style.width = BW + 'px'); }
-      const ci0 = ((Math.round(f) % n) + n) % n, BA = els[ci0].offsetWidth || BW, KF = Math.min(1, (H - 16) / (BA * 4 / 3 * 1.45 + 12));
-      els.forEach((el, i) => { const d = wr(i - f), a = Math.abs(d), sg = d < 0 ? -1 : 1;
-        if (a > 3.4) { el.style.display = 'none'; return; } el.style.display = '';
-        const bob = 0, sc = (a < 1 ? 1.45 - a * .72 : Math.max(.42, .73 - (a - 1) * .14)) * KF;
-        el.style.transform = `translate(-50%,-50%) translateX(${sg * pos(a, BA * KF)}px) translateY(${bob}px) translateZ(${-a * 70}px) rotateY(${-d * 22}deg) scale(${sc})`;
-        el.style.zIndex = 100 - Math.round(a * 10); el.style.opacity = a > 2.6 ? Math.max(0, 1 - (a - 2.6) / .8) : 1; el.style.filter = a < .4 ? '' : `brightness(${Math.max(.45, 1 - a * .2)})`; });
-      const c = Math.round(f) % n, ci = (c + n) % n; if (tt.dataset.k != ci) { tt.dataset.k = ci; tt.textContent = items[ci].title + (items[ci].done ? '  ✦' : ''); }
-    }
-    function loop(t) {
-      if (!wrap.isConnected) return; const dt = Math.min(50, t - last) / 1000; last = t;
-      if (!drag) { if (snap !== null) { f += (snap - f) * Math.min(1, dt * 9); if (Math.abs(snap - f) < .002) { f = snap; snap = null; pause = t + 2500; } }
-        else if (Math.abs(vel) > .01) { f += vel * dt; vel *= Math.pow(.02, dt); if (Math.abs(vel) < .3) { vel = 0; snap = Math.round(f); } } }
-      draw(t); requestAnimationFrame(loop); }
-    const X = e => e.clientX;
-    st.addEventListener('pointerdown', e => { drag = {x: X(e), f0: f, t: performance.now(), px: X(e), pt: performance.now()}; snap = null; vel = 0; moved = 0; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
-    st.addEventListener('pointermove', e => { if (!drag) return; const sp = Math.max(60, BW * .5), dx = X(e) - drag.x; moved = Math.max(moved, Math.abs(dx)); f = drag.f0 - dx / sp; const now = performance.now(), dtt = (now - drag.pt) / 1000; if (dtt > .016) { vel = -(X(e) - drag.px) / sp / dtt; drag.px = X(e); drag.pt = now; } });
-    const up = e => { if (!drag) return; const wasTap = moved < 8; drag = null; if (wasTap) { let tg = null; try { tg = document.elementFromPoint(e.clientX, e.clientY); } catch (x) {} const el = (tg && tg.closest && tg.closest('.fl-bk')) || (e.target.closest && e.target.closest('.fl-bk')); if (el) { const k = +el.dataset.k, d = wr(k - f); if (Math.abs(d) < .75) { snap = null; const it = items[k]; sfx('pop'); onOpen(it, k); return; } snap = f + d; sfx('pop'); return; } } if (Math.abs(vel) > .6) { vel = Math.max(-6, Math.min(6, vel)); } else { vel = 0; snap = Math.round(f); } pause = performance.now() + 2500; };
-    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
-    requestAnimationFrame(loop);
-    return wrap; }
-  const CATS = ['全部', '新書', '中文', 'English', '注音', '冒險', '動物', '節日', '童話', '美食', '日常', '世界繪本'];
-  let curCat = '全部', curGr = '';
+  /* ---------- 書架（v284）：一頁一頁的封面牆，點一下就打開。
+     不能滑、沒有 3D 和逐格動畫，一次只放一頁的封面，舊 iPad 也順。 ---------- */
+  const TOPICS = [['', '✨', '全部', 'All'], ['新書', '🆕', '新書', 'New'], ['注音', 'ㄅ', '注音', 'Zhuyin'], ['動物', '🐻', '動物', 'Animals'], ['冒險', '🧭', '冒險', 'Adventure'], ['童話', '🏰', '童話', 'Tales'], ['節日', '🎄', '節日', 'Holidays'], ['美食', '🍰', '美食', 'Food'], ['日常', '🏠', '日常', 'Daily life'], ['世界繪本', '🌍', '世界', 'World']];
+  let curCat = '', curGr = '', curLang = '', libPg = 0;
+  /* 沒有封面圖的書：用一個大圖案當封面 */
+  const CVE = [[/Goldilocks/, '🐻'], [/Duckling/, '🦢'], [/Beanstalk/, '🌱'], [/Cried Wolf/, '🐺'], [/Stone Soup/, '🍲'], [/Goats/, '🐐'], [/Twelve Animals/, '🐉'], [/Anansi/, '🕷️'], [/Honey/, '🐝'], [/Lunchbox/, '🍱'], [/Seasons/, '🍂'], [/Lemonade/, '🍋'], [/Fir Tree/, '🎄'], [/Reindeer/, '🦌'], [/Robot/, '🤖'], [/Dragon/, '🐲'], [/Snow Fort/, '⛄'], [/Paintbrush/, '🖌️'], [/Penguins/, '🐧'], [/Moon/, '🌙']];
+  const cvE = t => (CVE.find(x => x[0].test(t)) || [0, '📖'])[1];
+  const coverHTML = it => it.cover ? `<img src="${it.cover}" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.add('no');this.remove()">` : `<em class="lb-em">${cvE(it.title)}</em>`;
+  const cardHTML = (it, i) => `<button class="lb-card ${it.done ? 'dn' : ''}" data-k="${i}" aria-label="${esc(it.title)}"><span class="lb-cv ${it.cover ? '' : 'no'}" style="--c:${it.color || '#7fbf8e'}" data-t="${esc(it.title)}">${coverHTML(it)}${it.zy ? `<i class="lb-zy">${it.zy}</i>` : ''}${it.done ? '<i class="lb-ok">✓</i>' : ''}</span><b>${esc(it.title)}</b></button>`;
   function realShelf(items, onOpen, box) {
-    /* 年級：每個孩子各自記住；沒選過就依程度（Wade 小二，其他孩子 K–小一） */
-    { const n = who().name || ''; curGr = LS.get('rd_gr_' + n, KID[kidOf()].lv === 'g2' ? 'g2' : kidOf() === 'kid' ? '' : 'k1') || ''; }
-    items.forEach((it, i) => it.gi = i);
-    const wrap = document.createElement('div'); wrap.className = 'bk-shelf2';
-    const bar = document.createElement('div'); bar.className = 'cat-bar'; bar.innerHTML = CATS.map(c => `<button data-c="${c}" aria-pressed="${c === curCat}">${c}</button>`).join('');
-    const host = document.createElement('div'); host.className = 'cat-host';
-    const hasEn = items.some(it => it.lang === 'en' && it.gr), GL = [['', '全部年級'], ['k1', 'K–小一'], ['g2', '小二']];
-    const gbar = document.createElement('div'); gbar.className = 'gr-bar'; gbar.innerHTML = GL.map(g => `<button data-g="${g[0]}" aria-pressed="${g[0] === curGr}">${g[1]}</button>`).join('');
-    wrap.append(bar); if (hasEn) wrap.append(gbar); wrap.append(host);
-    const gOk = it => it.lang !== 'en' || !curGr || (curGr === 'k1' ? it.gr <= 1 : it.gr >= 2);
-    const show = () => { const list = items.filter(gOk).filter(it => curCat === '全部' || (curCat === '中文' ? it.lang === 'zh' : curCat === 'English' ? it.lang === 'en' : (it.cats || []).includes(curCat))); host.innerHTML = ''; if (!list.length) { host.innerHTML = '<p class="cat-empty">這一類還沒有書</p>'; return; } host.appendChild(makeFl(list, onOpen)); };
-    gbar.onclick = e => { const b = e.target.closest('button'); if (!b) return; curGr = b.dataset.g; LS.set('rd_gr_' + (who().name || ''), curGr); $$('button', gbar).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx('pop'); show(); };
-    bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; curCat = b.dataset.c; $$('button', bar).forEach(x => x.setAttribute('aria-pressed', x === b)); sfx('pop'); show(); };
-    show(); return wrap; }
-  function pullBook(el, it, cb, ci) {
-    sfx('card'); const o = document.createElement('div'); o.className = 'bk-pull'; o.innerHTML = `<div class="bk-stage"><div class="bk-3d"><div class="bk-back"></div><div class="bk-pages"></div><div class="bk-cov">${it.cover ? `<img src="${it.cover}" alt="">` : `<b style="background:${it.color || '#7a2e2e'}">${esc(it.title)}</b>`}${coverTitle(it, ci || 0)}</div></div><p>${esc(it.title)}</p><button class="bk-go">點書打開</button></div>`;
-    document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on')); let done = 0;
-    const open = () => { if (done) return; done = 1; o.classList.add('open'); sfx('flip' in {} ? 'flip' : 'pop'); setTimeout(() => { o.remove(); cb(); }, 900); };
-    $('.bk-go', o).onclick = open; $('.bk-3d', o).onclick = open; o.onclick = e => { if (e.target === o) { o.classList.remove('on'); setTimeout(() => o.remove(), 250); } }; }
+    const full = items.some(it => it.lang), nm = who().name || '';
+    if (full) { curGr = LS.get('rd_gr_' + nm, KID[kidOf()].lv === 'g2' ? 'g2' : kidOf() === 'kid' ? '' : 'k1') || ''; curLang = LS.get('rd_lang_' + nm, '') || ''; } // 年級、語言：每個孩子各自記住
+    let pg = full ? libPg : 0, per = 8, cols = 4, list = [], from = 0;
+    const wrap = document.createElement('div'); wrap.className = 'lb ' + (full ? '' : 'lb-sub');
+    wrap.innerHTML = (full ? '<div class="lb-tabs"></div><div class="lb-top"></div><div class="lb-now"></div>' : '') + '<div class="lb-grid"></div><div class="lb-pager"><button class="lb-pv" aria-label="上一頁">‹</button><span class="lb-no"></span><button class="lb-nx" aria-label="下一頁">›</button></div>';
+    const grid = $('.lb-grid', wrap), pager = $('.lb-pager', wrap);
+    const inG = it => it.lang !== 'en' || !curGr || (curGr === 'k1' ? it.gr <= 1 : it.gr >= 2);
+    const base = () => full ? items.filter(it => (!curLang || it.lang === curLang) && inG(it)) : items;
+    const pick = () => { const b = base(); if (full && curCat && !b.some(it => (it.cats || []).includes(curCat))) curCat = ''; list = full && curCat ? b.filter(it => (it.cats || []).includes(curCat)) : b; };
+    const head = () => { if (!full) return; const b = base(), cnt = l => items.filter(it => (!l || it.lang === l) && inG(it)).length;
+      $('.lb-tabs', wrap).innerHTML = [['', '全部', 'All books'], ['zh', '中文書', 'Chinese'], ['en', '英文書', 'English']].map(([v, t, e]) => `<button data-l="${v}" aria-pressed="${v === curLang}"><b>${t}</b><small>${e} · ${cnt(v)}</small></button>`).join('');
+      const g = $('.lb-gr', box); g.hidden = curLang === 'zh'; g.innerHTML = '<span>英文</span>' + [['k1', 'K–小一'], ['g2', '小二以上'], ['', '全部']].map(([v, t]) => `<button data-g="${v}" aria-pressed="${v === curGr}">${t}</button>`).join('');
+      $('.lb-top', wrap).innerHTML = TOPICS.filter(t => !t[0] || b.some(it => (it.cats || []).includes(t[0]))).map(t => `<button data-c="${t[0]}" aria-pressed="${t[0] === curCat}"><i>${t[1]}</i><b>${t[2]}</b><small>${t[3]}</small></button>`).join('');
+      const n = b.find(it => !it.done) || b[0], d = b.filter(it => it.done).length, now = $('.lb-now', wrap); now.hidden = !n; if (n) { now.dataset.k = items.indexOf(n);
+        now.innerHTML = `<button class="lb-go"><span class="lb-cv ${n.cover ? '' : 'no'}" style="--c:${n.color || '#7fbf8e'}" data-t="${esc(n.title)}">${coverHTML(n)}</span><span class="lb-tx"><small>下一本讀這個 · Read next</small><b>${esc(n.title)}</b><em>開始看 Read ▶</em></span></button><div class="lb-pr"><b>${d}<small> / ${b.length}</small></b><span>讀完的書 Finished</span><i><u style="width:${b.length ? d / b.length * 100 : 0}%"></u></i></div>`; } };
+    /* 依畫面大小決定一頁放幾本 */
+    const fit = () => { const W = grid.clientWidth || (box && box.clientWidth) || innerWidth - 24, ph = W < 520, land = innerHeight < 520;
+      const nav = $('nav.nav') || $('nav'), nr = nav && nav.getBoundingClientRect(), bot = nr && nr.top > innerHeight / 2 ? nr.top : innerHeight, gap = ph ? 10 : 14, av = bot - (grid.getBoundingClientRect().top + scrollY) - 70;
+      const rows = c => Math.floor((av + gap) / ((W - gap * (c - 1)) / c * 4 / 3 + (ph ? 44 : 50) + gap));
+      cols = ph ? 3 : land ? 5 : W < 1000 ? 4 : 6; let n = 2; if (full && !ph && !land) { while (cols < 8 && rows(cols) < 2) cols++; n = Math.max(2, Math.min(3, rows(cols))); } else if (land) n = 1; else if (ph) n = 3; // 盡量兩排剛好一個畫面，不用捲
+      grid.style.setProperty('--n', cols); per = cols * n; };
+    const draw = () => { fit(); const mx = Math.max(1, Math.ceil(list.length / per)); pg = Math.max(0, Math.min(mx - 1, pg)); if (full) libPg = pg; from = pg * per;
+      grid.innerHTML = list.slice(from, from + per).map((it, i) => cardHTML(it, from + i)).join('') || '<p class="cat-empty">這一類還沒有書 No books here yet</p>';
+      pager.hidden = mx < 2; $('.lb-no', pager).textContent = `${pg + 1} / ${mx}`; $('.lb-pv', pager).disabled = !pg; $('.lb-nx', pager).disabled = pg >= mx - 1;
+      list.slice(from + per, from + per * 2).forEach(it => { if (it.cover && !/^data:/.test(it.cover)) { const im = new Image(); im.src = it.cover; } }); }; // 先下載下一頁的封面
+    const all = () => { pick(); head(); draw(); };
+    wrap.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k) { sfx('pop'); const it = list[+b.dataset.k]; return onOpen(it, items.indexOf(it)); }
+      if (b.classList.contains('lb-go')) { sfx('pop'); const i = +$('.lb-now', wrap).dataset.k; return onOpen(items[i], i); }
+      if (b.classList.contains('lb-pv') || b.classList.contains('lb-nx')) { sfx('flip'); pg += b.classList.contains('lb-nx') ? 1 : -1; return draw(); }
+      sfx('pop'); pg = 0; if ('l' in b.dataset) { curLang = b.dataset.l; LS.set('rd_lang_' + nm, curLang); } else if ('g' in b.dataset) { curGr = b.dataset.g; LS.set('rd_gr_' + nm, curGr); } else if ('c' in b.dataset) curCat = b.dataset.c; all(); };
+    if (full) $('.lb-gr', box).onclick = wrap.onclick;
+    let w0 = 0, h0 = 0; const rs = () => { if (!wrap.isConnected) return w0 && removeEventListener('resize', rs); if (innerWidth === w0 && Math.abs(innerHeight - h0) < 90) return; w0 = innerWidth; h0 = innerHeight; const p = per; fit(); pg = Math.floor(from / per); if (p !== per || 1) draw(); };
+    addEventListener('resize', rs); pick(); head(); requestAnimationFrame(() => { w0 = innerWidth; h0 = innerHeight; draw(); });
+    wrap.refresh = () => { head(); draw(); }; return wrap; }
   function magicOpen(el, e, cb) { try { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; for (let i = 0; i < 0; i++) { const d = document.createElement('i'); d.className = 'mg-spark'; const a = i / 14 * 6.283, L = 50 + (i % 3) * 22; d.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * L}px;--dy:${Math.sin(a) * L}px`; document.body.appendChild(d); setTimeout(() => d.remove(), 800); } el.classList.add('mg-lift'); } catch (err) {} setTimeout(() => { el.classList.remove('mg-lift'); cb(); }, 160); }
   function booksHub(box) { try { window.scrollTo(0, 0); } catch (e) {}
     const k = kid(), done = bookDone(), E = window.ENC, SB = E && E.LEVELS.find(x => x.key === 'sb'), pr = (window.enProg ? enProg() : {}).sb || {};
@@ -567,13 +550,12 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       .concat(SB ? SB.lessons.map((ls, i) => ({lang: 'en', idx: i, gr: ls.gr || (w => w >= 300 ? 3 : w >= 120 ? 2 : 1)((ls.pages || []).join(' ').split(/\s+/).length), title: heroStr(ls.t), color: EC[i % EC.length], cover: (window.SBCOV && SBCOV[i]) || ls.cov, done: !!pr[i]})) : []);
     const ZT = {boat: ['冒險'], forest: ['冒險', '動物'], candy: ['冒險', '美食'], dino: ['動物', '日常'], moon: ['動物'], crab: ['動物', '日常'], bear: ['動物', '美食'], rain: ['日常'], farm: ['動物', '日常'], cake: ['美食', '日常'], zoo: ['動物'], snow: ['節日'], elf: ['節日'], elf2: ['節日'], xsanta: ['節日'], xtree: ['節日'], xsnow: ['節日'], grhood: ['童話'], gtown: ['童話', '動物'], gelves: ['童話'], bo: ['注音', '日常', '美食'], po: ['注音', '動物', '美食'], mo: ['注音', '動物', '日常'], fa: ['注音', '冒險', '美食']}, ET = [['節日'], ['節日'], ['日常'], ['動物'], ['日常'], ['動物'], ['日常'], ['美食'], ['動物'], ['冒險'], ['動物'], ['冒險'], ['日常'], ['日常'], ['動物']]; const CT = {cat: '動物', cats9: '動物', croc: '動物', drink: '動物', mouse: '動物', elephant: '動物', sloth: '動物', chicken: '動物', zoo: '日常', read: '日常', rain: '日常', ball: '日常', tall: '冒險', moon: '日常', khalai: '日常'}; items.forEach(it => { it.cats = it.lang === 'zh' ? (ZT[it.id] || []) : (ET[it.idx] || []); if (/^cc-/.test(it.id || '')) it.cats = ['新書', '世界繪本', CT[it.id.slice(3)]]; if (it.lang === 'en') { const L = SB.lessons[it.idx]; if (/African Storybook/.test(L.credit || '')) it.cats = ['新書', '世界繪本', ...(/Animal|Cat|Crocodile|Elephant|Sloth|Mouse|Millipede|Turtle|Jackal/i.test(L.t) ? ['動物'] : ['日常'])]; else if (/Fairy|Folk|Fable/i.test(L.genre || '')) it.cats = [...new Set([...it.cats, '童話'])]; else if (/Christmas/i.test((L.genre || '') + L.t)) it.cats = [...new Set([...it.cats, '節日'])]; } });
     const nz = items.find(x => !x.done && x.lang === 'zh'), ne = items.find(x => !x.done && x.lang === 'en'); if (nz) nz.next = true; if (ne) ne.next = true;
-    box.innerHTML = `<div class="lib-top"><button class="lib-btn lib-name">${k.emo} 主角：<b>${esc(k.name)}</b> ✏️</button><button class="lib-btn lib-en">English 課程 ▸</button></div>`;
+    box.innerHTML = `<div class="lb-hd"><button class="lib-name">${k.emo} 主角 Hero：<b>${esc(k.name)}</b> ✏️</button><div class="lb-gr"></div><button class="lib-en">🎧 English 課程 ▸</button></div>`;
     $('.lib-name', box).onclick = () => { const n = prompt('故事主角的名字（會出現在每一本繪本裡）', k.name); if (n && n.trim()) { LS.set('rd_name_' + (who().name || k.key), n.trim().slice(0, 12)); renderHub(); } };
     $('.lib-en', box).onclick = () => { mode = 'en'; LS.set(MK(), mode); sfx('pop'); renderHub(); };
-    const spin = document.createElement('p'); spin.className = 'cat-empty'; spin.textContent = '書架準備中…'; box.appendChild(spin);
-    Promise.race([Promise.all([pack('covers'), pack('covers2'), pack('covers3')]), new Promise(r => setTimeout(r, 6000))]).then(() => { items.forEach(it => { if (it.lang === 'zh') { const u = window.BOOKART[it.id + '-cover']; if (u) it.cover = u; } }); if (!box.isConnected || $('.bk-shelf2', box)) return; spin.remove(); box.appendChild(realShelf(items, it => it.lang === 'zh' ? openBook(it.id) : openLesson(SB, it.idx), box)); });
-    Promise.all([pack('covers'), pack('covers2'), pack('covers3')]).then(oks => { if (!oks.some(Boolean)) return; items.forEach(it => { if (it.lang === 'zh') { const u = window.BOOKART[it.id + '-cover']; if (u) it.cover = u; } }); $$('.bk-hb', box).forEach(b => { const it = items[+b.dataset.k]; const im = b.querySelector('.hb-cv img'); if (it && it.cover) { if (im) im.src = it.cover; else b.querySelector('.hb-cv').insertAdjacentHTML('afterbegin', `<img src="${it.cover}" alt="">`); } }); });
-    if (SB && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 259); sc.onload = () => { if (window.SBCOV && box.isConnected && mode !== 'en' && $('.bk-lib', box)) renderHub(); }; document.head.appendChild(sc); }
+    const shelf = realShelf(items, it => it.lang === 'zh' ? openBook(it.id) : openLesson(SB, it.idx), box); box.appendChild(shelf); // 先顯示書架，封面圖到了再補上
+    const cov = () => { let ch = 0; items.forEach(it => { const u = it.lang === 'zh' ? window.BOOKART[it.id + '-cover'] : window.SBCOV && SBCOV[it.idx]; if (u && it.cover !== u) { it.cover = u; ch = 1; } }); if (ch && shelf.isConnected) shelf.refresh(); };
+    if (!booksHub.ld) booksHub.ld = Promise.all([pack('covers'), pack('covers2'), pack('covers3'), pack('boat-c'), pack('forest-c'), !SB || window.SBCOV ? 0 : new Promise(r => { const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 259); sc.onload = sc.onerror = r; document.head.appendChild(sc); })]); booksHub.ld.then(cov);
   }
   function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } if (!window.__rdClass && window.CP && CP.inRoom()) { CP.place(o, 'en'); o.className = 'on ' + (cls || ''); return o; } const hs = window.__rdClass ? document.getElementById('stage') : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : '');
     if (window.__rdClass && hs) {
@@ -822,7 +804,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     if (L.key === 'sb' && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 259); sc.onload = () => { if (window.SBCOV && box.isConnected && box.querySelector('.sb-shelf')) enHub(box); }; document.head.appendChild(sc); }
     box.innerHTML = `<div class="en-hero-row"><button class="lib-btn en-hero">${k.emo} Hero: <b>${esc(heroEn(k))}</b> ✏️</button></div><div class="en-band">${Object.keys(BANDS).map(b => `<button data-b="${b}" aria-pressed="${b === band}"><b>${BLAB[b][0]}</b><small>${BLAB[b][1]}</small></button>`).join('')}</div><div class="en-lv">${E.LEVELS.filter(x => BANDS[band].includes(x.key)).map(x => `<button data-k="${x.key}" style="--c:${x.color}" aria-pressed="${x.key === L.key}"><b>${x.lab || (x.key === 'k' ? 'K' : x.key.slice(1))}</b><small>${x.zh}</small></button>`).join('')}</div>
       <div class="en-hd" style="--c:${L.color}"><h3>${L.name}</h3><span>${Object.keys(pr).length} / ${L.lessons.length} lessons</span><div class="en-bar"><i style="width:${Object.keys(pr).length / L.lessons.length * 100}%"></i></div></div>
-      ${L.key === 'sb' ? '<div class="s30"><button id="s30go">⏱ 30-min Reading Class（20 分鐘讀＋10 分鐘測驗討論）</button><button id="s30rep">家長報告</button></div>' : ''}<div id="sbHost"></div><div class="en-path" ${shelf ? 'hidden' : ''}>${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(heroStr(ls.t))}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
+      ${L.key === 'sb' ? '<div class="s30"><button id="s30go">⏱ 30-min Reading Class（20 分鐘讀＋10 分鐘測驗討論）</button><button id="s30rep">家長報告</button></div>' : ''}<div id="sbHost"></div><div class="en-path" ${shelf || L.key === 'sb' ? 'hidden' : ''}>${L.lessons.map((ls, i) => { const ty = ls.abc ? 'ABC' : ls.text ? ls.genre : 'Phonics'; const st = pr[i] || 0; return `<button class="en-stone ${i === nx ? 'next' : ''} ${st ? 'dn' : ''}" data-i="${i}" style="--c:${L.color}"><span class="n">${i + 1}</span><span class="tt"><small>${ty}</small>${esc(heroStr(ls.t))}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</span>${i === nx ? '<span class="go">START</span>' : ''}</button>`; }).join('')}</div>`;
     if (L.key === 'sb') { const its = vis.map(i => ({title: L.lessons[i].t, cover: (window.SBCOV && SBCOV[i]) || L.lessons[i].cov, done: !!(pr[i]), next: i === nx})); const host = $('#sbHost', box); if (host) host.appendChild(realShelf(its, (it, i) => openLesson(L, vis[i]), box)); }
     { const g = $('#s30go', box), r = $('#s30rep', box); if (g) g.onclick = () => { const stories = vis.filter(i => L.lessons[i].text && L.lessons[i].q); let un = stories.filter(i => !pr[i]); if (un.length < 2) un = stories.slice(0, 2); sfx('pop'); session30(L, un.slice(0, 2)); }; if (r) r.onclick = () => { sfx('pop'); s30Report(); }; }
     const hb = $('.en-hero', box); if (hb) hb.onclick = () => { const n = prompt('English story hero name (英文故事主角名字)', heroEn(k)); if (n && n.trim()) { LS.set('rd_name_' + (who().name || k.key), n.trim().slice(0, 12)); enHub(box); } };

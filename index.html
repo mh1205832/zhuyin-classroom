@@ -1723,6 +1723,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 /* 課堂中的遊戲／動畫：放在白板上，不蓋住視訊 */
 #stage #gameOv.in-stage,#stage #vidOv.in-stage{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1280px!important;height:800px!important;z-index:3!important;border-radius:26px;overflow:hidden;box-sizing:border-box}
 </style>
+<link rel="stylesheet" href="coplay.css?v=276">
 <div id="room" class="hide">
   <div class="rbar">
     <button class="rb" id="rHome" aria-label="回首頁"><svg class="ico"><use href="#i-home"/></svg></button><button class="rb" id="rLogout" type="button" title="登出帳號" aria-label="登出帳號"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg></button>
@@ -1750,6 +1751,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
       <label class="vol live-only"><svg class="ico"><use href="#i-snd"/></svg><span id="volLbl">對方音量</span><input type="range" id="vol" min="0" max="200" value="100" aria-label="對方音量"><b id="volN">100%</b></label>
       <label class="vol"><svg class="ico"><use href="#i-spk"/></svg><span>音效朗讀</span><input type="range" id="sfxVol" min="0" max="100" value="80" aria-label="音效與朗讀音量"><b id="sfxN">80%</b></label>
       <div class="vrow live-only"><button class="btn" id="camBtn"><svg class="ico"><use href="#i-cam"/></svg>開鏡頭</button><button class="btn" id="micBtn"><svg class="ico"><use href="#i-mic"/></svg>麥克風</button></div>
+      <div class="panel tool tonly" id="togPanel"><h4>一起上課</h4><div class="tog"><button data-cp="book"><svg class="ico"><use href="#i-book"/></svg>讀書</button><button data-cp="game"><svg class="ico"><use href="#i-game"/></svg>玩遊戲</button><button data-cp="vid"><svg class="ico"><use href="#i-film"/></svg>看影片</button></div></div>
       <div class="panel tool tonly" id="praisePanel"><h4>給獎勵</h4><div class="praise" id="praise"></div></div>
       <div class="panel tool tonly"><h4>老師工具</h4>
         <div class="vrow" style="flex-wrap:wrap">
@@ -1757,7 +1759,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
           <button class="btn" id="tFollow" aria-pressed="true" style="font-size:13px">學生跟隨</button>
           <button class="btn" id="tLock" style="font-size:13px">鎖住畫筆</button>
           <button class="btn" id="tLockC" style="font-size:13px">鎖住點選</button><button class="btn" id="tTimer" style="font-size:13px">計時 3 分</button>
-          <button class="btn" id="tLink" style="font-size:13px">分享連結</button><button class="btn" id="tBook" style="flex:1 1 100%;font-size:14px">📚 一起讀書</button>
+          <button class="btn" id="tLink" style="font-size:13px">分享連結</button>
         </div></div>
       <div class="panel tool"><h4>聊天</h4><div class="chat" id="chat"></div><form class="chatf" id="chatF"><input id="chatI" placeholder="打字…" autocomplete="off"><button class="btn" style="padding:0 12px">送出</button></form></div>
     </aside>
@@ -1781,7 +1783,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
     <span class="tsep"></span>
     <button class="tb" id="undoBtn" title="復原"><svg class="ico"><use href="#i-undo"/></svg></button>
     <button class="tb" id="clearBtn" title="清除這頁"><svg class="ico"><use href="#i-trash"/></svg></button>
-    <div class="pg"><button class="tb" id="prevBtn" title="上一頁"><svg class="ico"><use href="#i-prev"/></svg></button><div class="dots" id="dots"></div><span id="pgN"></span><button class="tb" id="nextBtn" title="下一頁"><svg class="ico"><use href="#i-next"/></svg></button></div>
+    <div class="pg"><button id="ovBack" type="button">回到教材</button><button class="tb" id="prevBtn" title="上一頁"><svg class="ico"><use href="#i-prev"/></svg></button><div class="dots" id="dots"></div><span id="pgN"></span><button class="tb" id="nextBtn" title="下一頁"><svg class="ico"><use href="#i-next"/></svg></button></div>
   </div>
 </div>
 <div id="rotHint">📱↻ <span class="k">把手機轉成橫的，字會變大、比較好寫</span><span class="a">Rotate your phone sideways for bigger, easier writing</span> <button onclick="document.body.classList.add('hide-rot')" aria-label="關閉">✕</button></div>
@@ -1850,14 +1852,14 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="slides.js?v=260"></script>
 <script src="dou.js?v=243"></script>
 <script src="gicons.js?v=243"></script>
-<script src="games.js?v=272"></script>
+<script src="games.js?v=276"></script>
 <script src="games2.js?v=274"></script>
 <script src="mathrec.js?v=263"></script>
 <script src="math.js?v=264"></script>
 <link rel="stylesheet" href="math.css?v=264">
 <link rel="stylesheet" href="games2.css?v=272">
 <script src="phrases.js?v=274"></script>
-<script src="videos.js?v=260"></script>
+<script src="videos.js?v=276"></script>
 <script src="evie-practice.js?v=243"></script>
 <script src="mapart.js?v=243"></script>
 <script>(function(){function f(){try{var t=document.querySelector('#room .tbar');var r=document.getElementById('room');if(!t||!r||r.classList.contains('hide')||!t.getClientRects().length)return;var b=Math.max(0,Math.round(innerHeight-t.getBoundingClientRect().top));if(b>40&&b<400)document.documentElement.style.setProperty('--ctlb',b+'px')}catch(e){}}setInterval(f,500);addEventListener('resize',f)})()</script>
@@ -1867,14 +1869,14 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="sb3.js?v=262"></script>
 <script src="sb4.js?v=265"></script>
 <script src="sb5.js?v=274"></script>
-<script src="reading.js?v=274"></script>
+<script src="reading.js?v=276"></script>
 <script src="books_pd.js?v=274"></script>
 <script src="books_cc.js?v=274"></script>
 <script src="zyaudio.js?v=243"></script>
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=274"></script>
+<script src="app.js?v=276"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){function f(){try{var b=document.getElementById('rdBox'),on=!!(b&&b.classList.contains('magic')&&b.getClientRects().length>0),h=document.documentElement;if(on!==h.classList.contains('rd-lock')){h.classList.toggle('rd-lock',on);if(on)window.scrollTo(0,0)}if(on&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){var t=b.getBoundingClientRect().top,H=(window.visualViewport?visualViewport.height:innerHeight),tb=document.querySelector('nav'),bt=H;if(tb){var r=tb.getBoundingClientRect();if(r.top>H/2&&r.top<bt)bt=r.top}var v=Math.max(200,Math.floor(bt-Math.max(0,t)));if(b.dataset.fh!=v){b.dataset.fh=v;b.style.setProperty('height',v+'px','important');b.style.setProperty('max-height',v+'px','important');b.style.setProperty('min-height','0','important');b.style.setProperty('box-sizing','border-box','important')}}else if(b&&b.dataset.fh){delete b.dataset.fh;b.style.removeProperty('height');b.style.removeProperty('max-height')}}catch(e){}}setInterval(f,300);addEventListener('resize',f);f()})();</script>

@@ -1,0 +1,56 @@
+#cpView{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;z-index:3;border-radius:26px;background:#fff;display:none}#cpView.on{display:block}
+#cpYT{position:absolute;inset:0;z-index:3;background:#11182b;border-radius:26px;overflow:hidden}#cpYT iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cp-ytm{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:2;padding:12px 26px;border-radius:99px;background:#fff;color:#22263A;font-weight:800;font-size:28px;display:none;pointer-events:none;white-space:nowrap}.cp-ytm.on{display:block}
+.cp-ring{position:absolute;z-index:11;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:6px solid #3D8BFD;pointer-events:none;animation:cpRing .6s ease-out forwards}.cp-ring.me{border-color:#FF8A3D}
+@keyframes cpRing{from{transform:scale(.3);opacity:1}to{transform:scale(1.15);opacity:0}}
+body.on-write.ov-open #ink:not(.pass){pointer-events:auto}
+#stage #ink.rd-answer-taps:not(.pass){pointer-events:auto!important}
+/* 工具列：開著書／遊戲／影片時，右邊換成「回到教材」 */
+#ovBack{display:none;height:44px;padding:0 18px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;white-space:nowrap;align-items:center;gap:6px}
+body.ov-open #ovBack{display:inline-flex}body.ov-open .pg>:not(#ovBack){display:none!important}
+#stage #rdClassNav .rd-nav-back,#wrap #rdMobileNav .rd-m-back{display:none!important}
+/* 一起上課按鈕 */
+#togPanel .tog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#togPanel .tog button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:var(--paper);font-weight:800;font-size:14px;min-height:64px;white-space:nowrap}#togPanel .tog button .ico{width:26px;height:26px;color:var(--lvd)}#togPanel .tog button:active{transform:scale(.96)}
+body.adult #togPanel [data-cp=book]{display:none}body.adult #togPanel .tog{grid-template-columns:repeat(2,1fr)}
+#clsPick{position:fixed;inset:0;z-index:140;background:rgba(20,22,40,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.cp-box{background:var(--card,#fff);border-radius:26px;width:min(980px,100%);height:min(760px,92vh);height:min(760px,92dvh);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+.cp-box header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}.cp-tabs{display:flex;gap:6px;flex:1;min-width:0}.cp-tabs button{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:14px;font-weight:800;font-size:17px;background:var(--paper);white-space:nowrap}.cp-tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cp-x{flex:none;width:44px;height:44px;border-radius:50%;background:var(--paper);font-size:18px;font-weight:800}
+.cp-sub{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 10px;border-bottom:1px solid var(--line)}.cp-sub button{min-height:40px;padding:6px 14px;border-radius:99px;background:var(--paper);font-weight:700;font-size:15px}.cp-sub button[aria-pressed=true]{background:#FFD58A;color:#4a3312}.cp-sub input{flex:1 1 120px;min-width:0;min-height:40px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);font-size:16px}.cp-lv{display:inline-flex;gap:4px;margin-left:auto}
+.cp-grid{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px;align-content:start}
+.cp-grid>button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:18px;background:var(--paper);text-align:center;min-width:0}.cp-grid>button:active{transform:scale(.97)}.cp-grid>button b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.cp-grid small{font-size:12.5px;line-height:1.35;color:var(--soft)}
+.cp-grid .cv{position:relative;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#d9b98f;display:grid;place-items:center}.cp-grid .cv.w{aspect-ratio:16/10}.cp-grid .cv i{font-style:normal;font-weight:800;padding:8px;color:#4a3312}.cp-grid .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-grid .ic{width:76px;height:76px;display:grid;place-items:center;font-size:44px}.cp-grid .ic svg{width:100%;height:100%}.cp-grid .tx{align-items:flex-start;text-align:left;padding:12px}.cp-grid.vid .tx b{font-size:18px}
+.cp-yt{grid-column:1/-1;display:flex;gap:8px}.cp-yt input{flex:1;min-width:0;min-height:46px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);font-size:16px}
+/* 教室版面 */
+body.is-solo #togPanel{display:none}
+#room.stu #rPrint,#room.stu #rLogout,#room.stu #rSnap{display:none}
+.rbar .t{min-width:0;flex:1 1 0}.rbar .t b,.rbar .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbar>*{flex:none}.rbar>.t{flex:1 1 0}
+.conn i{font-style:normal}
+@media(max-width:900px){.rbar{gap:4px;padding:8px}.conn i{display:none}.rbar .rb{min-width:42px;padding:0 6px}}
+@media(max-width:900px) and (min-height:521px){
+  body:not(.is-solo):not(.ctl-open) #room .side{justify-content:center;gap:12px;overflow:hidden}
+  body:not(.is-solo):not(.ctl-open) #room .side>:not(.vid){display:none!important}
+  body:not(.is-solo):not(.ctl-open) #room .side>.vid{width:min(34vw,300px)}
+  body:not(.is-solo):not(.ctl-open).class-book-open #room #rCtl{bottom:calc(var(--ctlb,76px) + 78px)!important}
+}
+@media(max-width:620px){.conn{display:none}.cp-tabs button{padding:9px 10px;font-size:15px}.cp-tabs .ico{display:none}.cp-grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px;padding:10px}.cp-lv{margin-left:0}#room.stu #rFull{display:none}}
+/* 電腦、iPad 橫放：自己的畫面縮小，開關放旁邊，下面的按鈕才看得到 */
+@media(min-width:901px) and (min-height:521px){
+  body:not(.is-solo) #room .side{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;gap:8px}
+  body:not(.is-solo) #room .side>#vRemote{height:196px;aspect-ratio:auto}body:not(.is-solo) #room .side>#vLocal{height:98px;aspect-ratio:auto}body:not(.is-solo) #room .side>.vrow .btn{height:46px;font-size:13px;white-space:nowrap}
+  body:not(.is-solo) #room .side>*{grid-column:1/3}
+  body:not(.is-solo) #room .side>#vRemote{order:-5}body:not(.is-solo) #room .side>#vLocal{order:-4;grid-column:1}
+  body:not(.is-solo) #room .side>.vrow{order:-4;grid-column:2;flex-direction:column}body:not(.is-solo) #room .side>.vrow .btn{min-height:0}
+  body:not(.is-solo) #room .side>#togPanel{order:-3}body:not(.is-solo) #room .side>.vol{order:-2}
+  #vLocal .ph svg{width:26px!important;height:26px!important}#vLocal .ph-tip{font-size:12px;padding:3px 8px}#vLocal .lvl{display:none}
+}
+@media(min-width:901px){#vLocal .nm{display:none}}
+/* 一起讀書：字多或有選項的頁面，讓圖片縮小，選項不會被切掉 */
+@media (min-width:901px) and (min-height:561px){
+  #stage #rdOv.rd-class .rd-art,#stage #rdOv.rd-class.book .rd-art{flex:1 1 0!important;min-height:200px!important}
+  #stage #rdOv.rd-class .rd-txt{max-height:400px!important}
+  #stage #rdOv.rd-class.rd-class-act .rd-choice{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;padding:8px 0!important;max-width:none!important}
+}
+@media(orientation:landscape) and (max-height:520px){#ovBack{grid-column:1/3;width:88px;height:auto;min-height:44px;padding:6px 4px;font-size:14px;line-height:1.25;white-space:normal;justify-content:center;text-align:center}#room .side .vid .ph-tip{display:none}}
+@media(max-width:620px){#room .side .vid .ph-tip{display:none}#room:not(.stu) #rLogout,#room:not(.stu) #rPrint,#room:not(.stu) #rSnap,#room:not(.stu) #rFull{display:none}}

@@ -31,14 +31,15 @@
 
   function overlay() { let o = $('#vidOv'); if (!o) { o = document.createElement('div'); o.id = 'vidOv'; document.body.appendChild(o); } try { window.__clsPlace && __clsPlace(o, 'vid'); } catch (e) {} o.classList.add('on'); return o; }
   let timers = [];
-  function stop() { try { window.__clsOvEnd && __clsOvEnd(); } catch (e) {} timers.forEach(clearTimeout); timers = []; G().stopSpeech ? G().stopSpeech() : (() => { try { speechSynthesis.cancel(); } catch (e) {} })(); const o = $('#vidOv'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } const hb = $('#vzBox'); if (hb && document.body.classList.contains('adult') && window.PHR && hb.offsetParent) renderAdult(hb); }
-  function playYT(id) { const o = overlay(); o.innerHTML = `<button class="vo-x" aria-label="關閉">✕</button><div class="vo-yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; o.querySelector('.vo-x').onclick = stop; }
+  function stop() { timers.forEach(clearTimeout); timers = []; G().stopSpeech ? G().stopSpeech() : (() => { try { speechSynthesis.cancel(); } catch (e) {} })(); const o = $('#vidOv'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } const hb = $('#vzBox'); if (hb && document.body.classList.contains('adult') && window.PHR && hb.offsetParent) renderAdult(hb); }
+  function playYT(id) { if (window.CP && CP.playYT(id)) return; const o = overlay(); o.innerHTML = `<button class="vo-x" aria-label="關閉">✕</button><div class="vo-yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; o.querySelector('.vo-x').onclick = stop; }
 
   // 注音小動畫：一連串場景，每幕有動畫 + 語音
   function play(sym) {
+    if (window.CP && CP.take('vid', sym)) return;
     timers.forEach(clearTimeout); timers = []; G().stopSpeech && G().stopSpeech();
-    const SY = Games.data(); const d = SY[sym]; if (!d) return; try { window.__clsVid && __clsVid(sym); } catch (e) {}
-    const ws = d.words.slice(0, 3); const say = t => { try { G().speak && G().speak(t); } catch (e) {} setTimeout(() => { try { const ss = window.speechSynthesis; const zy = window.__unlockA && !window.__unlockA.paused && !window.__unlockA.ended; if (!zy && ss && !ss.speaking && !ss.pending && $('#vidOv.on')) { ss.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = (window.ADULT ? .8 : .62); ss.speak(u); } } catch (e) {} }, 700); }; const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
+    const SY = Games.data(); const d = SY[sym]; if (!d) return; 
+    const ws = d.words.slice(0, 3); const say = t => { try { G().speak && G().speak(t); } catch (e) {} if (window.TTS && TTS.has(t, 'z')) return; /* 有錄音就不用補唸，不然短的詞會唸兩次 */ setTimeout(() => { try { const ss = window.speechSynthesis; const zy = window.__unlockA && !window.__unlockA.paused && !window.__unlockA.ended; if (!zy && ss && !ss.speaking && !ss.pending && $('#vidOv.on')) { ss.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = (window.ADULT ? .8 : .62); ss.speak(u); } } catch (e) {} }, 700); }; const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
     /* 在點擊當下先解鎖聲音（iOS 之後在計時器裡發聲會被擋） */
     try { const ss = window.speechSynthesis; if (ss) { ss.resume(); const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; ss.speak(u0); } if (window.__unlockA) { const pr = window.__unlockA.play(); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
     const o = overlay(); const ci = Object.keys(SY).indexOf(sym);
@@ -98,10 +99,11 @@
     };
   }
   function playPhr(queue, qi) {
+    if (window.CP && CP.take('phr', queue[qi])) return;
     timers.forEach(clearTimeout); timers = []; try { speechSynthesis.cancel(); } catch (e) {}
     const idx = queue[qi], p = window.PHR.list[idx]; if (!p) return stop();
     const cat = window.PHR.cats.find(c => c[0] === p.cat) || ['', '', '']; const full = ptxt(p).replace(/[…]/g, '');
-    const o = overlay(); const say = t => { try { G().speak && G().speak(t); } catch (e) {} setTimeout(() => { try { const ss = window.speechSynthesis; if (ss && !ss.speaking && !ss.pending && $('#vidOv.on')) { ss.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = (window.ADULT ? .8 : .62); u.volume = 1; ss.speak(u); } } catch (e) {} }, 600); }; try { const ss = window.speechSynthesis; if (ss) { ss.resume(); const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; ss.speak(u0); } } catch (e) {} const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
+    const o = overlay(); const say = t => { try { G().speak && G().speak(t); } catch (e) {} if (window.TTS && TTS.has(t, 'z')) return; /* 有錄音就不用補唸，不然短的詞會唸兩次 */ setTimeout(() => { try { const ss = window.speechSynthesis; if (ss && !ss.speaking && !ss.pending && $('#vidOv.on')) { ss.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; { const zv = window.ZHV && window.ZHV(); if (zv) u.voice = zv; } u.rate = (window.ADULT ? .8 : .62); u.volume = 1; ss.speak(u); } } catch (e) {} }, 600); }; try { const ss = window.speechSynthesis; if (ss) { ss.resume(); const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; ss.speak(u0); } } catch (e) {} const sfx = k => G().SFX && G().SFX[k] && G().SFX[k]();
     o.innerHTML = `<button class="vo-x" aria-label="Close">✕</button><div class="ap-st"><div class="vo-bar"><i></i></div><div class="ap-sc"></div><div class="ap-foot"><span>${queue.length > 1 ? `${qi + 1} / ${queue.length}` : ''}</span><span>${cat[2]} ${esc(cat[1])}</span></div></div>`;
     o.querySelector('.vo-x').onclick = stop;
     const sc = o.querySelector('.ap-sc'), bar = o.querySelector('.vo-bar i'); const show = h => { sc.innerHTML = `<div class="ap-f">${h}</div>`; };
@@ -122,5 +124,5 @@
     bar.style.transition = `width ${t / 1000}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '100%'; }));
     timers = timers.concat(S.map(([ms, f]) => setTimeout(() => { if ($('#vidOv.on')) f(); }, ms)));
   }
-  window.Videos = {renderHub, play, stop};
+  window.Videos = {renderHub, play, playPhr, stop};
 })();

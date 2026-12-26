@@ -435,7 +435,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const who = () => { try { return G().who() || {}; } catch (e) { return {}; } };
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /* ---------- 孩子資料 ---------- */
-  const kidOf = () => { const n = who().name || ''; if (/麻糬|Evie/i.test(n)) return 'mochi'; if (/妹妹|Evelyn/i.test(n)) return 'evelyn'; if (/哥哥|Wade/i.test(n)) return 'wade'; if (/墨|Trentino|Momo/i.test(n)) return 'momo'; return 'kid'; };
+  const kidOf = () => { const n = who().name || ''; if (/麻糬|Evie/i.test(n)) return 'mochi'; if (/妹妹|莓莓|Evelyn/i.test(n)) return 'evelyn'; if (/哥哥|德德|Wade/i.test(n)) return 'wade'; if (/墨|Trentino|Momo/i.test(n)) return 'momo'; return 'kid'; };
   const KID = {evelyn: {name: 'Evelyn', en: 'Evelyn', pr: '她', emo: '👧', lv: 'k'}, mochi: {name: 'Evie', en: 'Evie', pr: '她', emo: '👧', lv: 'k'}, wade: {name: 'Wade', en: 'Wade', pr: '他', emo: '👦', lv: 'g2'}, momo: {name: '墨墨', en: 'Momo', pr: '他', emo: '👦', lv: 'k'}, kid: {name: '小朋友', en: 'friend', pr: '他', emo: '🧒', lv: 'k'}};
   const kid = () => { const k = kidOf(); const d = KID[k]; const nm = LS.get('rd_name_' + (who().name || k), d.name); return Object.assign({}, d, {key: k, name: nm}); };
   /* 讀者當主角：{K} 換成孩子的英文名字，{he}{his}… 依男生／女生換代名詞（沒有學生時用 Wade） */
@@ -457,7 +457,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const enAuto = () => LS.get('en_auto', false); /* 英文預設不自動念，點 🔊 才念 */
   const sayEn = (t, rate, onend) => { stop(); try { if (!enVoice) pickEn(); const u = new SpeechSynthesisUtterance(t); u.lang = window.__GB ? 'en-GB' : 'en-US'; if (enVoice) u.voice = enVoice; u.rate = rate || .85; u.pitch = 1.05; if (onend) u.onend = u.onerror = onend; speechSynthesis.speak(u); } catch (e) { onend && onend(); } };
   const sayZh = (t, onend, onb) => { stop(); try { const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; const v = window.ZHV && window.ZHV(); if (v) u.voice = v; u.rate = (window.ADULT ? .85 : .68); if (onend) u.onend = u.onerror = onend; if (onb) u.onboundary = onb; try { speechSynthesis.resume(); } catch (x) {} speechSynthesis.speak(u); } catch (e) { onend && onend(); } };
-  const phon = (k, cb) => { let fired = false; const onend = () => { if (fired) return; fired = true; clearTimeout(t); cb && cb(); }; const t = setTimeout(onend, 1600); const src = window.ENA && ENA[k]; if (!src) { onend(); return; } try { try { speechSynthesis.cancel(); } catch (e) {} const a = aud = (window.__unlockA || new Audio()); a.loop = false; a.src = src; a.volume = 1; a.onended = () => onend && onend(); a.onerror = () => onend && onend(); a.play().catch(() => onend && onend()); } catch (e) { onend && onend(); } };
+  const phon = (k, cb) => { try { window.CP && CP.snd('ph', {k}); } catch (e) {} let fired = false; const onend = () => { if (fired) return; fired = true; clearTimeout(t); cb && cb(); }; const t = setTimeout(onend, 1600); const src = window.ENA && ENA[k]; if (!src) { onend(); return; } try { try { speechSynthesis.cancel(); } catch (e) {} const a = aud = (window.__unlockA || new Audio()); a.loop = false; a.src = src; a.volume = 1; a.onended = () => onend && onend(); a.onerror = () => onend && onend(); a.play().catch(() => onend && onend()); } catch (e) { onend && onend(); } };
   const seq = (ks, gap, done) => { let i = 0; const nx = () => { if (i >= ks.length) { done && done(); return; } const k = ks[i++]; typeof k === 'function' ? (k(), setTimeout(nx, gap)) : phon(k, () => setTimeout(nx, gap)); }; nx(); };
 
   /* ---------- GPT 插圖包：bookart/<id>.js → window.BOOKART ---------- */
@@ -575,7 +575,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     Promise.all([pack('covers'), pack('covers2'), pack('covers3')]).then(oks => { if (!oks.some(Boolean)) return; items.forEach(it => { if (it.lang === 'zh') { const u = window.BOOKART[it.id + '-cover']; if (u) it.cover = u; } }); $$('.bk-hb', box).forEach(b => { const it = items[+b.dataset.k]; const im = b.querySelector('.hb-cv img'); if (it && it.cover) { if (im) im.src = it.cover; else b.querySelector('.hb-cv').insertAdjacentHTML('afterbegin', `<img src="${it.cover}" alt="">`); } }); });
     if (SB && !window.SBCOV && !window.__sbcLd) { window.__sbcLd = 1; const sc = document.createElement('script'); sc.src = 'sbcov.js?v=' + (window.ARTV || 259); sc.onload = () => { if (window.SBCOV && box.isConnected && mode !== 'en' && $('.bk-lib', box)) renderHub(); }; document.head.appendChild(sc); }
   }
-  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } const hs = window.__rdClass ? document.getElementById('stage') : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : '');
+  function ov(cls) { let o = $('#rdOv'); if (!o) { o = document.createElement('div'); o.id = 'rdOv'; document.body.appendChild(o); } if (!window.__rdClass && window.CP && CP.inRoom()) { CP.place(o, 'en'); o.className = 'on ' + (cls || ''); return o; } const hs = window.__rdClass ? document.getElementById('stage') : window.__rdHost; if (hs && o.parentNode !== hs) hs.appendChild(o); else if (!hs && o.parentNode !== document.body) document.body.appendChild(o); o.className = 'on ' + (cls || '') + (window.__rdClass ? ' rd-class' : '');
     if (window.__rdClass && hs) {
       // Keep classroom books physically inside the whiteboard, not as a viewport modal.
       o.style.position = 'absolute';
@@ -595,7 +595,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     return o; }
   function closeOv() { const inkCanvas = document.getElementById('ink'); if (inkCanvas) inkCanvas.classList.remove('rd-answer-taps'); const reader = document.getElementById('rdOv'); if (reader && reader._cleanup) { try { reader._cleanup(); } catch(e) {} reader._cleanup = null; } const fullText = document.getElementById('rdTextSheet'); if (fullText) fullText.remove(); const mobileNav = document.getElementById('rdMobileNav'); if (mobileNav) mobileNav.remove(); document.body.classList.remove('class-book-open'); const nav = document.getElementById('rdClassNav'); if (nav) nav.remove(); try { window.__rdClose && window.__rdClose(); } catch (e) {} stop(); const o = $('#rdOv'); if (o) { o.className = ''; o.innerHTML = ''; if (o.parentNode !== document.body) document.body.appendChild(o); } window.__rdHost = null; window.__rdClass = 0; document.body.classList.remove('rd-open'); try { window.__sizeStage && window.__sizeStage(); } catch (e) {} if (o) { ['position','inset','width','height','z-index','overflow'].forEach(k => o.style.removeProperty(k)); } renderHub(); }
   function openBook(id) {
-    if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null)) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
+    if ((id === 'elf2' || id === 'elf') && !LS.get('elfname', null) && !window.__rdClass) return askElf(() => openBook(id)); const b = (window.BOOKS || []).find(x => x.id === id); if (!b) return; const k = kid(); const th = THEME[b.theme] || THEME.river;
     const o = ov('book'); o._act = null; o._go = null; let p = 0; let lastInkPage = p; let lastSentPage = null; const solved = {};
     o.style.setProperty('--a', th[0]); o.style.setProperty('--b', th[1]);
     const pages = b.pages.length;
@@ -614,7 +614,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       { const pgEl = $('.rd-page', o); if (pgEl) pgEl.insertAdjacentHTML('afterbegin', `<span class="rd-cnt">${p + 1}/${pages}</span><i class="rd-fold"></i>`); } { const pgEl = $('.rd-page', o), ctl = $('.rd-ctl', o); if (pgEl && ctl) pgEl.appendChild(ctl); const art = $('.rd-art', o); if (art && !(act && act.type)) art.insertAdjacentHTML('beforeend', `<button class="rd-edge l" aria-label="上一頁" ${p ? '' : 'hidden'}><i>‹</i></button><button class="rd-edge r" aria-label="下一頁"><i>›</i></button>`); $$('.rd-edge', o).forEach(eb => eb.onclick = () => $(eb.classList.contains('l') ? '.rd-prev' : '.rd-next', o).click()); } $('.rd-x', o).onclick = closeOv; const backClass = $('.rd-back-class', o); if (backClass) backClass.onclick = closeOv; const rn0 = $('.elf-rn', o); if (rn0) rn0.onclick = () => askElf(() => { closeOv(); openBook(id); }, true);
       $('.rd-prev', o).onclick = () => { if (p) { p--; sfx('flip'); draw(); const pe = $('.rd-page', o); if (pe) pe.classList.add('flipback'); } };
       $('.rd-next', o).onclick = () => { if (b.pages[p].act && solved[p] == null) { sfx('boing'); $('.rd-act', o).classList.add('nudge'); setTimeout(() => $('.rd-act', o) && $('.rd-act', o).classList.remove('nudge'), 600); return; } if (p < pages - 1) { p++; sfx('flip'); draw(); const pe = $('.rd-page', o); if (pe) { pe.classList.add('flipin'); } autoRead(); } else finish(); };
-      $('.rd-say', o).onclick = () => readPage();
+      $('.rd-say', o).onclick = () => { bookTap('say', 0); readPage(); };
       // The story is a slide on the shared whiteboard. Keep the real ink canvas
       // above the illustration; put navigation buttons in a separate stage layer.
       if (window.__rdClass) {
@@ -645,8 +645,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           }
         }
       }
-      $$('.rd-txt .rd-line .zc[data-c]', o).forEach(r => r.onclick = e => { e.stopPropagation(); if (window.__rdClass) sfx('pop'); else sayZh(r.dataset.s || r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
-      $$('.rd-nm', o).forEach(r => r.onclick = () => { if (window.__rdClass) sfx('pop'); else sayZh(k.name); });
+      $$('.rd-txt .rd-line .zc[data-c]', o).forEach((r, ri) => r.onclick = e => { e.stopPropagation(); bookTap('zc', ri); sayZh(r.dataset.s || r.dataset.c); r.classList.add('hit'); setTimeout(() => r.classList.remove('hit'), 500); });
+      $$('.rd-nm', o).forEach((r, ri) => r.onclick = () => { bookTap('nm', ri); sayZh(k.name); });
       if (act) drawAct(act);
       try { if (window.TTS) { TTS.preload(textOf(pg), 'z'); if (b.pages[p + 1] && !b.pages[p + 1].act) TTS.preload(spk(b.pages[p + 1].t, k), 'z'); } } catch (e) {} // 先下載這頁和下一頁的語音
       // Reserve controls on interactive classroom story pages.
@@ -728,12 +728,18 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
       if (!m || !window.__rdClass || m.id !== b.id || !Number.isInteger(m.p) || m.p < 0 || m.p >= pages) return;
       if (m.p !== p) { p = m.p; draw(); }
       const n = +m.i;
-      if (!Number.isInteger(n) || n < 0 || n > 30) return;
+      if (!Number.isInteger(n) || n < 0 || n > 400) return;
+      if (m.kind === 'fin') return finish();
+      if (m.kind === 'again') { const g = $('.rd-again', o); if (g) g.click(); return; }
       let target = null;
-      if (m.kind === 'choice') target = $('.rd-opt', o)[n];
-      else if (m.kind === 'find') target = $('.rd-find button', o)[n];
-      else if (m.kind === 'count') target = $('.rd-count button', o)[n];
-      else if (m.kind === 'answer') target = $('.rd-opts button', o).find(el => +el.dataset.n === n);
+      if (m.kind === 'choice') target = $$('.rd-opt', o)[n];
+      else if (m.kind === 'find') target = $$('.rd-find button', o)[n];
+      else if (m.kind === 'count') target = $$('.rd-count button', o)[n];
+      else if (m.kind === 'answer') target = $$('.rd-opts button', o).find(el => +el.dataset.n === n);
+      else if (m.kind === 'say') return readPage();
+      else if (m.kind === 'zc') target = $$('.rd-txt .rd-line .zc[data-c]', o)[n];
+      else if (m.kind === 'nm') target = $$('.rd-nm', o)[n];
+      else if (m.kind === 'hear') target = $$('.rd-hear', o)[n];
       if (target && !target.disabled) target.click();
     }
     function stableFindShuffle(items) {
@@ -753,7 +759,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         box.innerHTML = `<div class="rd-choice">${a.opts.map((x, i) => `<div class="rd-opt ${solved[p] === i ? 'sel' : ''}" data-i="${i}" role="button" tabindex="0">${em(x.i, 'em m')}<span class="rd-ol">${ruby(x.l, k)}</span><button class="rd-hear" aria-label="聽一聽" data-h="${i}">🔊</button></div>`).join('')}</div>`;
         let lock = 0;
         $$('.rd-opt', box).forEach(btn => btn.onclick = e => { const i = +btn.dataset.i; const hear = e.target.closest('.rd-hear'); if (lock || solved[p] != null) return;
-          if (hear) { e.stopPropagation(); sayZh(spk(a.opts[i].l, k)); return; }
+          if (hear) { e.stopPropagation(); bookTap('hear', i); sayZh(spk(a.opts[i].l, k)); return; }
           lock = 1; bookTap('choice', i); btn.classList.add('sel'); sfx('pop');
           /* 選了之後：先唸選項，再唸選完的故事（在點擊當下開始發聲，iPhone 才不會擋） */
           const pp = p, talk = !window.__rdClass; let labDone = !talk, drawn = false, said = false;
@@ -774,7 +780,7 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
         $$('.rd-opts button', box).forEach(btn => btn.onclick = () => { bookTap('answer', +btn.dataset.n); if (+btn.dataset.n === a.n) { solved[p] = 1; sfx('ok'); try { G().burst(40); } catch (e) {} setTimeout(draw, 900); } else { sfx('bad'); btn.classList.add('no'); setTimeout(() => btn.classList.remove('no'), 500); } });
       }
     }
-    function finish() { const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}
+    function finish() { bookTap('fin', 0); stop(); const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}
       o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">${window.__rdClass ? '回教室教材' : '回閱讀館'}</button></div></div>`;
       if (window.__rdClass) {
         const nav = document.getElementById('rdClassNav');
@@ -790,10 +796,10 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
           }
         }
       }
-      if (!window.__rdClass) sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
+      if (!window.__rdClass) sayZh(k.name + '，你好棒！讀完了一本書！'); $('.rd-again', o).onclick = () => { bookTap('again', 0); p = 0; for (const x in solved) delete solved[x]; draw(); }; $('.rd-x2', o).onclick = closeOv; }
     const storyResize = () => { if (o.classList.contains('on')) requestAnimationFrame(fitMobileStoryText); };
     window.addEventListener('resize', storyResize); o._cleanup = () => window.removeEventListener('resize', storyResize);
-    Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._go = n => { if (n >= 0 && n < pages && n !== p) { p = n; draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); o._act = receiveBookTap; const queued = window.__rdPendingActs || []; window.__rdPendingActs = []; queued.filter(m => m && m.id === b.id).forEach(receiveBookTap); autoRead(); });
+    Promise.all([pack(b.id), pack('poses-' + k.key)]).then(() => { o._p = () => p; o._go = n => { if (n >= 0 && n < pages && n !== p) { stop(); p = n; sfx('flip'); draw(); } }; if (window.__rdPend != null) { const n0 = window.__rdPend; window.__rdPend = null; p = Math.min(Math.max(n0, 0), pages - 1); } draw(); o._act = receiveBookTap; const queued = window.__rdPendingActs || []; window.__rdPendingActs = []; queued.filter(m => m && m.id === b.id).forEach(receiveBookTap); autoRead(); });
   }
   function swipe(el, cb) { if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { if (e.target.closest('button,.zc,.rd-act')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx > 0 ? 1 : -1); }, {passive: true}); }
 
@@ -863,7 +869,8 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
     if (boy && h[1] === 'f') { const f = t => t.replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bhers\b/g, 'his').replace(/\bher (a|the|\.|,|with)\b/g, (m, a) => 'him ' + a).replace(/\bwith her\b/g, 'with him').replace(/\bher\b/g, 'his').replace(/\bHer\b/g, 'His'); const walk = x => typeof x === 'string' ? f(x) : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([a, b]) => [a, a === 'book' ? b : walk(b)])) : x; const r = walk(o); r.__w = hArt(k, idx); return r; }
     return o; }
   function openLesson(L, idx, sess) {
-    let ls = L.lessons[idx]; if (/^elf2?$/.test(ls.book)) { if (!LS.get('elfname', null)) return askElf(() => openLesson(L, idx)); ls = JSON.parse(JSON.stringify(ls).replace(/Pip/g, elfN().en.replace(/["\\]/g, ''))); } ls = heroize(L, idx, ls); const o = ov('en'); o.style.setProperty('--c', L.color);
+    if (!sess && L.key === 'sb' && window.CP && CP.take('en', idx)) return;
+    let ls = L.lessons[idx]; if (/^elf2?$/.test(ls.book)) { if (!LS.get('elfname', null) && !(window.CP && CP.inRoom())) return askElf(() => openLesson(L, idx)); ls = JSON.parse(JSON.stringify(ls).replace(/Pip/g, elfN().en.replace(/["\\]/g, ''))); } ls = heroize(L, idx, ls); const o = ov('en'); o.style.setProperty('--c', L.color);
     const steps = sess ? (sess.only === 'quiz' ? ['Quiz'] : ['Words', 'Read']) : ls.abc ? ['Meet', 'Match', 'Find'] : ls.text ? ['Words', 'Read', 'Quiz'] : ['Sound', 'Blend', 'Heart', 'Read', 'Quiz'];
     let st = 0, score = 0, total = 0;
     const shell = (inner) => { o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>${esc(heroStr(ls.t))}</b><span class="sp"></span>${sess ? `<span class="sess-t">${sess.chip()}</span>` : ''}${/^elf2?$/.test(ls.book || '') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="en-steps">${steps.map((s, i) => `<i class="${i === st ? 'on' : i < st ? 'dn' : ''}">${s}</i>`).join('')}</span></div><div class="en-body">${inner}</div>`; $('.rd-x', o).onclick = closeOv; const rn = $('.elf-rn', o); if (rn) rn.onclick = () => askElf(() => { closeOv(); openLesson(L, idx); }, true); return $('.en-body', o); };
@@ -974,7 +981,11 @@ function coverTitle(it, i) { const en = it.lang === 'en', fs = en ? EF : ZF, f =
   function s30Report() { const o = ov('en'); const all = S30().slice().reverse();
     o.innerHTML = `<div class="rd-top"><button class="rd-x">✕</button><b>家長報告・30 分鐘讀本課</b></div><div class="en-body"><div class="s30-rep">${all.length ? all.map(r => `<div class="s30-card"><b>${esc(r.date)}</b><div>${esc(r.stories.join(' ＋ '))}</div><div class="m">用時 ${r.mins} 分鐘・測驗 ${r.quiz[0]} / ${r.quiz[1]}</div>${r.answers.map(a => `<div class="s30-a"><p>${esc(a.q)}</p>${a.text ? `<p class="ans">${esc(a.text)}</p>` : ''}${a.audio ? `<audio controls src="${a.audio}"></audio>` : ''}${!a.text && !a.audio ? '<p class="m">（沒有回答）</p>' : ''}</div>`).join('')}</div>`).join('') : '<p>還沒有紀錄。完成一次 30 分鐘讀本課後會出現在這裡。</p>'}</div></div>`; $('.rd-x', o).onclick = closeOv; }
   document.addEventListener('keydown', e => { const o = document.getElementById('rdOv'); if (!o || !o.classList.contains('on') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return; const R = e.key === 'ArrowRight' || e.key === 'PageDown', Lf = e.key === 'ArrowLeft' || e.key === 'PageUp'; if (!R && !Lf) return; const vis = q => [...o.querySelectorAll(q)].find(b => !b.disabled && !b.hidden && b.offsetParent); const b = R ? vis('.nx, .rd-next, .en-next') : vis('.pv, .rd-prev'); if (b) { e.preventDefault(); b.click(); } });
-  window.Reading = {covers: async () => { await Promise.all(['covers', 'covers2', 'covers3', ...(window.BOOKS || []).filter(b => !b.pd).map(b => b.id + '-c')].map(pack)); const o = {}; (window.BOOKS || []).forEach(b => { o[b.id] = b.cov || art(b.id + '-cover', (ZYB[b.id] || NEWB.indexOf(b.id) >= 0) ? 'art/books/' + b.id + '-cover.webp' : ''); }); return o; }, renderHub, openBook, openLesson, tiles, close: closeOv, kid, session30, s30Report};
+  /* 上課挑書用的書單 */
+  const covPacks = () => Promise.all([pack('covers'), pack('covers2'), pack('covers3'), pack('boat-c'), pack('forest-c'), window.SBCOV ? 0 : new Promise(r => { const s = document.createElement('script'); s.src = 'sbcov.js?v=' + (window.ARTV || 259); s.onload = s.onerror = r; document.head.appendChild(s); })]);
+  const SBL = () => window.ENC && ENC.LEVELS.find(x => x.key === 'sb');
+  function catalog() { const k = kid(), L = SBL(); return (window.BOOKS || []).map(b => ({lang: 'zh', id: b.id, title: plain(b.title, k), zy: ZYB[b.id] || '', cover: b.cov || art(b.id + '-cover', (ZYB[b.id] || NEWB.indexOf(b.id) >= 0) ? 'art/books/' + b.id + '-cover.webp' + (b.pd ? '?v=270' : '') : '')})).concat(L ? L.lessons.map((ls, i) => ({lang: 'en', idx: i, gr: ls.gr || (w => w >= 300 ? 3 : w >= 120 ? 2 : 1)((ls.pages || []).join(' ').split(/\s+/).length), title: heroStr(ls.t), cover: (window.SBCOV && SBCOV[i]) || ls.cov || ''})) : []); }
+  window.Reading = {catalog, loadCovers: covPacks, openEn: i => { const L = SBL(); if (L && L.lessons[i]) openLesson(L, i); }, phon, enVoice: () => { if (!enVoice) pickEn(); return enVoice; }, covers: async () => { await Promise.all(['covers', 'covers2', 'covers3', ...(window.BOOKS || []).filter(b => !b.pd).map(b => b.id + '-c')].map(pack)); const o = {}; (window.BOOKS || []).forEach(b => { o[b.id] = b.cov || art(b.id + '-cover', (ZYB[b.id] || NEWB.indexOf(b.id) >= 0) ? 'art/books/' + b.id + '-cover.webp' : ''); }); return o; }, renderHub, openBook, openLesson, tiles, close: closeOv, kid, session30, s30Report};
 
   /* 圖卡認詞 → 影片區「看圖學詞」 */
   (function () { const sec = document.getElementById('tabVideos'), vz = document.getElementById('vzBox'); if (!sec || !vz || sec.querySelector('#vcSeg')) return;

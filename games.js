@@ -73,7 +73,7 @@
       <div class="go-stage"></div><div class="go-dou">${window.Dou ? Dou.svg('run') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div><div class="go-tip"></div>`;
     document.body.appendChild(o); o.querySelector('.go-x').onclick = close; return o;
   }
-  function close() { try { window.__clsOvEnd && __clsOvEnd(); } catch (e) {} clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
+  function close() { clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
   function say(t) { try { G().speak && G().speak(t); } catch (e) {} }
   let streak = 0;
   function sfx(n, x) { try { G().SFX && G().SFX[n] && G().SFX[n](x); } catch (e) {} }
@@ -84,7 +84,7 @@
   function tip(t) { const e = $('#gameOv .go-tip'); if (e) { e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } }
   function good(el, kind) { streak++; if (kind) sfx(kind); if (streak >= 2) sfx('combo', streak - 2); else sfx('ok'); dou('jump'); if (streak >= 3 && streak % 3 === 0) tip(['連續答對！', '太厲害了！', '好棒好棒！', '超級厲害！'][Math.floor(streak / 3) % 4] + ` 🔥×${streak}`); if (el) { el.classList.remove('gbad'); el.classList.add('ggood'); const r = el.getBoundingClientRect(); pop(r.left + r.width / 2, r.top + r.height / 2); } }
   function bad(el) { streak = 0; sfx('bad'); dou('shake'); if (el) { el.classList.remove('gbad'); void el.offsetWidth; el.classList.add('gbad'); } }
-  function pop(x, y) { const o = $('#gameOv'); if (!o) return; for (let k = 0; k < 10; k++) { const p = document.createElement('i'); p.className = 'go-pt'; p.textContent = ['⭐', '✨', '💛', '🎈'][k % 4];
+  function pop(x, y) { const o = $('#gameOv'); if (!o) return; if (window.CP && CP.hosting) return CP.pt(x, y); for (let k = 0; k < 10; k++) { const p = document.createElement('i'); p.className = 'go-pt'; p.textContent = ['⭐', '✨', '💛', '🎈'][k % 4];
     p.style.left = x + 'px'; p.style.top = y + 'px'; o.appendChild(p); const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 80;
     p.animate([{transform: 'translate(-50%,-50%) scale(.4)', opacity: 1}, {transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(1.1)`, opacity: 0}], {duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => p.remove(); } }
   function finish(miss, total) {
@@ -99,7 +99,7 @@
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next' && g.run) open(GX.next(g.id)); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
   }
   function open(id) {
-    data(); const g = GAMES.find(x => x.id === id) || (window.GX && GX.find(id)); if (!g) return; try { window.__clsGame && __clsGame(id); } catch (e) {} clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
+    if (window.CP && CP.take('game', id)) return; data(); const g = GAMES.find(x => x.id === id) || (window.GX && GX.find(id)); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${g.icon || (window.GICON ? GICON(g.t.k) : g.t.ic)}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
     if (g.run) { dou('run'); return g.run(stg); }
     const syms = gsyms(g.g).filter(s => SY[s]); tip(g.t.tip); dou('run');
@@ -300,7 +300,7 @@
     box.onclick = e => { const b = e.target.closest('[data-ag]'); if (b) openAd(b.dataset.ag); };
   }
   function openAd(id) {
-    const D = adData(); const g = D.games.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); o.classList.add('on'); o.style.setProperty('--c', g.u.c); o.dataset.game = 'ad-' + g.t.k;
+    if (window.CP && CP.take('ad', id)) return; const D = adData(); const g = D.games.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.u.c); o.dataset.game = 'ad-' + g.t.k;
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${g.t.ic}</span>${g.t.name}・${esc(g.u.name)}`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = ''; tip(g.t.tip); dou('run');
     AENG[g.t.k](stg, g);
   }
@@ -310,7 +310,7 @@
       <div class="go-btns"><button class="go-b" data-x="again">↻ Play again</button><button class="go-b alt" data-x="next">Next game ➜</button><button class="go-b ghost" data-x="hub">Back to games</button></div></div>`;
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; const D = adData(); if (x === 'again') openAd(g.id); else if (x === 'next') { const i = D.games.findIndex(q => q.id === g.id); openAd(D.games[(i + 1) % D.games.length].id); } else close(); };
   }
-  window.Games = {kit: {say, sfx, dou, score, tip, good, bad, finish, later, stars: () => LSG.get()}, renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
+  window.Games = {openAd, adData, kit: {say, sfx, dou, score, tip, good, bad, finish, later, stars: () => LSG.get()}, renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
 
   /* 遊戲裡單一注音符號 → 改用可愛的注音小精靈 */
   (function () {

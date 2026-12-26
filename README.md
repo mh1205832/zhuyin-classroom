@@ -11,4 +11,6 @@
 - 繪本 `sb5.js`、`books_cc.js`、`art/cc/`：[African Storybook](https://www.africanstorybook.org)／[Global ASP](https://github.com/global-asp/global-asp)，CC BY。作者、插畫者寫在每本書上；英文略有簡化，中文為改寫。
 - 公版書 `sb4.js`、`books_pd.js`：Project Gutenberg。
 
-Updated 2026-12-26 v273.
+- 注音依據：教育部《國語辭典簡編本》（114/09/25 版）逐詞比對；「一、不」照《國語小字典》例句標連讀變調，三聲連讀標本調（語音會變調）。
+
+Updated 2026-12-26 v275.

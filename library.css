@@ -48,3 +48,6 @@
 .lb-cv.no:has(.lb-em)::before{display:none}.lb-em{inset:0}
 #rdBox.magic:has(.en-lv){background:none!important;padding:0!important;margin:0!important}#rdBox.magic:has(.en-lv) #sbHost,#rdBox.magic:has(.en-lv) .lb{flex:none;width:100%}#rdBox .en-path[hidden]{display:none!important}
 #rdBox.magic .lib-back,#rdBox.magic .en-hero{background:#fff!important;box-shadow:0 0 0 2px #EADFCC!important;border-radius:14px!important;color:#4a4060!important}
+.lb-grid{touch-action:pan-y;will-change:transform}.lb{overflow-x:clip}.lb-card img{pointer-events:none}
+@media (min-width:561px){.lb-card>b{font-size:14.5px;line-height:17px;height:51px;-webkit-line-clamp:3;margin-top:7px}.lb-pager{margin:0 0 4px}}
+.lb{margin:0 -4px;padding:0 4px!important}

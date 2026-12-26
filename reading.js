@@ -438,10 +438,10 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const kidOf = () => { const n = who().name || ''; if (/麻糬|Evie/i.test(n)) return 'mochi'; if (/妹妹|莓莓|Evelyn/i.test(n)) return 'evelyn'; if (/哥哥|德德|Wade/i.test(n)) return 'wade'; if (/墨|Trentino|Momo/i.test(n)) return 'momo'; return 'kid'; };
   const KID = {evelyn: {name: 'Evelyn', en: 'Evelyn', pr: '她', emo: '👧', lv: 'k'}, mochi: {name: 'Evie', en: 'Evie', pr: '她', emo: '👧', lv: 'k'}, wade: {name: 'Wade', en: 'Wade', pr: '他', emo: '👦', lv: 'g2'}, momo: {name: '墨墨', en: 'Momo', pr: '他', emo: '👦', lv: 'k'}, kid: {name: '小朋友', en: 'friend', pr: '他', emo: '🧒', lv: 'k'}};
   const kid = () => { const k = kidOf(); const d = KID[k]; const nm = LS.get('rd_name_' + (who().name || k), d.name); return Object.assign({}, d, {key: k, name: nm}); };
-  /* 讀者當主角：{K} 換成孩子的英文名字，{he}{his}… 依男生／女生換代名詞（沒有學生時用 Wade） */
+  /* 讀者當主角：{K} 換成孩子的英文名字，{he}{his}… 依男生／女生換代名詞（沒有學生時用 Wade）；{S} 是另一個孩子：Evelyn 讀是 Wade，Wade 讀是 Evelyn */
   const heroStr = s => { if (typeof s !== 'string' || s.indexOf('{') < 0) return s; let k; try { k = kid(); } catch (e) { k = {key: 'kid'}; } const nm = k.key === 'kid' ? 'Wade' : (/^[A-Za-z]/.test(k.name || '') ? k.name : k.en);
     const girl = k.key === 'evelyn' || k.key === 'mochi'; const P = girl ? {he: 'she', He: 'She', him: 'her', his: 'her', His: 'Her', himself: 'herself'} : {he: 'he', He: 'He', him: 'him', his: 'his', His: 'His', himself: 'himself'};
-    return s.replace(/\{K\}/g, nm).replace(/\{(he|He|him|his|His|himself)\}/g, (m, w) => P[w]); };
+    return s.replace(/\{S\}/g, girl ? KID.wade.en : KID.evelyn.en).replace(/\{K\}/g, nm).replace(/\{(he|He|him|his|His|himself)\}/g, (m, w) => P[w]); };
   const heroAll = x => typeof x === 'string' ? heroStr(x) : Array.isArray(x) ? x.map(heroAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([a, b]) => [a, heroAll(b)])) : x;
   /* ---------- emoji → 圖 ---------- */
   const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => h !== 'fe0f').join('-');
@@ -502,7 +502,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const TOPICS = [['', '✨', '全部', 'All'], ['新書', '🆕', '新書', 'New'], ['注音', 'ㄅ', '注音', 'Zhuyin'], ['動物', '🐻', '動物', 'Animals'], ['冒險', '🧭', '冒險', 'Adventure'], ['童話', '🏰', '童話', 'Tales'], ['節日', '🎄', '節日', 'Holidays'], ['美食', '🍰', '美食', 'Food'], ['日常', '🏠', '日常', 'Daily life'], ['世界繪本', '🌍', '世界', 'World']];
   let curCat = '', curGr = '', curLang = '', libPg = 0;
   /* 沒有封面圖的書：用一個大圖案當封面 */
-  const CVE = [[/Goldilocks/, '🐻'], [/Duckling/, '🦢'], [/Beanstalk/, '🌱'], [/Cried Wolf/, '🐺'], [/Stone Soup/, '🍲'], [/Goats/, '🐐'], [/Twelve Animals/, '🐉'], [/Anansi/, '🕷️'], [/Honey/, '🐝'], [/Lunchbox/, '🍱'], [/Seasons/, '🍂'], [/Lemonade/, '🍋'], [/Fir Tree/, '🎄'], [/Reindeer/, '🦌'], [/Robot/, '🤖'], [/Dragon/, '🐲'], [/Snow Fort/, '⛄'], [/Paintbrush/, '🖌️'], [/Penguins/, '🐧'], [/Moon/, '🌙']];
+  const CVE = [[/Three Bears/, '🐻'], [/Duckling/, '🦢'], [/Beanstalk/, '🌱'], [/Cried Wolf/, '🐺'], [/Stone Soup/, '🍲'], [/Goats/, '🐐'], [/Twelve Animals/, '🐉'], [/Anansi/, '🕷️'], [/Honey/, '🐝'], [/Lunchbox/, '🍱'], [/Seasons/, '🍂'], [/Lemonade/, '🍋'], [/Fir Tree/, '🎄'], [/Reindeer/, '🦌'], [/Robot/, '🤖'], [/Dragon/, '🐲'], [/Snow Fort/, '⛄'], [/Paintbrush/, '🖌️'], [/Penguins/, '🐧'], [/Moon/, '🌙']];
   const cvE = t => (CVE.find(x => x[0].test(t)) || [0, '📖'])[1];
   const coverHTML = it => it.cover ? `<img src="${it.cover}" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.add('no');this.remove()">` : `<em class="lb-em">${cvE(it.title)}</em>`;
   const cardHTML = (it, i) => `<button class="lb-card ${it.done ? 'dn' : ''}" data-k="${i}" aria-label="${esc(it.title)}"><span class="lb-cv ${it.cover ? '' : 'no'}" style="--c:${it.color || '#7fbf8e'}" data-t="${esc(it.title)}">${coverHTML(it)}${it.zy ? `<i class="lb-zy">${it.zy}</i>` : ''}${it.done ? '<i class="lb-ok">✓</i>' : ''}</span><b>${esc(it.title)}</b></button>`;
@@ -530,15 +530,26 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       grid.style.setProperty('--n', cols); per = cols * n; };
     const draw = () => { fit(); const mx = Math.max(1, Math.ceil(list.length / per)); pg = Math.max(0, Math.min(mx - 1, pg)); if (full) libPg = pg; from = pg * per;
       grid.innerHTML = list.slice(from, from + per).map((it, i) => cardHTML(it, from + i)).join('') || '<p class="cat-empty">這一類還沒有書 No books here yet</p>';
+      grid.style.minHeight = ''; if (mx > 1 && grid.firstChild) { const n = per / cols; grid.style.minHeight = grid.firstChild.offsetHeight * n + (parseFloat(getComputedStyle(grid).rowGap) || 0) * (n - 1) + 'px'; } // 最後一頁書少，高度也不變：按鈕不會跳、空白處也能滑
       pager.hidden = mx < 2; $('.lb-no', pager).textContent = `${pg + 1} / ${mx}`; $('.lb-pv', pager).disabled = !pg; $('.lb-nx', pager).disabled = pg >= mx - 1;
       list.slice(from + per, from + per * 2).forEach(it => { if (it.cover && !/^data:/.test(it.cover)) { const im = new Image(); im.src = it.cover; } }); }; // 先下載下一頁的封面
     const all = () => { pick(); head(); draw(); };
     wrap.onclick = e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k) { sfx('pop'); const it = list[+b.dataset.k]; return onOpen(it, items.indexOf(it)); }
       if (b.classList.contains('lb-go')) { sfx('pop'); const i = +$('.lb-now', wrap).dataset.k; return onOpen(items[i], i); }
-      if (b.classList.contains('lb-pv') || b.classList.contains('lb-nx')) { sfx('flip'); pg += b.classList.contains('lb-nx') ? 1 : -1; return draw(); }
+      if (b.classList.contains('lb-pv') || b.classList.contains('lb-nx')) return void go(b.classList.contains('lb-nx') ? 1 : -1);
       sfx('pop'); pg = 0; if ('l' in b.dataset) { curLang = b.dataset.l; LS.set('rd_lang_' + nm, curLang); } else if ('g' in b.dataset) { curGr = b.dataset.g; LS.set('rd_gr_' + nm, curGr); } else if ('c' in b.dataset) curCat = b.dataset.c; all(); };
     if (full) $('.lb-gr', box).onclick = wrap.onclick;
+    /* 左右滑：手指跟著整頁動，放開就換一批；只移動一層、沒有逐格計算 */
+    const back = () => { grid.style.transition = 'transform .22s ease-out,opacity .22s'; grid.style.transform = 'translate3d(0,0,0)'; grid.style.opacity = '1'; };
+    const go = d => { const mx = Math.ceil(list.length / per); if (pg + d < 0 || pg + d >= mx) return false; pg += d; sfx('flip'); draw(); grid.style.transition = 'none'; grid.style.transform = `translate3d(${d * 60}%,0,0)`; grid.style.opacity = '.3'; grid.offsetWidth; back(); return true; };
+    let t0 = null, slid = 0;
+    grid.addEventListener('touchstart', e => { slid = 0; t0 = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: 0, dx: 0} : null; }, {passive: true});
+    grid.addEventListener('touchmove', e => { if (!t0) return; const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y; if (!t0.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { t0 = null; return; } if (Math.abs(dx) < 10) return; t0.on = 1; slid = 1; grid.style.transition = 'none'; }
+      if (e.cancelable) e.preventDefault(); const end = (dx > 0 && !pg) || (dx < 0 && (pg + 1) * per >= list.length); t0.dx = dx; grid.style.transform = `translate3d(${end ? dx * .25 : dx}px,0,0)`; }, {passive: false});
+    const lift = () => { const t = t0; t0 = null; if (!t || !t.on) return; setTimeout(() => { slid = 0; }, 350); const far = Math.abs(t.dx) > Math.min(110, grid.clientWidth * .16) || (Math.abs(t.dx) > 30 && Date.now() - t.t < 260); if (!far || !go(t.dx < 0 ? 1 : -1)) back(); };
+    grid.addEventListener('touchend', lift); grid.addEventListener('touchcancel', () => { if (t0 && t0.on) back(); t0 = null; });
+    grid.addEventListener('click', e => { if (slid) { e.stopPropagation(); e.preventDefault(); } }, true); // 滑的時候不會誤開書
     let w0 = 0, h0 = 0; const rs = () => { if (!wrap.isConnected) return w0 && removeEventListener('resize', rs); if (innerWidth === w0 && Math.abs(innerHeight - h0) < 90) return; w0 = innerWidth; h0 = innerHeight; const p = per; fit(); pg = Math.floor(from / per); if (p !== per || 1) draw(); };
     addEventListener('resize', rs); pick(); head(); requestAnimationFrame(() => { w0 = innerWidth; h0 = innerHeight; draw(); });
     wrap.refresh = () => { head(); draw(); }; return wrap; }

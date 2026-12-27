@@ -217,9 +217,9 @@ function build(level, L, li, pool) {
         if (a[0] === 'tnext') { st.i = (st.i || 0) + 1; st.pick = null; if (st.i >= qs.length) { const ok = st.ans.filter((x, k) => x === qs[k].a).length; return Object.assign(ok === qs.length ? {win: 1} : {pop: 1}, {test: Math.round(ok / qs.length * 100)}); } return {speakNext: 1}; }
         if (a[0] === 'retest') { st.i = 0; st.ans = []; st.pick = null; return {pop: 1}; } }}); }
 
-  // 注音故事：ㄅㄆㄇㄈ 各有一本繪本
-  const SB = {'ㄅ': ['bo', '爸爸的包子'], 'ㄆ': ['po', '葡萄園'], 'ㄇ': ['mo', '貓和媽媽的帽子'], 'ㄈ': ['fa', '搭飛機找蜂蜜']}[L.focus];
-  if (SB && !adult && level.key === 'k') add({kind: 'story', title: '讀故事', tool: 'hand', mount: (el, st) => { if (st.auto || !window.Reading) return; st.auto = 1; const bk = el.querySelector('.stp-bk'); setTimeout(() => { if (!bk || !bk.isConnected) return; bk.classList.add('opening'); setTimeout(() => { if (bk.isConnected) (window.openClassBook || Reading.openBook)(SB[0]); }, 650); }, 500); }, render: () => frame('story', '讀故事', `<div class="stp"><button class="stp-bk" data-act="endStory:${SB[0]}"><img src="art/books/${SB[0]}-cover.webp" alt="" onerror="this.style.display='none'"><b>${SB[1]}</b></button><p>${Z('點一點封面，一起讀這一課的小故事！')}</p></div>`, '點封面開始讀故事')});
+  // 注音故事：37 個注音各有一本
+  const zb = (window.BOOKS || []).find(b => b.zs === L.focus), SB = zb ? [zb.id, zb.title.map(x => x[0]).join('')] : {'ㄅ': ['bo', '爸爸的包子'], 'ㄆ': ['po', '葡萄園'], 'ㄇ': ['mo', '貓和媽媽的帽子'], 'ㄈ': ['fa', '搭飛機找蜂蜜']}[L.focus];
+  if (SB && !adult && level.key === 'k') add({kind: 'story', title: '讀故事', tool: 'hand', mount: (el, st) => { if (st.auto || !window.Reading) return; st.auto = 1; const bk = el.querySelector('.stp-bk'); setTimeout(() => { if (!bk || !bk.isConnected) return; bk.classList.add('opening'); setTimeout(() => { if (bk.isConnected) (window.openClassBook || Reading.openBook)(SB[0]); }, 650); }, 500); }, render: () => frame('story', '讀故事', `<div class="stp"><button class="stp-bk" data-act="endStory:${SB[0]}"><img src="${zb ? zb.cov : `art/books/${SB[0]}-cover.webp`}" alt="" onerror="this.style.display='none'"><b>${SB[1]}</b></button><p>${Z('點一點封面，一起讀這一課的小故事！')}</p></div>`, '點封面開始讀故事')});
   // 11 完成
   add({kind: 'end', tool: 'hand', render: st => `<div class="sl sl-end">${window.Dou ? Dou.svg('cheer', 'end-dou') : '<svg class="end-dou" viewBox="0 0 200 200"><use href="#dou"/></svg>'}
     <h1>${adult ? 'Lesson complete!' : Z('太棒了，完成這一課！')}</h1><p>${adult ? 'Today you learned' : Z('今天學會了')}</p>

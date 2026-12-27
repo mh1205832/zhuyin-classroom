@@ -86,3 +86,4 @@
 - v326 開口挑戰改用裝置上的發音辨識：`asr/`（模型 sherpa-onnx-kws-zipformer-wenetspeech-3.3M，Apache 2.0；ONNX Runtime Web 1.14，MIT）。流程：問麥克風 → 試講「你好」→ 開始。`TH` 是過關門檻（每個字的對數分數，越接近 0 越嚴）。合成語音調高音調測試：念對約九成過、念別的字約 4% 誤過；真的小孩和 iPad 還沒測。
 
 Updated 2026-12-27 v326.
+- v330 注音故事補齊 37 本：`tools/zy/stories.txt`（文字）→ `node tools/zy/build.js` → `books_zy.js`；`zystory.js` 排畫面並接進閱讀館和大班課文；讀音照教育部，個別用 `tools/zy/fix.txt` 改；封面 `python3 tools/zy/cover.py`。

@@ -52,7 +52,7 @@
 @media (min-width:561px){.lb-card>b{font-size:14.5px;line-height:17px;height:51px;-webkit-line-clamp:3;margin-top:7px}.lb-pager{margin:0 0 4px}}
 .lb{margin:0 -4px;padding:0 4px!important}
 /* v288：固定一個畫面，不能上下捲 */
-html.lb-lock,html.lb-lock body{overflow:hidden!important;overscroll-behavior:none!important;height:100%}
+html.lb-lock,html.lb-lock body{overflow:hidden!important;overscroll-behavior:none!important;min-height:100vh}
 html.lb-lock #tabRead{padding-bottom:0!important;margin-bottom:0!important}
 .lb-grid{align-content:start;overflow:visible;touch-action:none}.lb-hd{margin-bottom:10px;flex-wrap:nowrap}.lb-top{margin-top:10px}.lb-now{margin-top:10px}.lb-grid{margin-top:12px}
 .lb-list{display:grid!important;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))!important;grid-auto-rows:70px;gap:12px!important;touch-action:none}.lb-list .en-stone{height:70px;padding:8px 14px;animation:none}.lb-list .en-stone .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lb-list+.lb-pager{margin-top:8px}
@@ -67,3 +67,9 @@ html.lb-lock #tabRead{padding-bottom:0!important;margin-bottom:0!important}
  .lb-en #rdIn{display:flex;flex-wrap:wrap;gap:0 8px}.lb-en .en-hero-row,.lb-en #sbHost,.lb-en .en-path,.lb-en .lb-pager{width:100%;flex:none}.lb-en .en-band{margin:0;flex:1 1 50%}.lb-en .en-band button{padding:4px}.lb-en .en-band small,.lb-en .en-lv small{display:none!important}.lb-en .en-lv{flex:0 0 auto;margin:0!important;min-height:0!important;padding:0}.lb-en .en-lv button{padding:4px 12px;min-height:32px;min-width:0}.lb-en .en-lv b{font-size:16px}.lb-en .s30{display:none}.lb-list{grid-auto-rows:52px;margin-top:10px}.lb-list .en-stone{height:52px;padding:4px 12px}.lb-list .en-stone .n{width:34px;height:34px;font-size:15px}.lb-list .en-stone .go{top:-7px}}
 .en-pimg .en-sc{display:block;width:min(100%,76vh);aspect-ratio:800/460;margin:0 auto;border-radius:20px;background:#F3EDE2}.lb-em{font-style:normal}
 .lb-em .lb-mon{width:78%;height:78%;object-fit:contain;display:block}.lb-em>i{position:absolute;right:7%;bottom:7%;font-style:normal;font-size:.44em}
+/* v294：手機往下滑看全部的書 */
+.lb-long .lb-grid{touch-action:auto;will-change:auto;padding-bottom:16px}.lb-long .lb-card{content-visibility:auto;contain-intrinsic-size:auto 210px}
+@media (max-width:760px){.lb-long .lb-grid{gap:14px 12px}.lb-long .lb-card>b{height:54px;-webkit-line-clamp:3}}
+/* iPhone 加到主畫面後，頁面太短時系統會少算狀態列的高度，底部選單會被往上推；讓頁面至少跟整個螢幕一樣高 */
+@media (display-mode:standalone) and (max-width:760px){html{min-height:calc(100% + env(safe-area-inset-top))}}
+.lb-pager[hidden]{display:none!important}

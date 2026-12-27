@@ -497,6 +497,8 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   const ruby = (arr, k) => { const tk = rubyT(arr, k); const out = []; tk.forEach((t, i) => { if (/^<span class="pu">/.test(t) && out.length) out[out.length - 1] = `<span class="nw">${out[out.length - 1]}${t}</span>`; else out.push(t); }); return out.join(''); };
   const rubyT = (arr, k) => arr.map(([c, z], i) => c === '{E}' ? [...elfN().zh].map((ch, j) => (elfN().zy[j] ? `<span class="zc" data-c="${ch}"><span class="h">${ch}</span>${zyH(elfN().zy[j])}</span>` : `<span class="pu">${esc(ch)}</span>`)).join('') : c === '{N}' ? `<b class="rd-nm" data-i="${i}">${esc(k.name)}</b>` : c === '{T}' ? `<span class="zc" data-c="${k.pr}"><span class="h">${k.pr}</span>${zyH('ㄊㄚ')}</span>` : z ? `<span class="zc" data-c="${c}"${SAYSUB[c + z] ? ` data-s="${SAYSUB[c + z]}"` : ''}><span class="h">${c}</span>${zyH(z)}</span>` : `<span class="pu">${esc(c)}</span>`);
   const bookDone = () => LS.get('books_done_' + (who().name || 'kid'), {});
+  /* 手機：所有書直接往下滑（v294）；iPad、電腦：固定一個畫面、左右換頁 */
+  const longUI = () => innerWidth <= 760 || innerHeight <= 520; let libY = 0;
   /* 閱讀館固定一個畫面、不能上下捲（v288）：回傳 el 上緣到畫面底（或底部選單）還剩多少高度 */
   const roomH = el => { const nav = $('nav.nav') || $('nav'), nr = nav && nav.getBoundingClientRect(), bot = nr && nr.width > innerWidth / 2 && nr.top > innerHeight / 2 ? nr.top : innerHeight; return bot - el.getBoundingClientRect().top; };
   /* 左右滑：手指跟著整頁動，放開就換一批；只移動一層、沒有逐格計算。can(d) 能不能換、turn(d) 換頁 */
@@ -504,7 +506,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
     const back = () => { grid.style.transition = 'transform .22s ease-out,opacity .22s'; grid.style.transform = 'translate3d(0,0,0)'; grid.style.opacity = '1'; };
     const go = d => { if (!can(d)) return false; sfx('flip'); turn(d); grid.style.transition = 'none'; grid.style.transform = `translate3d(${d * 60}%,0,0)`; grid.style.opacity = '.3'; grid.offsetWidth; back(); return true; };
     let t0 = null, slid = 0;
-    grid.addEventListener('touchstart', e => { slid = 0; t0 = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: 0, dx: 0} : null; }, {passive: true});
+    grid.addEventListener('touchstart', e => { slid = 0; t0 = e.touches.length === 1 && !longUI() ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: 0, dx: 0} : null; }, {passive: true});
     grid.addEventListener('touchmove', e => { if (!t0) return; const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y; if (!t0.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { t0 = null; return; } if (Math.abs(dx) < 10) return; t0.on = 1; slid = 1; grid.style.transition = 'none'; }
       if (e.cancelable) e.preventDefault(); t0.dx = dx; grid.style.transform = `translate3d(${can(dx < 0 ? 1 : -1) ? dx : dx * .25}px,0,0)`; }, {passive: false});
     const lift = () => { const t = t0; t0 = null; if (!t || !t.on) return; setTimeout(() => { slid = 0; }, 350); const far = Math.abs(t.dx) > Math.min(110, grid.clientWidth * .16) || (Math.abs(t.dx) > 30 && Date.now() - t.t < 260); if (!far || !go(t.dx < 0 ? 1 : -1)) back(); };
@@ -517,7 +519,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   function pageList(list) {
     const it = [...list.children]; if (!it.length || list.hidden) return; list.insertAdjacentHTML('afterend', PAGER); const p = list.nextElementSibling; list.classList.add('lb-list');
     let pg = 0, per = 6, from = Math.max(0, it.findIndex(x => x.classList.contains('next')));
-    const draw = () => { const W = list.clientWidth, cols = W >= 900 ? 3 : W >= 560 ? 2 : innerHeight < 520 ? 2 : 1, lo = innerHeight < 520, av = roomH(list) - (lo ? 42 : 70); per = Math.max(1, Math.floor((av + 12) / (lo ? 64 : 82))) * cols; pg = Math.floor(from / per); show(); list.style.setProperty('--n', cols); };
+    const draw = () => { const W = list.clientWidth, cols = W >= 900 ? 3 : W >= 560 ? 2 : innerHeight < 520 ? 2 : 1, lo = innerHeight < 520, av = roomH(list) - (lo ? 42 : 70); per = longUI() ? 1e9 : Math.max(1, Math.floor((av + 12) / (lo ? 64 : 82))) * cols; list.style.touchAction = longUI() ? 'auto' : ''; pg = Math.floor(from / per); show(); list.style.setProperty('--n', cols); };
     const mx = () => Math.ceil(it.length / per), show = () => { it.forEach((x, i) => { x.style.display = i >= pg * per && i < (pg + 1) * per ? '' : 'none'; }); pagerSet(p, pg, mx()); };
     const go = swiper(list, d => pg + d >= 0 && pg + d < mx(), d => { pg += d; from = pg * per; show(); });
     p.onclick = e => { const b = e.target.closest('button'); if (b) go(b.classList.contains('lb-nx') ? 1 : -1); };
@@ -529,7 +531,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
   /* 沒有封面圖的書：用一個大圖案當封面 */
   const CVE = [[/Frozen Lake/, '<img class="lb-mon" src="art/mon/0.webp" alt=""><i>🔥</i>'], [/Lifts the Bridge/, '<img class="lb-mon" src="art/mon/1.webp" alt=""><i>💪</i>'], [/Mail Race/, '<img class="lb-mon" src="art/mon/2.webp" alt=""><i>💨</i>'], [/Crystal Cave/, '<img class="lb-mon" src="art/mon/3.webp" alt=""><i>💎</i>'], [/Very Small/, '<img class="lb-mon" src="art/mon/4.webp" alt=""><i>🧠</i>'], [/His Nose/, '<img class="lb-mon" src="art/mon/5.webp" alt=""><i>🐾</i>'], [/Hungry Bugs/, '<img class="lb-mon" src="art/mon/6.webp" alt=""><i>🪰</i>'], [/Who Said No/, '<img class="lb-mon" src="art/mon/7.webp" alt=""><i>🤖</i>'], [/^Ben Under/, '<img class="lb-mon" src="art/mon/8.webp" alt=""><i>🦈</i>'], [/Haunted Library/, '<img class="lb-mon" src="art/mon/9.webp" alt=""><i>👻</i>'], [/Three Bears/, '🐻'], [/Duckling/, '🦢'], [/Beanstalk/, '🌱'], [/Cried Wolf/, '🐺'], [/Stone Soup/, '🍲'], [/Goats/, '🐐'], [/Twelve Animals/, '🐉'], [/Anansi/, '🕷️'], [/Honey/, '🐝'], [/Lunchbox/, '🍱'], [/Seasons/, '🍂'], [/Lemonade/, '🍋'], [/Fir Tree/, '🎄'], [/Reindeer/, '🦌'], [/Robot/, '🤖'], [/Dragon/, '🐲'], [/Snow Fort/, '⛄'], [/Paintbrush/, '🖌️'], [/Penguins/, '🐧'], [/Moon/, '🌙']];
   const cvE = t => (CVE.find(x => x[0].test(t)) || [0, '📖'])[1];
-  const coverHTML = it => it.cover ? `<img src="${it.cover}" alt="" draggable="false" decoding="async" onerror="this.parentNode.classList.add('no');this.remove()">` : `<em class="lb-em">${cvE(it.title)}</em>`;
+  const coverHTML = it => it.cover ? `<img src="${it.cover}" alt="" draggable="false" decoding="async"${longUI() ? ' loading="lazy"' : ''} onerror="this.parentNode.classList.add('no');this.remove()">` : `<em class="lb-em">${cvE(it.title)}</em>`;
   const cardHTML = (it, i) => `<button class="lb-card ${it.done ? 'dn' : ''}" data-k="${i}" aria-label="${esc(it.title)}"><span class="lb-cv ${it.cover ? '' : 'no'}" style="--c:${it.color || '#7fbf8e'}" data-t="${esc(it.title)}">${coverHTML(it)}${it.zy ? `<i class="lb-zy">${it.zy}</i>` : ''}${it.done ? '<i class="lb-ok">✓</i>' : ''}</span><b>${esc(it.title)}</b></button>`;
   function realShelf(items, onOpen, box) {
     const full = items.some(it => it.lang), nm = who().name || '';
@@ -548,7 +550,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       const n = list.find(it => !it.done) || list[0], d = b.filter(it => it.done).length, now = $('.lb-now', wrap); now.hidden = !n; if (n) { now.dataset.k = items.indexOf(n);
         now.innerHTML = `<button class="lb-go"><span class="lb-cv ${n.cover ? '' : 'no'}" style="--c:${n.color || '#7fbf8e'}" data-t="${esc(n.title)}">${coverHTML(n)}</span><span class="lb-tx"><small>下一本讀這個 · Read next</small><b>${esc(n.title)}</b><em>開始看 Read ▶</em></span></button><div class="lb-pr"><b>${d}<small> / ${b.length}</small></b><span>讀完的書 Finished</span><i><u style="width:${b.length ? d / b.length * 100 : 0}%"></u></i></div>`; } };
     /* 依畫面大小決定一頁放幾本：先決定幾排，再算封面多寬才剛好塞進剩下的高度 */
-    const fit = () => { const W = grid.clientWidth || (box && box.clientWidth) || innerWidth - 24, ph = W < 520, gap = ph ? 10 : 14, tt = innerHeight < 520 ? 24 : ph ? 44 : 60, av = Math.max(90, roomH(grid) - (innerHeight < 520 ? 44 : 64));
+    const fit = () => { const W = grid.clientWidth || (box && box.clientWidth) || innerWidth - 24, lg = longUI(); wrap.classList.toggle('lb-long', lg); if (lg) { cols = W < 520 ? 3 : 6; grid.style.setProperty('--n', cols); grid.style.height = ''; per = 1e9; return; } const ph = W < 520, gap = ph ? 10 : 14, tt = innerHeight < 520 ? 24 : ph ? 44 : 60, av = Math.max(90, roomH(grid) - (innerHeight < 520 ? 44 : 64));
       const cw = n => ((av - gap * (n - 1)) / n - tt) * .75; let n = 3; while (n > 1 && cw(n) < (ph ? 78 : n === 3 ? 125 : 90)) n--;
       cols = Math.max(ph ? 3 : 4, Math.ceil((W + gap) / (Math.max(44, cw(n)) + gap))); grid.style.setProperty('--n', cols); grid.style.height = av + 'px'; per = cols * n; };
     const draw = () => { fit(); const mx = Math.max(1, Math.ceil(list.length / per)); pg = Math.max(0, Math.min(mx - 1, pg)); if (full) libPg = pg; from = pg * per;
@@ -557,14 +559,14 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       list.slice(from + per, from + per * 2).forEach(it => { if (it.cover && !/^data:/.test(it.cover)) { const im = new Image(); im.src = it.cover; } }); }; // 先下載下一頁的封面
     const all = () => { pick(); head(); draw(); };
     wrap.onclick = e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k) { sfx('pop'); const it = list[+b.dataset.k]; return onOpen(it, items.indexOf(it)); }
+      if (b.dataset.k) { sfx('pop'); libY = scrollY; const it = list[+b.dataset.k]; return onOpen(it, items.indexOf(it)); }
       if (b.classList.contains('lb-go')) { sfx('pop'); const i = +$('.lb-now', wrap).dataset.k; return onOpen(items[i], i); }
       if (b.classList.contains('lb-pv') || b.classList.contains('lb-nx')) return void go(b.classList.contains('lb-nx') ? 1 : -1);
       sfx('pop'); pg = 0; if ('l' in b.dataset) { curLang = b.dataset.l; LS.set('rd_lang_' + nm, curLang); } else if ('g' in b.dataset) { curGr = b.dataset.g; LS.set('rd_gr_' + nm, curGr); } else if ('c' in b.dataset) curCat = b.dataset.c; all(); };
     if (full) $('.lb-gr', box).onclick = wrap.onclick;
     const go = swiper(grid, d => pg + d >= 0 && pg + d < Math.ceil(list.length / per), d => { pg += d; draw(); });
-    let w0 = 0, h0 = 0; const rs = () => { if (!wrap.isConnected) return w0 && removeEventListener('resize', rs); if (innerWidth === w0 && Math.abs(innerHeight - h0) < 8) return; w0 = innerWidth; h0 = innerHeight; const p = per; fit(); pg = Math.floor(from / per); if (p !== per || 1) draw(); };
-    addEventListener('resize', rs); pick(); head(); requestAnimationFrame(() => { w0 = innerWidth; h0 = innerHeight; draw(); });
+    let w0 = 0, h0 = 0; const rs = () => { if (!wrap.isConnected) return w0 && removeEventListener('resize', rs); if (innerWidth === w0 && (longUI() || Math.abs(innerHeight - h0) < 8)) return; w0 = innerWidth; h0 = innerHeight; const p = per; fit(); pg = Math.floor(from / per); if (p !== per || 1) draw(); };
+    addEventListener('resize', rs); pick(); head(); requestAnimationFrame(() => { w0 = innerWidth; h0 = innerHeight; draw(); if (full && libY && longUI()) scrollTo(0, libY); libY = 0; });
     wrap.refresh = () => { head(); draw(); }; return wrap; }
   function magicOpen(el, e, cb) { try { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; for (let i = 0; i < 0; i++) { const d = document.createElement('i'); d.className = 'mg-spark'; const a = i / 14 * 6.283, L = 50 + (i % 3) * 22; d.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * L}px;--dy:${Math.sin(a) * L}px`; document.body.appendChild(d); setTimeout(() => d.remove(), 800); } el.classList.add('mg-lift'); } catch (err) {} setTimeout(() => { el.classList.remove('mg-lift'); cb(); }, 160); }
   function booksHub(box) { try { window.scrollTo(0, 0); } catch (e) {}

@@ -293,7 +293,7 @@
       next();
     }
   };
-  const APLAY = ['sayrun', 'charade', 'ear', 'soap', 'boba', 'dump', 'fish', 'beat', 'pimple', 'squish', 'wrap', 'wash', 'psort', 'pmatch', 'pshoot', 'piano', 'stack', 'hockey', 'tower', 'drive', 'four', 'snake'];
+  const APLAY = ['sayrun', 'charade', 'help', 'ear', 'soap', 'boba', 'dump', 'fish', 'beat', 'pimple', 'squish', 'wrap', 'wash', 'psort', 'pmatch', 'pshoot', 'piano', 'stack', 'hockey', 'tower', 'drive', 'four', 'snake'];
   function renderAd(box) {
     const D = adData(); const st = LSG.get(); const total = D.games.reduce((a, g) => a + (st[g.id] || 0), 0);
     box.innerHTML = `<div class="gz-top"><b><svg class="ico"><use href="#i-game"/></svg> ${D.games.length} games <em class="gz-en">built from your Mandarin lessons</em></b><span>⭐ ${total} / ${D.games.length * 3}</span></div>` +
@@ -312,7 +312,7 @@
       <div class="go-btns"><button class="go-b" data-x="again">↻ Play again</button><button class="go-b alt" data-x="next">Next game ➜</button><button class="go-b ghost" data-x="hub">Back to games</button></div></div>`;
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; const D = adData(); if (x === 'again') openAd(g.id); else if (x === 'next') { const i = D.games.findIndex(q => q.id === g.id); openAd(D.games[(i + 1) % D.games.length].id); } else close(); };
   }
-  window.Games = {openAd, adData, kit: {say, sfx, dou, score, tip, good, bad, finish, later, stars: () => LSG.get()}, renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
+  window.Games = {aplay: () => APLAY.map(id => GX.find(`x-${id}-1`)).filter(Boolean), openAd, adData, kit: {say, sfx, dou, score, tip, good, bad, finish, later, stars: () => LSG.get()}, renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};
 
   /* 遊戲裡單一注音符號 → 改用可愛的注音小精靈 */
   (function () {

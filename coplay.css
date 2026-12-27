@@ -59,3 +59,10 @@ body.is-solo #togPanel{display:none}
 
 .cp-grid .ic.mt{font:700 24px/1.2 var(--num,inherit);width:auto;min-width:76px}
 #togPanel .tog .cp-art{grid-column:1/-1;flex-direction:row;justify-content:center;padding:9px 1px}#togPanel .cp-art span{font-size:19px}body.adult #togPanel .cp-art{display:none}
+
+/* 加頁面 */
+#addPg{display:none;background:#FFD58A;color:#4a3312}#addPg span{font-size:27px;font-weight:800;line-height:1}body.can-add #addPg{display:grid}body.is-solo #addPg{display:none!important}
+#togPanel .tog.xp-t{grid-template-columns:1fr 1fr!important;margin-top:5px}#togPanel .xp-t button{min-height:46px!important;flex-direction:row!important;justify-content:center;gap:6px!important;background:#FFF0D2!important}#togPanel .xp-t [aria-pressed=true]{background:#BFE8C9!important}
+.cp-add{margin:0;padding:2px 14px 10px;display:flex;align-items:center;gap:14px;font-size:18px}.cp-add button{padding:9px 18px;border-radius:14px;background:#FFD58A;font-weight:800;font-size:16px;color:#4a3312}
+.xpg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#FFF9EC,#FFEFD6);text-align:center}.xpg.bl{background:#fff}.xpg h2{font-size:58px;margin:0;max-width:1050px}.xpg small{font-size:28px;font-weight:700;opacity:.6}.xp-i{font-size:170px;line-height:1.1}.xp-i svg,.xp-i img{width:200px;height:200px}.xp-c{height:330px;border-radius:18px;box-shadow:0 10px 30px #0003}.xp-go{font-size:36px!important;padding:18px 54px!important;border-radius:24px!important;height:auto!important}
+.xp-e{position:absolute;right:22px;bottom:20px;display:flex;gap:10px}.xp-e button{padding:11px 18px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px #E6D8BC;font-size:20px;font-weight:700}.xpg.bl .xp-e{opacity:.75}

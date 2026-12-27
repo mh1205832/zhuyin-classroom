@@ -26,6 +26,7 @@
     p.S.forEach((x, i) => { o += im(x.v, i ? 170 + rn() * 60 : 640 + rn() * 60, 150 + rn() * 20, 112); });
     const lone = !p.C.length; p.B.forEach((x, i) => { const s = lone && p.B.length === 1 ? 270 : 220, X = p.B.length === 1 ? (lone ? 400 : 165) : i ? 640 : 160; o += sh(X, 362, s) + im(x.v, X, 364, s); });
     const cs = []; p.C.forEach(x => { for (let k = 0; k < x.n && cs.length < 5; k++) cs.push(x.v); }); const n = cs.length, s = n > 4 ? 118 : n > 3 ? 132 : n > 2 ? 150 : 176, L = p.B.length ? 260 : 130, R = p.O.length ? 590 : 670; cs.forEach((v, i) => { const X = n === 1 ? (p.B.length === 1 ? 430 : 390) : L + (R - L) * i / (n - 1), y = 422 + (i % 2 ? 0 : -14); o += sh(X, y, s) + im(v, X, y, s, i > n / 2 - .1 && n > 1); });
+    if (ls.mon != null) { const X = p.O.length > 1 ? 250 : 95; o += sh(X, 440, 130) + `<image href="${new URL(`art/mon/${ls.mon}.webp`, document.baseURI).href}" x="${X - 75}" y="292" width="150" height="150"/>`; } /* 外星小怪獸：Kenney Monster Builder Pack（CC0）拼的 */
     p.O.forEach((x, i) => { const z = lone && !p.B.length ? 170 : 100, X = lone && !p.B.length ? 400 + (i - (p.O.length - 1) / 2) * 210 : [715, 85, 610][i]; o += sh(X, lone ? 420 : 446, z) + im(x.v, X, lone ? 420 : 448, z); });
     return `<svg viewBox="0 0 800 460" class="en-sc" role="img" aria-hidden="true">${o}</svg>`; }
   window.SCENEPIC = {svg, plan};

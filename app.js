@@ -1387,7 +1387,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   document.addEventListener('visibilitychange', () => { if (document.hidden && host && host.out && host.k === 'game' && online()) net({t: 'chat', name: '系統', x: '老師暫時離開畫面，遊戲會變慢'}); });
   const pt = (x, y) => { snd('pt', {x, y}); if (view && view.mine && view.doc) pt2(x, y); };
   /* 療癒、反應遊戲自己做的聲音，也傳給學生 */
-  if (window.CALM && CALM.S) { const Q = CALM.S, raw = CALM.raw = {}; ['tone', 'noise', 'ring', 'hush'].forEach(k => { raw[k] = Q[k]; Q[k] = (...a) => { snd('S', {k, a: a.map(v => v == null ? 0 : v)}); return raw[k](...a); }; }); }
+  if (window.CALM && CALM.S) { const Q = CALM.S, raw = CALM.raw = {}; ['tone', 'noise', 'asmr', 'ring', 'hush'].forEach(k => { raw[k] = Q[k]; Q[k] = (...a) => { snd('S', {k, a: a.map(v => v == null ? 0 : v)}); return raw[k](...a); }; }); }
   window.CP = {pt, wipe: () => { if (!inRoom() || !(S.ink.ov || []).length) return; clearInk(); net({t: 'clr', page: 'ov'}); }, inRoom, take, place, snd, tap, open, playYT, closeAll, back, kind, inkPage, sync, keys, under, onNet, greet, warm: () => { if (inRoom()) mkFrame(); }, get hosting() { return !!(host && host.out); }, get view() { return view; }, get yt() { return yt; }};
   window.__clsPlace = place;
   $('#ovBack') && ($('#ovBack').onclick = back);

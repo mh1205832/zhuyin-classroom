@@ -369,6 +369,7 @@ OK 繃=Bandage
 考考顏色=Color quiz
 重畫這張=Start over
 回遊戲區=Back to games
+回到教室=Back to class
 全部=All
 新圖=New
 交通=Vehicles

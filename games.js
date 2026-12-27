@@ -94,7 +94,7 @@
     const g = cur; const stg = $('#gameOv .go-stage'); if (g.ad) return finishAd(g, stars, stg);
     stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
       <h2>${stars === 3 ? '太厲害了！全部答對！' : stars === 2 ? '好棒！再玩一次拿三顆星！' : '完成了！多練幾次會更快喔！'}</h2>
-      <div class="go-btns"><button class="go-b" data-x="again"><svg class="gi"><use href="#i-undo"/></svg> 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">回遊戲區</button></div></div>`;
+      <div class="go-btns"><button class="go-b" data-x="again"><svg class="gi"><use href="#i-undo"/></svg> 再玩一次</button><button class="go-b alt" data-x="next">下一個遊戲 ➜</button><button class="go-b ghost" data-x="hub">${stg.closest('#cpHost') ? '回到教室' : '回遊戲區'}</button></div></div>`;
     say(stars === 3 ? '太厲害了，全部答對' : '完成了，好棒');
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'again') open(g.id); else if (x === 'next' && g.run) open(GX.next(g.id)); else if (x === 'next') { const i = GAMES.findIndex(q => q.id === g.id); open(GAMES[(i + 1) % GAMES.length].id); } else close(); };
   }
@@ -309,7 +309,7 @@
   function finishAd(g, stars, stg) {
     stg.innerHTML = `<div class="go-end"><div class="go-stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}" style="animation-delay:${i * .25}s">★</span>`).join('')}</div>
       <h2>${stars === 3 ? 'Perfect! Every one right!' : stars === 2 ? 'Great! Play again for three stars.' : 'Done! A little more practice and it will click.'}</h2>
-      <div class="go-btns"><button class="go-b" data-x="again">↻ Play again</button><button class="go-b alt" data-x="next">Next game ➜</button><button class="go-b ghost" data-x="hub">Back to games</button></div></div>`;
+      <div class="go-btns"><button class="go-b" data-x="again">↻ Play again</button><button class="go-b alt" data-x="next">Next game ➜</button><button class="go-b ghost" data-x="hub">${stg.closest('#cpHost') ? 'Back to class' : 'Back to games'}</button></div></div>`;
     stg.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; const D = adData(); if (x === 'again') openAd(g.id); else if (x === 'next') { const i = D.games.findIndex(q => q.id === g.id); openAd(D.games[(i + 1) % D.games.length].id); } else close(); };
   }
   window.Games = {aplay: () => APLAY.map(id => GX.find(`x-${id}-1`)).filter(Boolean), openAd, adData, kit: {say, sfx, dou, score, tip, good, bad, finish, later, stars: () => LSG.get()}, renderHub, open, close, list: () => GAMES, data: () => data(), img, wtxt};

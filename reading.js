@@ -614,7 +614,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       lastInkPage = p;
       if (lastSentPage !== p) { lastSentPage = p; try { window.__rdPg && window.__rdPg(b.id, p); } catch (e) {} }
       const pg = b.pages[p]; const act = pg.act; const need = act && solved[p] == null; const pn = (() => { let n = pg.art || p + 1; if (act && solved[p] != null) { const o = act.opts && act.opts[solved[p]]; n = (o && o.img) || act.after || n; } return n; })();
-      o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button>${window.__rdClass ? '<button class="rd-back-class" type="button">回到教室教材</button>' : ''}<b>${esc(plain(b.title, k))}</b><span class="sp"></span>${(id === 'elf' || id === 'elf2') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
+      o.innerHTML = `<div class="rd-top"><button class="rd-x" aria-label="關閉">✕</button>${window.__rdClass ? '<button class="rd-back-class" type="button">回到教室</button>' : ''}<b>${esc(plain(b.title, k))}</b><span class="sp"></span>${(id === 'elf' || id === 'elf2') ? '<button class="elf-rn" style="border:0;background:#fff3ee;color:#c0452b;border-radius:12px;padding:4px 10px;font-weight:700;margin-right:6px">✏️ 改名字</button>' : ''}<span class="rd-dots">${b.pages.map((_, i) => `<i class="${i === p ? 'on' : i < p ? 'dn' : ''}"></i>`).join('')}</span></div>
       <div class="rd-page"><div class="rd-art ${b.theme === 'night' ? 'dark' : ''}${b.pd ? ' pd' : ''}"><img class="rd-pic" src="${pg.pic || art(b.id + '-p' + pn, 'art/books/' + b.id + '-p' + pn + '.webp' + (b.pd ? '?v=270' : ''))}" alt="" onerror="this.remove()">${b.credit ? `<small class="en-credit">${esc(b.credit)}</small>` : ''}<div class="rd-scene">${[...pg.s.matchAll(/\p{Extended_Pictographic}(️|‍\p{Extended_Pictographic})*/gu)].map((m, i) => `<span style="--d:${i * .15}s">${em(m[0], 'em sc')}</span>`).join('')}</div>
         ${pg.nokid ? '' : (window.BOOKART['pose-' + k.key + '-' + pg.pose] ? `<img class="rd-av pose pv${(p * 3 + (pg.pose || '').length) % 4}" src="${window.BOOKART['pose-' + k.key + '-' + pg.pose]}" alt="">` : `<img class="rd-av" src="${art('kid-' + k.key, 'art/books/kid-' + k.key + '.webp')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-av e',textContent:'${k.emo}'}))">`)}${act && act.type === 'choice' ? '' : '<div class="rd-act"></div>'}</div>
         <div class="rd-txt"><p class="rd-line">${ruby(pg.t, k)}</p><div class="rd-branch">${act && act.type === 'choice' && solved[p] != null ? `<p class="rd-line">${ruby(act.opts[solved[p]].t, k)}</p>` : ''}</div>${act && act.type === 'choice' ? '<div class="rd-act ch"></div>' : ''}
@@ -630,7 +630,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
         if (stage) {
           let nav = document.getElementById('rdClassNav');
           if (!nav) { nav = document.createElement('div'); nav.id = 'rdClassNav'; stage.appendChild(nav); }
-          nav.innerHTML = '<button type="button" class="rd-nav-back">回到教室教材</button><button type="button" class="rd-nav-prev" aria-label="上一頁">◀</button><button type="button" class="rd-nav-say">🔊 唸給我聽</button><button type="button" class="rd-nav-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
+          nav.innerHTML = '<button type="button" class="rd-nav-back">回到教室</button><button type="button" class="rd-nav-prev" aria-label="上一頁">◀</button><button type="button" class="rd-nav-say">🔊 唸給我聽</button><button type="button" class="rd-nav-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
           nav.querySelector('.rd-nav-prev').disabled = !p;
           nav.querySelector('.rd-nav-back').onclick = closeOv;
           nav.querySelector('.rd-nav-prev').onclick = () => $('.rd-prev', o).click();
@@ -642,7 +642,7 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
           if (wrap) {
             let mobile = document.getElementById('rdMobileNav');
             if (!mobile) { mobile = document.createElement('div'); mobile.id = 'rdMobileNav'; wrap.appendChild(mobile); }
-            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室教材</button><button type="button" class="rd-m-prev" aria-label="上一頁">◀</button><button type="button" class="rd-m-say" aria-label="唸給我聽">🔊</button><button type="button" class="rd-m-text" aria-label="閱讀完整故事文字">全文</button><button type="button" class="rd-m-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
+            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室</button><button type="button" class="rd-m-prev" aria-label="上一頁">◀</button><button type="button" class="rd-m-say" aria-label="唸給我聽">🔊</button><button type="button" class="rd-m-text" aria-label="閱讀完整故事文字">全文</button><button type="button" class="rd-m-next" aria-label="下一頁">' + (p === pages - 1 ? '🎉' : '▶') + '</button>';
             mobile.querySelector('.rd-m-prev').disabled = !p;
             mobile.querySelector('.rd-m-back').onclick = closeOv;
             mobile.querySelector('.rd-m-prev').onclick = () => $('.rd-prev', o).click();
@@ -789,16 +789,16 @@ window.ZYB = {bo: 'ㄅ', po: 'ㄆ', mo: 'ㄇ', fa: 'ㄈ'}; window.NEWB = ['xsant
       }
     }
     function finish() { bookTap('fin', 0); stop(); const d = bookDone(); d[b.id] = (d[b.id] || 0) + 1; LS.set('books_done_' + (who().name || 'kid'), d); sfx('win'); try { G().burst(90); } catch (e) {}
-      o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">${window.__rdClass ? '回教室教材' : '回閱讀館'}</button></div></div>`;
+      o.innerHTML = `<div class="rd-end"><div class="rd-medal">${em('🏅', 'em xl')}</div><h2>${esc(k.name)} 讀完了！</h2><p>《${esc(plain(b.title, k))}》</p><div class="rd-ctl"><button class="rd-again">📖 再讀一次</button><button class="rd-x2">${window.__rdClass ? '回到教室' : '回閱讀館'}</button></div></div>`;
       if (window.__rdClass) {
         const nav = document.getElementById('rdClassNav');
         if (nav) {
-          nav.innerHTML = '<button class="rd-nav-back">回到教室教材</button><button class="rd-nav-again">📖 再讀一次</button>';
+          nav.innerHTML = '<button class="rd-nav-back">回到教室</button><button class="rd-nav-again">📖 再讀一次</button>';
           nav.querySelector('.rd-nav-back').onclick = closeOv;
           nav.querySelector('.rd-nav-again').onclick = () => $('.rd-again', o).click();
           const mobile = document.getElementById('rdMobileNav');
           if (mobile) {
-            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室教材</button><button type="button" class="rd-m-again">📖 再讀一次</button>';
+            mobile.innerHTML = '<button type="button" class="rd-m-back">回到教室</button><button type="button" class="rd-m-again">📖 再讀一次</button>';
             mobile.querySelector('.rd-m-back').onclick = closeOv;
             mobile.querySelector('.rd-m-again').onclick = () => $('.rd-again', o).click();
           }

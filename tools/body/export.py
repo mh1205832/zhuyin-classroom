@@ -21,4 +21,4 @@ if __name__=='__main__':
     R=pickle.load(open('parts.pkl','rb')); R.update(pickle.load(open('skin.pkl','rb'))); VR,VJ=pickle.load(open('ves.pkl','rb')); R.update(VR)
     fc={k:[round(float(a),1) for a in (lambda w:(w[0,0],w[0,2]-TOP/2,-w[0,1]-90))(warp(np.array([p])))] for k,p in json.load(open('face.json')).items()}
     pack(R,'/home/claude/repo/body3d.bin',{'face':fc,'vp':VJ}); 
-    pack(pickle.load(open('fem.pkl','rb')),'/home/claude/repo/body3d-f.bin',{},('baby','cord','placenta'))
+    FR=pickle.load(open('fem.pkl','rb')); FR['cord2']=FR.pop('cord'); pack(FR,'/home/claude/repo/body3d-f.bin',{},('baby','cord2','placenta'))

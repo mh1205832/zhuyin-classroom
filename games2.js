@@ -410,7 +410,7 @@
   /* 第三批（games3.js） */
   SUB.art = {name: '著色', en: 'Coloring', c: '#D0648A', g: []};
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
-  SUB.hot = {name: '熱門', en: 'Popular', c: '#D9486E', g: []}; SUB.doc = {name: '小醫院', en: 'Hospital', c: '#3F8F8B', g: []}; SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
+  SUB.write = {name: '練字', en: 'Writing', c: '#D0594E', g: [], nolv: 1}; SUB.hot = {name: '熱門', en: 'Popular', c: '#D9486E', g: []}; SUB.doc = {name: '小醫院', en: 'Hospital', c: '#3F8F8B', g: []}; SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
   Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = window.EICO && EICO.M[x.i] ? `<span class="y-ic ei-t">${EICO.M[x.i]}</span>` : `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
@@ -429,11 +429,11 @@
   let tab = 'zy';
   function hub(box, renderZy) {
     const st = Games.kit.stars(); const L = getLv();
-    const tabs = [['zy', '注音', 'Zhuyin', '#D08A3E']].concat(Object.entries(SUB).sort((a, b) => ['doc', 'hot'].indexOf(b[0]) - ['doc', 'hot'].indexOf(a[0])).map(([k, S]) => [k, S.name, S.en, S.c]));
+    const tabs = [['zy', '注音', 'Zhuyin', '#D08A3E']].concat(Object.entries(SUB).sort((a, b) => ['doc', 'hot', 'write'].indexOf(b[0]) - ['doc', 'hot', 'write'].indexOf(a[0])).map(([k, S]) => [k, S.name, S.en, S.c]));
     box.innerHTML = `<div class="x-tabs" role="tablist">${tabs.map(([k, n, e, c]) => `<button role="tab" aria-selected="${k === tab}" data-tab2="${k}" style="--c:${c}"><b>${n}</b><small>${e}</small></button>`).join('')}</div><div class="x-hub"></div>`;
     box.onclick = e => { const t = e.target.closest('[data-tab2]'); if (t) { tab = t.dataset.tab2; hub(box, renderZy); } };
     const h = box.querySelector('.x-hub'); if (tab === 'zy') return renderZy(h);
-    if (tab === 'art' && window.PAINT) return PAINT.hub(h);
+    if (tab === 'art' && window.PAINT) return PAINT.hub(h); if (tab === 'write' && window.HZ) return HZ.hub(h);
     const S = SUB[tab], lab = LABS[tab];
     const LL = S.nolv ? 1 : L; h.innerHTML = `<div class="x-lvs"${S.nolv ? ' hidden' : ''}>${LVN.map((n, i) => `<button data-lv="${i + 1}" aria-pressed="${i + 1 === L}" style="--c:${S.c}">${n[0]}<small>${n[1]}</small></button>`).join('')}</div><div class="gz-kgrid x-grid">${S.g.map(([k, n, e]) => { const s = st[`x-${k}-${LL}`] || 0; return `<button class="gz-card gz-kid ${s ? 'gz-done' : ''}" data-x="x-${k}-${LL}" style="--c:${S.c}"><span class="ic">${IC[k]}</span><b>${n}</b><em class="gz-en">${e}</em>${S.nolv ? '' : `<small aria-label="${s} 顆星">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</small>`}</button>`; }).join('')}</div>` +
       (lab ? `<h3 class="x-lh">玩玩看實驗室<small>Open-source labs, best on a big screen</small></h3><div class="gz-kgrid x-grid">${lab.map(([k, n, e]) => `<button class="gz-card gz-kid" data-lab="${k}" data-n="${n}" style="--c:${S.c}"><span class="ic">${IC.lab}</span><b>${n}</b><em class="gz-en">${e}</em></button>`).join('')}</div><p class="x-cr">Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC-BY-4.0 (https://phet.colorado.edu).</p>` : '') + (tab === 'math' ? '<p class="x-cr">「數字合體」玩法源自開源遊戲 2048（Gabriele Cirulli，MIT License）。</p>' : '');

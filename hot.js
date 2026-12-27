@@ -80,7 +80,7 @@ house|房子|ㄈㄤˊ ㄗ˙|1f3e0
 rocket|火箭|ㄏㄨㄛˇ ㄐㄧㄢˋ|1f680`.split('\n').forEach(l => { const [k, z, y, i] = l.split('|'); V[k] = {k, z, y, i}; });
   const COL = [['紅色', 'ㄏㄨㄥˊ ㄙㄜˋ', '#EF5B5B', '#B93A42'], ['黃色', 'ㄏㄨㄤˊ ㄙㄜˋ', '#FFC93C', '#C98F12'], ['藍色', 'ㄌㄢˊ ㄙㄜˋ', '#4C8DF0', '#2C5FB4'], ['綠色', 'ㄌㄩˋ ㄙㄜˋ', '#52B96A', '#2F8548'], ['紫色', 'ㄗˇ ㄙㄜˋ', '#9B6BE0', '#6A42AC'], ['橘色', 'ㄐㄩˊ ㄙㄜˋ', '#FF9344', '#C8621B'], ['粉紅色', 'ㄈㄣˇ ㄏㄨㄥˊ ㄙㄜˋ', '#F88FB4', '#C75A83']].map(a => ({z: a[0], y: a[1], c: a[2], d: a[3]}));
   const LIST = [], SV = (s, v = 48) => `<svg class="ei" viewBox="0 0 ${v} ${v}">${s}</svg>`;
-  function def(k, n, e, t, icon, fn, o = {}) { LIST.push({k, n, e, t, i: '熱' + k, fn: (K, stg, L) => run(K, stg, L, fn, o), nc: o.nc}); if (window.EICO) EICO.M['熱' + k] = icon; }
+  function def(k, n, e, t, icon, fn, o = {}) { (o.list || LIST).push({k, n, e, t, i: '熱' + k, fn: (K, stg, L) => run(K, stg, L, fn, o), nc: o.nc}); if (window.EICO) EICO.M['熱' + k] = icon; }
   function run(K, stg, L, fn, op) { const T = K.T, o = mount(K, stg, 'cm-hot ' + (op.cls || ''), '<div class="cm-w" hidden></div>', `<p class="cm-tip"></p>${op.tools ? `<div class="cm-tools sm">${op.tools(K, L)}</div>` : ''}`), wb = o.top.querySelector('.cm-w'), fx = [], tx = []; let over = 0, wt = null;
     const g = {K, L, o, x: o.x, V, COL, get W() { return o.W; }, get H() { return o.H; }, T: T(), score: s => T().score(s), sfx: s => T().sfx(s), say: s => T().say(s), later: (f, ms) => T().later(() => o.cv.isConnected && f(), ms), tip: s => { o.bot.querySelector('.cm-tip').textContent = s; },
       bar: h => { wb.hidden = !h; wb.innerHTML = h || ''; }, ask: (html, s) => { g.bar(html); if (s) g.say(s); }, w: (z, y) => word(K, z, y), im: c => K.im(c),

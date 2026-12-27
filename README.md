@@ -43,6 +43,8 @@
 - v305 清粉刺：下面有進度（擠、擦、冰敷）和「在哪裡？」，剩 6 個以下或停超過 6 秒會自動圈出來；毛孔只長在看得到的範圍，畫面變小會重排或扣掉。手機橫放的工具列改成不超出畫面。
 - v307 `body.js`＋`body3d.bin`：人體解剖桌（科學區第一個）。three.js r160（MIT，`three.min.js`，玩的時候才載入）。模型改自 BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP：磨順、簡化、頭放大腿縮短、外皮重做，`body3d.bin` 一樣用 CC BY-SA 2.1 JP；製作程式在 `tools/body/`（執行順序 build → brain → skin → skin2 → export）。切開的面是用背面塗平色做的，不用 stencil。
 - v308 熱門區（`hot.js` 共用的底＋`hot1～3.js`，24 種，各 3 級）：照 App Store 流行的玩法自己重做，名字和圖都是原創。加新遊戲用 `HOT.def(代號, 名字, 英文, 說明, 圖示, g => {...})`，`g.draw(dt)` 每格畫一次，`g.bot()` 給測試機器人用（回傳要點／拖的位置）。都是 canvas，上課自動同步。不會卡關：放不下、太滿、格子滿都會幫忙清。
+- v310 小醫院 `doc.js`（10 個病人：打針、擦傷、止血、縫傷口、骨折打骨釘、盲腸、燙傷沖脫泡蓋送、健康檢查、抽血、補蛀牙）：用 hot.js 的底，加病人用 `ward()`，步驟寫在 `steps`，玩法在 `ACT`。全部用程式畫，沒有圖片。
+- v310 解剖桌心跳：血的路線在 `body3d.bin` 的 `vp`，由 `tools/body/ves.py` 沿著 BodyParts3D 的主動脈、腔靜脈等模型的中心線算出來；手、腳、頭的血管模型裡沒有，是沿著骨頭自己補的示意。順序 build → brain → skin → skin2 → pul → ves → export。
 - 授權：`matter.min.js` 是 matter-js 0.20.0（MIT，liabru），輪流疊高才載入。台語用字和羅馬拼音來自教育部《臺灣台語常用詞辭典》（創用 CC 姓名標示-禁止改作 3.0 臺灣）。
 
 ## 一起上課（v276，`app.js` 的「一起上課」段落＋`coplay.css`）
@@ -54,4 +56,4 @@
 - YouTube：播放、暫停、快轉同步。
 - 白板筆跡分三層：教材頁、書（`bk`）、遊戲／影片／英文書（`ov`），互不影響。
 
-Updated 2026-12-27 v308.
+Updated 2026-12-27 v310.

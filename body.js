@@ -169,6 +169,6 @@
   }
   const SPK = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8.5a5 5 0 010 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>', XX = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   window.BODY3D = {B: BH, X};
-  GX3.sci = [{k: 'body', n: '人體解剖桌', e: 'Human Body', t: '男生、女生、媽媽、動物、牙齒，打開看看', i: '人體', fn: body, nc: 1}].concat(GX3.sci || []);
+  GX3.doc = [{k: 'body', n: '人體解剖桌', e: 'Human Body', t: '男生、女生、媽媽、動物、牙齒，打開看看', i: '人體', fn: body, nc: 1}].concat(GX3.doc || []);
   if (window.EICO) EICO.M['人體'] = '<svg class="ei" viewBox="0 0 48 48"><circle cx="24" cy="9.5" r="6.5" fill="#F6D0B6"/><path d="M12 19q12-5 24 0l3 14-4 1.4-3-8V45h-6.4V34h-3.2v11H16V26.400l-3 8L9 33z" fill="#F6D0B6"/><path d="M17.500 21q3-1.500 5 .5v7q-3.500 2.500-6 .5z" fill="#F7A9B4"/><path d="M30.500 21q-3-1.500-5 .5v7q3.500 2.500 6 .5z" fill="#F7A9B4"/><path d="M25 23.500c2-2 4.600.6 2.900 3l-2.900 3-2.300-3c-1.300-2.400.6-4.600 2.300-3z" fill="#E4586B"/><path d="M18.500 32h11v3q-5.500 3.500-11 0z" fill="#F6B98C"/></svg>';
 })();

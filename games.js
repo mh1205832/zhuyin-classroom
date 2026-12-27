@@ -293,11 +293,13 @@
       next();
     }
   };
+  const APLAY = ['sayrun', 'pimple', 'squish', 'wrap', 'wash', 'psort', 'pmatch', 'pshoot', 'piano', 'stack', 'hockey', 'tower'];
   function renderAd(box) {
     const D = adData(); const st = LSG.get(); const total = D.games.reduce((a, g) => a + (st[g.id] || 0), 0);
     box.innerHTML = `<div class="gz-top"><b><svg class="ico"><use href="#i-game"/></svg> ${D.games.length} games <em class="gz-en">built from your Mandarin lessons</em></b><span>⭐ ${total} / ${D.games.length * 3}</span></div>` +
+      (window.GX ? `<div class="gz-grp"><h3 style="--c:#C2410C"><span>Party &amp; Relax</span><em class="gz-en">just for fun</em></h3><div class="gz-row">${APLAY.map(id => GX.find(`x-${id}-1`)).filter(Boolean).map(g => `<button class="gz-card" data-xg="${g.id}" style="--c:#C2410C"><span class="ic">${g.icon || ''}</span><b>${esc(g.t.en)}</b></button>`).join('')}</div></div>` : '') +
       D.units.map(u => { const gs = D.games.filter(g => g.u === u); if (!gs.length) return ''; return `<div class="gz-grp"><h3 style="--c:${u.c}"><span>${u.k === 'all' ? '' : `Unit ${u.k + 1} · `}${esc(u.name)}</span><em class="gz-en">${u.words.length} words</em></h3><div class="gz-row">${gs.map(g => `<button class="gz-card ${st[g.id] ? 'gz-done' : ''}" data-ag="${g.id}" style="--c:${u.c}">${st[g.id] ? `<span class="gz-ok">✓ ${st[g.id] === 3 ? 'Perfect' : 'Done'}</span>` : ''}<span class="ic">${g.t.ic}</span><b>${g.t.name}</b><small>${'★'.repeat(st[g.id] || 0)}${'☆'.repeat(3 - (st[g.id] || 0))}</small></button>`).join('')}</div></div>`; }).join('');
-    box.onclick = e => { const b = e.target.closest('[data-ag]'); if (b) openAd(b.dataset.ag); };
+    box.onclick = e => { const y = e.target.closest('[data-xg]'); if (y) return open(y.dataset.xg); const b = e.target.closest('[data-ag]'); if (b) openAd(b.dataset.ag); };
   }
   function openAd(id) {
     if (window.CP && CP.take('ad', id)) return; const D = adData(); const g = D.games.find(x => x.id === id); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.u.c); o.dataset.game = 'ad-' + g.t.k;

@@ -410,7 +410,8 @@
   /* 第三批（games3.js） */
   SUB.art = {name: '著色', en: 'Coloring', c: '#D0648A', g: []};
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
-  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L)]); }));
+  SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
+  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
   const who = () => { try { return GAPI.who() || {}; } catch (e) { return {}; } };
@@ -419,7 +420,7 @@
   const getLv = () => { let v = 0; try { v = +localStorage.getItem(lvKey()); } catch (e) {} return v >= 1 && v <= 3 ? v : autoLv(); };
   const setLv = v => { try { localStorage.setItem(lvKey(), v); } catch (e) {} };
 
-  const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn]) => [1, 2, 3].forEach(L => LIST.push({id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { size(stg); fn(stg, L); }}))));
+  const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn, nc]) => [1, 2, 3].forEach(L => LIST.push({nc, id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: S.nolv ? S.name : LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { size(stg); fn(stg, L); }}))));
   /* 尺寸：用舞台大小算，手機直橫、電腦、上課畫布都能剛好放滿 */
   function size(stg) { const w = stg.clientWidth, h = stg.clientHeight, u = Math.min(w, h * 1.05, 820) / 100; stg.style.setProperty('--w', w / 100 + 'px'); stg.style.setProperty('--h', h / 100 + 'px'); stg.style.setProperty('--u', u + 'px'); stg.classList.toggle('low', h < 430); stg.classList.toggle('wide', w > h * 1.1); }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const s = document.querySelector('#gameOv.on[data-game^="x-"] .go-stage'); if (s) size(s); }, 120); });
@@ -434,7 +435,7 @@
     const h = box.querySelector('.x-hub'); if (tab === 'zy') return renderZy(h);
     if (tab === 'art' && window.PAINT) return PAINT.hub(h);
     const S = SUB[tab], lab = LABS[tab];
-    h.innerHTML = `<div class="x-lvs">${LVN.map((n, i) => `<button data-lv="${i + 1}" aria-pressed="${i + 1 === L}" style="--c:${S.c}">${n[0]}<small>${n[1]}</small></button>`).join('')}</div><div class="gz-kgrid x-grid">${S.g.map(([k, n, e]) => { const s = st[`x-${k}-${L}`] || 0; return `<button class="gz-card gz-kid ${s ? 'gz-done' : ''}" data-x="x-${k}-${L}" style="--c:${S.c}"><span class="ic">${IC[k]}</span><b>${n}</b><em class="gz-en">${e}</em><small aria-label="${s} 顆星">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</small></button>`; }).join('')}</div>` +
+    const LL = S.nolv ? 1 : L; h.innerHTML = `<div class="x-lvs"${S.nolv ? ' hidden' : ''}>${LVN.map((n, i) => `<button data-lv="${i + 1}" aria-pressed="${i + 1 === L}" style="--c:${S.c}">${n[0]}<small>${n[1]}</small></button>`).join('')}</div><div class="gz-kgrid x-grid">${S.g.map(([k, n, e]) => { const s = st[`x-${k}-${LL}`] || 0; return `<button class="gz-card gz-kid ${s ? 'gz-done' : ''}" data-x="x-${k}-${LL}" style="--c:${S.c}"><span class="ic">${IC[k]}</span><b>${n}</b><em class="gz-en">${e}</em>${S.nolv ? '' : `<small aria-label="${s} 顆星">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</small>`}</button>`; }).join('')}</div>` +
       (lab ? `<h3 class="x-lh">玩玩看實驗室<small>Open-source labs, best on a big screen</small></h3><div class="gz-kgrid x-grid">${lab.map(([k, n, e]) => `<button class="gz-card gz-kid" data-lab="${k}" data-n="${n}" style="--c:${S.c}"><span class="ic">${IC.lab}</span><b>${n}</b><em class="gz-en">${e}</em></button>`).join('')}</div><p class="x-cr">Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC-BY-4.0 (https://phet.colorado.edu).</p>` : '') + (tab === 'math' ? '<p class="x-cr">「數字合體」玩法源自開源遊戲 2048（Gabriele Cirulli，MIT License）。</p>' : '');
     h.onclick = e => { const l = e.target.closest('[data-lv]'); if (l) { setLv(+l.dataset.lv); hub(box, renderZy); return; } const g = e.target.closest('[data-x]'); if (g) { Games.open(g.dataset.x); return; } const b = e.target.closest('[data-lab]'); if (b) openLab(b.dataset.lab, b.dataset.n); };
   }

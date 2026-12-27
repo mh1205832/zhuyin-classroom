@@ -412,6 +412,7 @@
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
   SUB.write = {name: '練字', en: 'Writing', c: '#D0594E', g: [], nolv: 1}; SUB.hot = {name: '熱門', en: 'Popular', c: '#D9486E', g: []}; SUB.doc = {name: '小醫院', en: 'Hospital', c: '#3F8F8B', g: []}; SUB.safe = {name: '安全', en: 'Safety', c: '#3E7CC4', g: []}; SUB.life = {name: '生活', en: 'Life', c: '#C9803A', g: []}; SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
   Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = window.EICO && EICO.M[x.i] ? `<span class="y-ic ei-t">${EICO.M[x.i]}</span>` : `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
+  { const seen = {}; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(x => { if (seen[x[0]]) console.error('遊戲代號重複', x[0], seen[x[0]], s); seen[x[0]] = s; })); }
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
   const who = () => { try { return GAPI.who() || {}; } catch (e) { return {}; } };

@@ -56,7 +56,7 @@
     const pos = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * o.W / r.width, y: (e.clientY - r.top) * o.H / r.height}; };
     cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} A(); const p = pos(e); p.sx = p.x; p.sy = p.y; p.id = e.pointerId; o.P.set(e.pointerId, p); o.down && o.down(p); };
     cv.onpointermove = e => { const p = o.P.get(e.pointerId); if (!p) return; const q = pos(e); p.dx = q.x - p.x; p.dy = q.y - p.y; p.x = q.x; p.y = q.y; o.move && o.move(p); }; cv.onpointerup = cv.onpointercancel = e => { const p = o.P.get(e.pointerId); if (!p) return; o.P.delete(e.pointerId); o.up && o.up(p); };
-    o.loop = fn => { let t0 = performance.now(); const f = t => { if (o.stop || !cv.isConnected || !document.querySelector('#gameOv.on')) { if (cv.isConnected && !o.stop) o.dead = true; return; } fit(); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; x.setTransform(o.d, 0, 0, o.d, 0, 0); fn(dt, t / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); }; return o; }
+    o.loop = fn => { let t0 = performance.now(); const f = t => { if (o.stop || !cv.isConnected || !document.querySelector('#gameOv.on')) { if (cv.isConnected && !o.stop) o.dead = true; return; } fit(); const dt = Math.max(0, Math.min(.05, (t - t0) / 1000)); t0 = t; x.setTransform(o.d, 0, 0, o.d, 0, 0); fn(dt, t / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); }; return o; }
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
 
   /* ================= 擠粉刺 ================= */

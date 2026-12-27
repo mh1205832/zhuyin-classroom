@@ -73,8 +73,8 @@
       <div class="go-stage"></div><div class="go-dou">${window.Dou ? Dou.svg('run') : '<svg viewBox="0 0 200 200"><use href="#dou"/></svg>'}</div><div class="go-tip"></div>`;
     document.body.appendChild(o); o.querySelector('.go-x').onclick = close; return o;
   }
-  function close() { clearT(); cur = null; const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
-  function say(t) { try { G().speak && G().speak(t); } catch (e) {} }
+  function close() { clearT(); cur = null; window.GEN && GEN.end(); const o = $('#gameOv'); if (o) o.classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} const h = $('#gzBox'); if (h) renderHub(h); }
+  function say(t) { if (window.GEN && GEN.on) { const e = GEN.say(t); if (e != null && GEN.sayEn) return GEN.sayEn(e); } try { G().speak && G().speak(t); } catch (e) {} }
   let streak = 0;
   function sfx(n, x) { try { G().SFX && G().SFX[n] && G().SFX[n](x); } catch (e) {} }
   function dou(kind) { const d = $('#gameOv .go-dou'); if (!d) return; if (window.Dou) { Dou.play(d, {jump: 'clap', shake: 'comfort', cheer: 'cheer', run: 'run', think: 'think'}[kind] || kind, kind === 'cheer' ? 0 : 1300); return; } d.classList.remove('jump', 'shake', 'cheer'); void d.offsetWidth; d.classList.add(kind); }
@@ -101,7 +101,7 @@
   function open(id) {
     if (window.CP && CP.take('game', id)) return; data(); const g = GAMES.find(x => x.id === id) || (window.GX && GX.find(id)); if (!g) return; clearT(); cur = g; streak = 0; const o = ov(); try { window.__clsPlace && __clsPlace(o, 'game'); } catch (e) {} o.classList.add('on'); o.style.setProperty('--c', g.g.c); o.dataset.game = g.t.k;
     o.querySelector('.go-t').innerHTML = `<span class="go-ic">${g.icon || (window.GICON ? GICON(g.t.k) : g.t.ic)}</span>${g.t.name}・${g.g.name}<em class="go-en">${g.t.en}</em>`; score(''); const stg = o.querySelector('.go-stage'); stg.onclick = null; stg.innerHTML = '';
-    if (g.run) { dou('run'); return g.run(stg); }
+    window.GEN && GEN.begin(stg, g); if (g.run) { dou('run'); return g.run(stg); }
     const syms = gsyms(g.g).filter(s => SY[s]); tip(g.t.tip); dou('run');
     (ENG[g.t.k] || ENG.listen)(stg, syms);
   }

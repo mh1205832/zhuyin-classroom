@@ -10,7 +10,7 @@
   const T = () => Games.kit;
   const im = (c, cls) => `<img src="${IM(c)}" class="${cls || ''}" alt="" draggable="false">`;
   const zc = (h, z) => `<span class="x-zc"><span>${h}</span>${Slides.zyHTML(z)}</span>`;
-  const zw = (h, z) => { const zs = z.split(' '), h2 = window.LIANG ? LIANG(h) : h; if (h2 !== h && [...h2].length === [...h].length) { [...h2].forEach((c, i) => { if (c === '兩' && [...h][i] !== '兩') zs[i] = 'ㄌㄧㄤˇ'; }); h = h2; } return [...h].map((c, i) => zc(c, zs[i])).join(''); };
+  const zw = (h, z) => { if (window.GEN && GEN.on) { const e = GEN.t(h); if (e != null) return `<span class="x-en">${e}</span>`; } const zs = z.split(' '), h2 = window.LIANG ? LIANG(h) : h; if (h2 !== h && [...h2].length === [...h].length) { [...h2].forEach((c, i) => { if (c === '兩' && [...h][i] !== '兩') zs[i] = 'ㄌㄧㄤˇ'; }); h = h2; } return [...h].map((c, i) => zc(c, zs[i])).join(''); };
   const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15 9c1.2 1 1.8 2 1.8 3s-.6 2-1.8 3M17.6 6.6c2 1.6 3 3.4 3 5.4s-1 3.8-3 5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* ---------- 語音 ---------- */
@@ -21,10 +21,11 @@
   const sayEn = (t, rate) => { try { speechSynthesis.cancel(); if (!env) pickEn(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; if (env) u.voice = env; u.rate = rate || .82; u.pitch = 1.05; setTimeout(() => speechSynthesis.speak(u), 60); } catch (e) {} };
   const say = t => T().say(t);
   let again = null;
-  const speak = (zh, en) => { again = () => en ? sayEn(en) : say(zh); T().later(again, 260); };
+  let askE = ''; if (window.GEN) GEN.sayEn = t => sayEn(t, .9);
+  const speak = (zh, en) => { const q = window.GEN && GEN.on && !en ? GEN.D[zh] ? '' : askE : ''; askE = ''; again = () => en ? sayEn(en) : q ? sayEn(q, .9) : say(zh); T().later(again, 260); };
 
   /* ---------- 共用：題目列、關卡 ---------- */
-  const ask = (zh, en) => `<div class="x-q"><button class="x-spk" aria-label="再聽一次 Listen again">${SPK}</button><div><b>${zh}</b><small>${en}</small></div></div>`;
+  const ask = (zh, en) => (askE = en.replace(/<[^>]*>/g, ''), 0) || `<div class="x-q"><button class="x-spk" aria-label="再聽一次 Listen again">${SPK}</button><div><b>${zh}</b><small>${en}</small></div></div>`;
   const on = (stg, h) => { stg.onclick = e => { if (e.target.closest('.x-spk')) { again && again(); return; } h(e); }; };
   function rounds(stg, N, fn) {
     let r = 0, miss = 0, flag = false;
@@ -411,7 +412,7 @@
   SUB.art = {name: '著色', en: 'Coloring', c: '#D0648A', g: []};
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
   SUB.write = {name: '練字', en: 'Writing', c: '#D0594E', g: [], nolv: 1}; SUB.hot = {name: '熱門', en: 'Popular', c: '#D9486E', g: []}; SUB.doc = {name: '小醫院', en: 'Hospital', c: '#3F8F8B', g: []}; SUB.safe = {name: '安全', en: 'Safety', c: '#3E7CC4', g: []}; SUB.life = {name: '生活', en: 'Life', c: '#C9803A', g: []}; SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
-  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = window.EICO && EICO.M[x.i] ? `<span class="y-ic ei-t">${EICO.M[x.i]}</span>` : `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
+  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = window.EICO && EICO.M[x.i] ? `<span class="y-ic ei-t">${EICO.M[x.i]}</span>` : `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc, x.i]); }));
   { const seen = {}; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(x => { if (seen[x[0]]) console.error('遊戲代號重複', x[0], seen[x[0]], s); seen[x[0]] = s; })); }
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
@@ -421,7 +422,7 @@
   const getLv = () => { let v = 0; try { v = +localStorage.getItem(lvKey()); } catch (e) {} return v >= 1 && v <= 3 ? v : autoLv(); };
   const setLv = v => { try { localStorage.setItem(lvKey(), v); } catch (e) {} };
 
-  const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn, nc]) => [1, 2, 3].forEach(L => LIST.push({nc, id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: S.nolv ? S.name : LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { stg.dataset.g = k; size(stg); fn(stg, L); }}))));
+  const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn, nc, ei]) => [1, 2, 3].forEach(L => LIST.push({nc, ei, id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: S.nolv ? S.name : LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { stg.dataset.g = k; size(stg); fn(stg, L); }}))));
   /* 尺寸：用舞台大小算，手機直橫、電腦、上課畫布都能剛好放滿 */
   function size(stg) { const w = stg.clientWidth, h = stg.clientHeight, u = Math.min(w, h * 1.05, 820) / 100; stg.style.setProperty('--w', w / 100 + 'px'); stg.style.setProperty('--h', h / 100 + 'px'); stg.style.setProperty('--u', u + 'px'); stg.classList.toggle('low', h < 430); stg.classList.toggle('shrt', h >= 430 && h < 530 && h > w); stg.classList.toggle('wide', w > h * 1.1); }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const s = document.querySelector('#gameOv.on[data-game^="x-"] .go-stage'); if (s) size(s); }, 120); });

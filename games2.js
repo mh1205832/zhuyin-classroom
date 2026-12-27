@@ -411,7 +411,7 @@
   SUB.art = {name: '著色', en: 'Coloring', c: '#D0648A', g: []};
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
   SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
-  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
+  Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = window.EICO && EICO.M[x.i] ? `<span class="y-ic ei-t">${EICO.M[x.i]}</span>` : `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
   const who = () => { try { return GAPI.who() || {}; } catch (e) { return {}; } };

@@ -744,7 +744,7 @@ function setupConn(c) {
     if (S.role === 'student' && S._reconnect) setTimeout(S._reconnect, 2000); });
 }
 /* 學生進度 → 老師（學生連上老師時、完成課程時自動送；老師端存在自己的裝置上） */
-function progSnap(name) { const d = {t: Date.now(), name, progress: (progress[name] || {}), records: (records || []).filter(r => r.name === name).slice(-30)};
+function progSnap(name) { const d = {t: Date.now(), name, progress: (progress[name] || {}), records: (records || []).filter(r => r.name === name).slice(-30)}; try { if (window.PAINT) d.paint = PAINT.snap(name); } catch (e) {}
   try { d.en = LS.get('en_prog_' + name, {}); d.en30 = (LS.get('en30_' + name, []) || []).map(r => { const c = Object.assign({}, r); delete c.audio; if (c.answers) c.answers = c.answers.map(x => { const y = Object.assign({}, x); delete y.audio; return y; }); return c; }); } catch (e) {}
   try { d.wip = (JSON.parse(localStorage.getItem('zyxt_wip') || '{}')[name]) || {}; } catch (e) {}
   return d; }
@@ -1312,11 +1312,11 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   if (window.TTS) { const p0 = TTS.preload; TTS.preload = (x, l) => { snd('pre', {x, l}); return p0(x, l); }; }
 
   /* ---------- 成績：老師那台玩完，記到學生自己的裝置 ---------- */
-  const SAVE = /^zyxt_(gstars|books_done|en_prog|math)_(.+)$|^zyxt_vseen$/, set0 = Storage.prototype.setItem; let saving = 0;
+  const SAVE = /^zyxt_(gstars|books_done|en_prog|math|paint)_(.+)$|^zyxt_vseen$/, set0 = Storage.prototype.setItem; let saving = 0;
   Storage.prototype.setItem = function (k, v) { const r = set0.apply(this, arguments); try { if (!saving && this === localStorage && S.role === 'teacher' && inRoom() && host && host.out && SAVE.test(k)) { const m = k.match(SAVE); if (!m[2] || m[2] === S.name) net({t: 'cps', k, v: JSON.parse(v)}); } } catch (e) {} return r; };
   const merge = (a, b) => { if (a == null) return b; if (b == null) return a; if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b); if (Array.isArray(a) && Array.isArray(b)) { const s = new Set(a.map(x => JSON.stringify(x))); return a.concat(b.filter(x => !s.has(JSON.stringify(x)))).slice(-80); } if (typeof a === 'object' && typeof b === 'object') { const o = Object.assign({}, a); Object.keys(b).forEach(k => { if (k !== '__proto__') o[k] = merge(a[k], b[k]); }); return o; } return a; };
-  function gotSave(m) { if (S.role !== 'student' || typeof m.k !== 'string' || !SAVE.test(m.k)) return; const x = m.k.match(SAVE); if (x[2] && x[2] !== S.name) return; let a = null; try { a = JSON.parse(localStorage.getItem(m.k) || 'null'); } catch (e) {} saving = 1; try { localStorage.setItem(m.k, JSON.stringify(merge(a, m.v))); } finally { saving = 0; }
-    try { if (window.QUEST) QUEST.mark(m.k === 'zyxt_vseen' ? 'l' : /books|en_prog/.test(m.k) ? 'r' : 'p'); } catch (e) {} try { window.sendProg && setTimeout(window.sendProg, 400); } catch (e) {} }
+  function gotSave(m) { if (S.role !== 'student' || typeof m.k !== 'string' || !SAVE.test(m.k)) return; const x = m.k.match(SAVE); if (x[2] && x[2] !== S.name) return; let a = null; try { a = JSON.parse(localStorage.getItem(m.k) || 'null'); } catch (e) {} saving = 1; try { localStorage.setItem(m.k, JSON.stringify(x[1] === 'paint' && window.PAINT ? PAINT.merge(a, m.v) : merge(a, m.v))); } finally { saving = 0; }
+    try { if (window.QUEST && x[1] !== 'paint') QUEST.mark(m.k === 'zyxt_vseen' ? 'l' : /books|en_prog/.test(m.k) ? 'r' : 'p'); } catch (e) {} try { window.sendProg && setTimeout(window.sendProg, 400); } catch (e) {} }
 
   /* ---------- YouTube：播放、暫停、快轉兩邊一起 ---------- */
   let yt = null; const ytApi = () => window.YT && YT.Player ? Promise.resolve() : (ytApi.p = ytApi.p || new Promise((ok, no) => { const o = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { o && o(); ok(); }; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytApi.p = null; no(); }; document.head.appendChild(s); }));
@@ -1383,6 +1383,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   const h = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const mem = {}; let tabs = null;
   function pick(tab) {
+    if (tab === 'art') { SFX.pop(); if (S.role === 'student' && online()) net({t: 'cpr', k: 'game', id: 'x-paint-1'}); else open('game', 'x-paint-1'); return; }
     const ad = adult(); tabs = ad ? [['game', 'Games', 'i-game'], ['vid', 'Videos', 'i-film']] : [['book', '一起讀書', 'i-book'], ['game', '一起玩', 'i-game'], ['math', '算數學', 'i-pencil'], ['vid', '一起看', 'i-film']]; if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
     let o = el('clsPick'); if (!o) { o = document.createElement('div'); o.id = 'clsPick'; document.body.appendChild(o); }
     o.innerHTML = `<div class="cp-box" role="dialog" aria-modal="true"><header><div class="cp-tabs">${tabs.map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === tab}"><svg class="ico"><use href="#${t[2]}"/></svg>${t[1]}</button>`).join('')}</div><button class="cp-x" aria-label="${ad ? 'Close' : '關閉'}">✕</button></header><div class="cp-sub"></div><div class="cp-grid g-${tab}"></div></div>`;

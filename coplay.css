@@ -58,3 +58,4 @@ body.is-solo #togPanel{display:none}
 @media(max-width:620px){#room .conn{display:none}body:not(.is-solo) #room .conn:not(.on){display:block;position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:30;background:#22263A;color:#fff}}
 
 .cp-grid .ic.mt{font:700 24px/1.2 var(--num,inherit);width:auto;min-width:76px}
+#togPanel .tog .cp-art{grid-column:1/-1;flex-direction:row;justify-content:center;padding:9px 1px}#togPanel .cp-art span{font-size:19px}body.adult #togPanel .cp-art{display:none}

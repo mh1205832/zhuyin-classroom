@@ -453,7 +453,7 @@ function openClassBook(id) { if (!window.Reading) return; if (S.role === 'solo' 
   if (window.__clsBook === id && document.querySelector('#rdOv.on')) return; if (S.role === 'student' && S.follow && conns.some(c => c.open)) { net({t: 'cpr', k: 'book', id}); return; } if (window.CP) CP.closeAll(false);
   window.__clsBook = id; net({t: 'book', id}); window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(id); } finally { window.__rdRemote = 0; } if (window.CP) { S.ink.bk = []; CP.sync(); } }
 window.openClassBook = openClassBook;
-function go(i, send = true) { if (window.CP) CP.closeAll(false); else closeClassBook(); if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(aImg('🙌'), '老師會幫你翻頁喔'); return; } S.page = i; renderPage(); SFX.flip(); if (S.pages[i].kind === 'add' && window.CP && CP.xGo) CP.xGo(S.pages[i].x);
+function go(i, send = true) { if (i < 0 || i >= S.pages.length) return; if (send && i > S.page && S.role !== 'teacher' && !writeDoneOK()) return; if (send && S.role === 'student' && (S.lockClick || S.follow)) { popCard(aImg('🙌'), '老師會幫你翻頁喔'); return; } if (window.CP) CP.closeAll(false); else closeClassBook(); S.page = i; renderPage(); SFX.flip(); if (S.pages[i].kind === 'add' && window.CP && CP.xGo) CP.xGo(S.pages[i].x);
   if (S.pages[i].kind === 'end' && S.role !== 'teacher' && (S.test != null || !S.pages.some(p => p.kind === 'test') || lvOf(S.lv).adult)) markDone(S.name, S.lv, S.n, Math.max(1, prog(S.name, S.lv)[S.n] || 0));
   if (send && S.follow) net({t: 'pg', page: i}); }
 $('#prevBtn').onclick = () => go(S.page - 1); $('#nextBtn').onclick = () => go(S.page + 1);
@@ -1234,7 +1234,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
     if (o.parentNode !== box()) box().appendChild(o);
     if (host && host.root === o) { clearInk(); return true; }
     if (host) end(); const h = {starting: 1, root: o, k}; host = h;
-    queueMicrotask(() => { if (host !== h) return; host = null; if (!o.classList.contains('on')) return; host = Host(k, o); openView(host.v, k, true); host.snap(); sync(); });
+    queueMicrotask(() => { if (host !== h) return; host = null; if (!o.classList.contains('on')) return; clearInk(); host = Host(k, o); openView(host.v, k, true); host.snap(); sync(); });
     return true;
   }
   const shut = k => { const r = rootOf(k); if (!r || !r.classList.contains('on')) return; own++; try { if (k === 'game') Games.close(); else if (k === 'vid') Videos.stop(); else if (k === 'math') MathZone.close(); else Reading.close(); } catch (e) {} own--; };
@@ -1351,7 +1351,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
   /* ---------- 白板狀態 ---------- */
   const kind = () => yt ? 'yt' : view ? view.k : document.querySelector('#stage>#rdOv.rd-class.on') ? 'book' : '';
   const inkPage = () => { const k = kind(); return k === 'book' ? 'bk' : k ? 'ov' : S.page; };
-  let was = ''; function sync() { const k = kind(); document.body.classList.toggle('ov-open', !!k); document.body.dataset.ov = k; if (k === was) return; $('#ovBack').textContent = adult() && S.role === 'student' ? 'Back to lesson' : '回到教材'; const had = was; was = k; $('#stampPop').classList.add('hide'); selItem = null; if ($('#selDel')) $('#selDel').style.display = 'none'; if (k) setTool('hand'); else if (had && S.pages[S.page]) setTool(S.pages[S.page].tool); drawInk(); }
+  let was = ''; function sync() { const k = kind(); document.body.classList.toggle('ov-open', !!k); document.body.dataset.ov = k; const pg = S.pages && S.pages[S.page], xp = !!k && !!pg && pg.kind === 'add'; document.body.classList.toggle('on-xp', xp); if (k === was) return; $('#ovBack').textContent = adult() && S.role === 'student' ? 'Back to lesson' : xp ? '關掉' : '回到教材'; const had = was; was = k; $('#stampPop').classList.add('hide'); selItem = null; if ($('#selDel')) $('#selDel').style.display = 'none'; if (k) setTool('hand'); else if (had && S.pages[S.page]) setTool(S.pages[S.page].tool); drawInk(); }
   const clearInk = () => { S.ink.ov = []; live = {}; drawInk(); };
   const closeBook = () => closeClassBook();
   function closeAll(tell) { const b = el('rdOv'); if (b && b.classList.contains('rd-class') && b.classList.contains('on')) { if (tell && window.__rdClass) Reading.close(); else closeClassBook(); } Object.keys(OV).forEach(shut); if (host) end(); if (view && !view.mine) { if (tell) net({t: 'cpi', v: view.v, e: 'end'}); closeView(); } closeYT(!tell); sync(); }
@@ -1420,6 +1420,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
     if (tab === 'art') { SFX.pop(); if (S.role === 'student' && online()) net({t: 'cpr', k: 'game', id: 'x-paint-1'}); else open('game', 'x-paint-1'); return; }
     const ad = adult(); tabs = ad ? [['game', 'Games', 'i-game'], ['vid', 'Videos', 'i-film']] : [['book', '一起讀書', 'i-book'], ['game', '一起玩', 'i-game'], ['math', '算數學', 'i-pencil'], ['vid', '一起看', 'i-film']]; if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
     let o = el('clsPick'); if (!o) { o = document.createElement('div'); o.id = 'clsPick'; document.body.appendChild(o); }
+    /* 開在白板的位置，鏡頭還看得到 */ if (inRoom()) { const q = $('#stage').getBoundingClientRect(), v = $('#vRemote').getBoundingClientRect(), H = innerHeight, W = innerWidth, st = o.style; if (q.width > 560 && q.height > 430) { st.left = q.left + 'px'; st.top = q.top + 'px'; st.right = W - q.right + 'px'; st.bottom = Math.min(H - q.bottom, 90) + 'px'; } else if (v.height && v.bottom < H * .45 && W < H) { st.left = st.right = st.bottom = '0'; st.top = v.bottom + 6 + 'px'; } o.classList.add('in'); }
     o.innerHTML = `<div class="cp-box" role="dialog" aria-modal="true"><header><div class="cp-tabs">${tabs.map(t => `<button data-t="${t[0]}" aria-pressed="${t[0] === tab}"><svg class="ico"><use href="#${t[2]}"/></svg>${t[1]}</button>`).join('')}</div><button class="cp-x" aria-label="${ad ? 'Close' : '關閉'}">✕</button></header>${adding ? `<p class="cp-add"><b>${ad ? 'Pick one to add as a new page' : '選一個，加成新的一頁'}</b><button data-blank>📝 ${ad ? 'Blank page' : '空白頁'}</button></p>` : ''}<div class="cp-sub"></div><div class="cp-grid g-${tab}"></div></div>`;
     const sub = o.querySelector('.cp-sub'), grid = o.querySelector('.cp-grid'); const go = (k, id, n) => { o.remove(); if (adding) { adding = false; return xAdd({k, id, n}); } if (S.role === 'student' && online()) net({t: 'cpr', k, id}); else open(k, id); };
     const chips = (list, cur) => list.map(c => `<button data-c="${c[0]}" aria-pressed="${c[0] === cur}">${h(c[1])}</button>`).join('');

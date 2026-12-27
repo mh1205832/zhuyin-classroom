@@ -1723,7 +1723,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 /* 課堂中的遊戲／動畫：放在白板上，不蓋住視訊 */
 #stage #gameOv.in-stage,#stage #vidOv.in-stage{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:1280px!important;height:800px!important;z-index:3!important;border-radius:26px;overflow:hidden;box-sizing:border-box}
 </style>
-<link rel="stylesheet" href="coplay.css?v=300">
+<link rel="stylesheet" href="coplay.css?v=301">
 <div id="room" class="hide">
   <div class="rbar">
     <button class="rb" id="rHome" aria-label="回首頁"><svg class="ico"><use href="#i-home"/></svg></button><button class="rb" id="rLogout" type="button" title="登出帳號" aria-label="登出帳號"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg></button>
@@ -1889,7 +1889,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=300"></script>
+<script src="app.js?v=301"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){/* 閱讀館：iPad、電腦固定一個畫面；手機往下滑 */var h=document.documentElement;function f(){var b=document.getElementById('rdBox'),on=!!(b&&innerWidth>760&&innerHeight>520&&b.classList.contains('lb-box')&&b.getClientRects().length);if(on!==h.classList.contains('lb-lock')){h.classList.toggle('lb-lock',on);if(on)window.scrollTo(0,0);dispatchEvent(new Event('resize'))}}setInterval(f,300);f();document.addEventListener('click',function(){setTimeout(f,0)});document.addEventListener('touchmove',function(e){if(!h.classList.contains('lb-lock'))return;var t=e.target;if(t===h||t===document.body||(t.closest&&t.closest('#tabRead,header,nav')&&!t.closest('#rdOv,#elfAsk'))){if(e.cancelable)e.preventDefault()}},{passive:false})})();</script>

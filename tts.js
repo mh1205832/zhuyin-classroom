@@ -2,6 +2,9 @@
    為什麼：iPad／iPhone 的 Safari 只給網頁用最陽春的機器人語音，在「設定」下載好聽的聲音，網頁也用不到。
    做法：接管 speechSynthesis.speak／cancel，原本所有朗讀程式都不用改。要在 reading.js、app.js 之前載入。
    語音檔由 Kokoro TTS（Apache 2.0 開源）產生，讀音照網站上的注音。索引在 audio/index.js。 */
+/* 數量的「二」要念「兩」：兩片、兩個、兩點、兩分鐘。第二個、十二個、二十、三分之二、二年級、二位數、二月不變。全站朗讀和注音都走這裡。 */
+window.LIANG = (() => { const M = /[2２二](\s*)(?=個|片|隻|顆|條|根|次|張|塊|杯|步|組|題|種|歲|樣|天|元|把|棵|間|件|雙|盤|碗|份|層|口|秒|頁|球|瓶|包|粒|支|枝|台|輛|堆|袋|盒|朵|本|匹|隊|邊|排|株|串|滴|圈|籃|桶|罐|箱|束|幅|座|艘|架|格|關|倍|勺|匙|小時|公斤|公分|公尺|公里|公升|位(?!數)|分(?!之|數)|年(?!級)|頭(?!肌)|下(?!面|方|午|學)|點(?![零〇一二三四五六七八九\d]+(?![零〇一二三四五六七八九十\d]*分)))/g;
+  return t => { t = String(t == null ? '' : t); return /[2２二]/.test(t) ? t.replace(M, (m, sp, i) => /(?:[\d０-９.．/:：第十百千萬點零〇一二三四五六七八九期月初之]|星期|禮拜)$/.test(t.slice(0, i).replace(/\s+$/, '')) ? m : '兩' + sp) : t; }; })();
 (function () {
   const ss = window.speechSynthesis, IDX = window.TTS_IDX; if (!ss || ss.__clip) return; ss.__clip = 1;
   const P = Object.getPrototypeOf(ss), nat = {speak: ss.speak.bind(ss), cancel: ss.cancel.bind(ss)};
@@ -71,7 +74,7 @@
       const tick = () => { if (cur !== c || els[ei] !== a) return; const t = a.currentTime + .05; while (j < un.length && tm.length && t >= (tm[j] == null ? 1e9 : tm[j])) { fire(u, 'boundary', {name: 'word', charIndex: s.off + un[j], unit: ord + j}); j++; } raf = requestAnimationFrame(tick); }; cancelAnimationFrame(raf); if (tm.length) tick(); };
     play();
   }
-  ss.speak = u => { if (!u) return; if (!String(u.text || '').trim()) { if (!cur && !Q.length) nat.speak(u); return; } Q.push(u); next(); };
+  ss.speak = u => { if (!u) return; if (/^zh/i.test(u.lang || '') || /[\u4e00-\u9fff]/.test(u.text || '')) try { const l = LIANG(u.text); if (l !== u.text) u.text = l; } catch (e) {} if (!String(u.text || '').trim()) { if (!cur && !Q.length) nat.speak(u); return; } Q.push(u); next(); };
   ss.cancel = () => { Q = []; const c = cur; cur = null; if (c) { if (c.stop && !c.native) { c.stop(); setTimeout(() => fire(c.u, 'error', {error: 'canceled'}), 0); } clearTimeout(c.wd); } nat.cancel(); };
   try { Object.defineProperty(ss, 'speaking', {configurable: true, get: () => !!cur || natSpeaking()}); Object.defineProperty(ss, 'pending', {configurable: true, get: () => Q.length > 0 || natPending()}); } catch (e) {}
   window.TTS = {dev, has: (t, l) => !(l === 'z' && dev()) && !!resolve(t, l), resolve, preload: (t, l) => { try { if (l === 'z' && dev()) return; const s = resolve(t, l); if (s) s.forEach(x => load(x.k, l)); } catch (e) {} }};

@@ -10,7 +10,7 @@
   const T = () => Games.kit;
   const im = (c, cls) => `<img src="${IM(c)}" class="${cls || ''}" alt="" draggable="false">`;
   const zc = (h, z) => `<span class="x-zc"><span>${h}</span>${Slides.zyHTML(z)}</span>`;
-  const zw = (h, z) => { const zs = z.split(' '); return [...h].map((c, i) => zc(c, zs[i])).join(''); };
+  const zw = (h, z) => { const zs = z.split(' '), h2 = window.LIANG ? LIANG(h) : h; if (h2 !== h && [...h2].length === [...h].length) { [...h2].forEach((c, i) => { if (c === '兩' && [...h][i] !== '兩') zs[i] = 'ㄌㄧㄤˇ'; }); h = h2; } return [...h].map((c, i) => zc(c, zs[i])).join(''); };
   const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15 9c1.2 1 1.8 2 1.8 3s-.6 2-1.8 3M17.6 6.6c2 1.6 3 3.4 3 5.4s-1 3.8-3 5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* ---------- 語音 ---------- */
@@ -32,7 +32,7 @@
       fn(r, {miss() { if (!flag) { flag = true; miss++; } }, next(ms) { r++; T().later(go, ms == null ? 1100 : ms); }}); };
     go();
   }
-  const put = (stg, cls, html) => { stg.innerHTML = `<div class="xg ${cls}">${html}</div>`; return stg.firstChild; };
+  const put = (stg, cls, html) => { stg.innerHTML = `<div class="xg ${cls}" data-g="${stg.dataset.g || ''}">${html}</div>`; return stg.firstChild; };
 
   /* ================= 數學 ================= */
   const FRUIT = [['蘋果', '1f34e', '顆', 'apple', 'apples'], ['香蕉', '1f34c', '根', 'banana', 'bananas'], ['草莓', '1f353', '顆', 'strawberry', 'strawberries'], ['橘子', '1f34a', '顆', 'orange', 'oranges'], ['西瓜', '1f349', '顆', 'watermelon', 'watermelons'], ['水梨', '1f350', '顆', 'pear', 'pears']];
@@ -168,7 +168,7 @@
       else if (L === 2) { const f = firsts[r]; ans = pick(pool.filter(w => w[0] === f)); items = [ans].concat(pick(pool.filter(w => w[0] !== f && !(f === 'c' && w[0] === 'k')), 4)); zh = `哪個東西是 <span class="x-ltr">${f}</span> 開頭？`; en = `Which one starts with ${f}?`; sp = `Which one starts with ${f.toUpperCase()}?`; }
       else { ans = sw[r]; items = [ans].concat(pick(SIGHT.filter(w => w !== ans), 5)); zh = '聽聽看，釣起這個字'; en = 'Listen and catch the word'; sp = ans; }
       const lanes = shuffle(items); let lock = false;
-      const fish = (it, i) => `<button class="x-fish ${i % 2 ? 'rv' : ''}" data-v="${it}" style="--y:${(i + .5) / lanes.length};--du:${11 + (i * 37 % 5)}s;--de:-${(i * 2.7 + 1).toFixed(1)}s;--k:${COL[i % 6]}"><svg viewBox="0 0 140 80"><path d="M104 40L136 14Q128 40 136 66Z" fill="var(--k)"/><ellipse cx="60" cy="40" rx="56" ry="35" fill="var(--k)"/><path d="M52 6Q70 -4 84 10" fill="var(--k)"/><circle cx="20" cy="32" r="6" fill="#fff"/><circle cx="19" cy="32" r="3" fill="#2B2F45"/><path d="M8 50Q16 55 22 50" fill="none" stroke="#2B2F45" stroke-width="2.4" stroke-linecap="round"/></svg><span>${L === 2 ? im(EW[it]) : it}</span></button>`;
+      const fish = (it, i) => `<button class="x-fish ${i % 2 ? 'rv' : ''}" data-v="${it}" style="--y:${(i + .5) / lanes.length};--du:${11 + (i * 37 % 5)}s;--de:-${(i * 2.7 + 1).toFixed(1)}s;--k:${COL[i % 6]}"><svg viewBox="0 0 140 80"><g class="tl"><path d="M100 40Q122 8 137 10Q126 40 137 70Q122 72 100 40Z" fill="var(--k)"/><path d="M112 32L130 20M114 40h16M112 48L130 60" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g><path d="M40 8Q62-10 90 14ZM46 72Q62 84 82 68Z" fill="var(--k)"/><path d="M40 8Q62-10 90 14ZM46 72Q62 84 82 68Z" fill="#00000022"/><ellipse cx="60" cy="40" rx="56" ry="35" fill="var(--k)"/><path d="M6 48Q24 75 60 75T113 48Q90 62 60 62T6 48Z" fill="#00000017"/><ellipse cx="56" cy="17" rx="34" ry="7" fill="#fff" opacity=".38"/><circle cx="26" cy="46" r="5" fill="#F27F7F" opacity=".45"/><circle cx="20" cy="32" r="6" fill="#fff"/><circle cx="19" cy="32" r="3" fill="#2B2F45"/><path d="M8 50Q16 55 22 50" fill="none" stroke="#2B2F45" stroke-width="2.4" stroke-linecap="round"/></svg><span>${L === 2 ? im(EW[it]) : it}</span></button>`;
       const root = put(stg, 'x-pondf', `${ask(zh, en)}<div class="x-sea">${lanes.map(fish).join('')}<div class="x-line"></div></div>`); speak('', sp);
       on(stg, e => { const f = e.target.closest('.x-fish'); if (!f || lock) return;
         if (f.dataset.v === ans) { lock = true; const sea = root.querySelector('.x-sea'), a = f.getBoundingClientRect(), b = sea.getBoundingClientRect(), k = sea.offsetWidth / b.width || 1; const x = (a.left - b.left) * k, y = (a.top - b.top) * k; f.classList.add('got'); f.style.left = x + 'px'; f.style.top = y + 'px'; const ln = root.querySelector('.x-line'); ln.style.left = x + a.width * k / 2 + 'px'; ln.style.height = y + 12 + 'px'; T().good(null, 'bubble'); sayEn(L === 1 ? ans.toUpperCase() : ans); T().later(() => { f.style.top = '-140px'; ln.style.height = 0; }, 550); R.next(1500); }
@@ -421,7 +421,7 @@
   const getLv = () => { let v = 0; try { v = +localStorage.getItem(lvKey()); } catch (e) {} return v >= 1 && v <= 3 ? v : autoLv(); };
   const setLv = v => { try { localStorage.setItem(lvKey(), v); } catch (e) {} };
 
-  const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn, nc]) => [1, 2, 3].forEach(L => LIST.push({nc, id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: S.nolv ? S.name : LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { size(stg); fn(stg, L); }}))));
+  const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn, nc]) => [1, 2, 3].forEach(L => LIST.push({nc, id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: S.nolv ? S.name : LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { stg.dataset.g = k; size(stg); fn(stg, L); }}))));
   /* 尺寸：用舞台大小算，手機直橫、電腦、上課畫布都能剛好放滿 */
   function size(stg) { const w = stg.clientWidth, h = stg.clientHeight, u = Math.min(w, h * 1.05, 820) / 100; stg.style.setProperty('--w', w / 100 + 'px'); stg.style.setProperty('--h', h / 100 + 'px'); stg.style.setProperty('--u', u + 'px'); stg.classList.toggle('low', h < 430); stg.classList.toggle('shrt', h >= 430 && h < 530 && h > w); stg.classList.toggle('wide', w > h * 1.1); }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const s = document.querySelector('#gameOv.on[data-game^="x-"] .go-stage'); if (s) size(s); }, 120); });

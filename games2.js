@@ -408,6 +408,7 @@
     sci: {name: '自然', en: 'Science', c: '#5B8F6A', g: [['feed', '動物吃什麼', 'Feed the Animals', '幫肚子餓的動物找食物', feed], ['floats', '浮起來沉下去', 'Float or Sink', '先猜猜看，再放進水裡', floats], ['life', '長大變變變', 'Life Cycles', '照長大的順序排', life], ['space', '太空找行星', 'Planet Hunt', '認識太陽系的行星', space], ['circuit', '小電工', 'Light the Bulb', '接好電線，燈泡就會亮', circuit]]}};
   const LABS = {math: [['number-play', '認識數目', 'Number Play'], ['make-a-ten', '湊到 10', 'Make a Ten']], sci: [['balloons-and-static-electricity', '氣球和靜電', 'Balloons & Static'], ['energy-skate-park-basics', '能量滑板場', 'Skate Park']]};
   /* 第三批（games3.js） */
+  SUB.art = {name: '著色', en: 'Coloring', c: '#D0648A', g: []};
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
   Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L)]); }));
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
@@ -431,6 +432,7 @@
     box.innerHTML = `<div class="x-tabs" role="tablist">${tabs.map(([k, n, e, c]) => `<button role="tab" aria-selected="${k === tab}" data-tab2="${k}" style="--c:${c}"><b>${n}</b><small>${e}</small></button>`).join('')}</div><div class="x-hub"></div>`;
     box.onclick = e => { const t = e.target.closest('[data-tab2]'); if (t) { tab = t.dataset.tab2; hub(box, renderZy); } };
     const h = box.querySelector('.x-hub'); if (tab === 'zy') return renderZy(h);
+    if (tab === 'art' && window.PAINT) return PAINT.hub(h);
     const S = SUB[tab], lab = LABS[tab];
     h.innerHTML = `<div class="x-lvs">${LVN.map((n, i) => `<button data-lv="${i + 1}" aria-pressed="${i + 1 === L}" style="--c:${S.c}">${n[0]}<small>${n[1]}</small></button>`).join('')}</div><div class="gz-kgrid x-grid">${S.g.map(([k, n, e]) => { const s = st[`x-${k}-${L}`] || 0; return `<button class="gz-card gz-kid ${s ? 'gz-done' : ''}" data-x="x-${k}-${L}" style="--c:${S.c}"><span class="ic">${IC[k]}</span><b>${n}</b><em class="gz-en">${e}</em><small aria-label="${s} 顆星">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</small></button>`; }).join('')}</div>` +
       (lab ? `<h3 class="x-lh">玩玩看實驗室<small>Open-source labs, best on a big screen</small></h3><div class="gz-kgrid x-grid">${lab.map(([k, n, e]) => `<button class="gz-card gz-kid" data-lab="${k}" data-n="${n}" style="--c:${S.c}"><span class="ic">${IC.lab}</span><b>${n}</b><em class="gz-en">${e}</em></button>`).join('')}</div><p class="x-cr">Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC-BY-4.0 (https://phet.colorado.edu).</p>` : '') + (tab === 'math' ? '<p class="x-cr">「數字合體」玩法源自開源遊戲 2048（Gabriele Cirulli，MIT License）。</p>' : '');

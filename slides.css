@@ -266,3 +266,5 @@ body.adult .flc .fe{color:#0E7C66}
 
 /* 選注音：直排 */
 .opt .zline.zv{display:inline-flex;flex-direction:row;align-items:flex-start;justify-content:center;gap:.1em;font-size:92px;line-height:1}.opt .zline.zv .zy{font-size:.34em;margin:0 .32em;line-height:1.05}
+
+.nb{white-space:nowrap;display:inline-block}.cv-tx p{text-wrap:balance}

@@ -26,14 +26,17 @@ function zyHTML(z) {
 }
 function rb(t) { // ruby text
   const mode = window.ANN || 'zy';
-  return t.map(([c, z, p]) => {
+  const out = t.map(([c, z, p]) => {
     if (!z) return `<span class="pu">${esc(c)}</span>`;
     if (mode === 'py') return `<span class="py"><span class="h">${c}</span><span class="p">${p}</span></span>`;
     return `<span class="zc"><span class="h">${c}</span>${zyHTML(z)}</span>`;
-  }).join('');
+  });
+  for (let i = out.length - 1; i > 0; i--) if (!t[i][1] && /^[，。、！？；：」』）…,.!?]+$/.test(t[i][0]) && t[i - 1][1]) { out[i - 1] = `<span class="nb">${out[i - 1]}${out[i]}</span>`; out[i] = ''; } // 標點不放到行首
+  return out.join('');
 }
 const Z = t => { if (window.ADULT) return esc(t); const k = String(t).trim(); const v = window.UIZY && window.UIZY[k]; return v ? rb(v) : esc(t); };
-const ZT = (tt, raw) => (!window.ADULT && tt) ? rb(tt) : esc(raw);
+const ZT = (tt, raw) => { if (window.ADULT || !tt) return esc(raw); // 標題換行換在標點後面，不把詞切成兩半
+  const g = [[]]; tt.forEach(x => { g[g.length - 1].push(x); if (!x[1]) g.push([]); }); return g.filter(a => a.length).map(a => a.length > 7 ? rb(a) : `<span class="nb">${rb(a)}</span>`).join(''); };
 function zyOnly(t) { return t.filter(x => x[1]).map(x => x[1]).join(' '); }
 function pyOnly(t) { return t.filter(x => x[2]).map(x => x[2]).join(' '); }
 
@@ -56,6 +59,8 @@ function segment(s, words) {
   return out;
 }
 
+// 短句子怎麼拆：拆成詞，不能亂切（以前會變成「我三｜十五｜歲」）
+const GFIX = Object.fromEntries(`g1-33 早上/好/晚安/囉;g3-28 鋤禾/日/當午;g3-30 床前/明月/光;g6-2 己/所/不欲/勿/施於/人;g6-3 老/吾老/以及/人之老;g6-8 咬定/青山/不/放鬆;g6-23 但願/人/長久;a1-2 媽媽/騎/馬;a1-5 一/二/三/加油;a1-6 我/三十五/歲;a1-10 現在/幾/點;a1-13 我/要/這個;a1-27 吃飽/了/嗎;a1-28 我/頭/痛;a1-29 我/要/退房;a1-33 可以/刷卡/嗎;a1-34 這/是/什麼;a1-36 新年/快樂/恭喜/發財;a2-18 媽媽/辛苦/了;a2-24 冷氣/壞/了;a2-32 不要/太/辣`.split(';').map(x => { const [k, v] = x.split(' '); return [k, v.split('/')]; }));
 /* -------- 產生一課的頁面 -------- */
 function build(level, L, li, pool) {
   const key = `${level.key}-${li}`; const adult = level.adult; const T = L.type;
@@ -111,15 +116,15 @@ function build(level, L, li, pool) {
 
   // 4 聽音選圖
   const order = shuffle(W.map((_, i) => i), rng(key + 'listen'));
-  add({kind: 'game', title: adult ? 'Listen & choose' : '聽音選圖', tool: 'hand', say: st => wordSay(W[order[st.r || 0]]),
+  add({kind: 'game', title: adult ? 'Listen & choose' : '聽音選圖', tool: 'hand', say: st => (st.r || 0) < order.length ? wordSay(W[order[st.r || 0]]) : '',
     render: st => { const r = st.r || 0; if (r >= order.length) return doneBox(adult, !st.miss);
       const target = order[r]; const others = shuffle(W.map((_, i) => i).filter(i => i !== target), rng(key + 'l' + r)).slice(0, Math.min(3, W.length - 1));
       const opts = shuffle([target, ...others], rng(key + 'lo' + r));
       return frame('game', adult ? 'Listen & choose' : '聽音選圖', `<div class="gm"><div class="gm-top">${spk(wordSay(W[target]), adult ? ' Listen' : ' 再聽一次')}<span class="prog">${r + 1} / ${order.length}</span></div>
       <div class="opts n${opts.length}">${opts.map(i => { const w = W[i]; const bad = st.bad && st.bad[i]; const good = st.ok === i;
         return `<button class="opt ${bad ? 'bad' : ''} ${good ? 'good' : ''}" data-act="pick:${i}">${hasImg && w.i ? `<img src="${IMG(w.i)}" alt="">` : ''}<span>${hasImg && w.i && !adult ? '' : rb(w.t)}</span>${adult && w.en ? `<small>${esc(w.en)}</small>` : ''}</button>`; }).join('')}</div></div>`, adult ? 'Listen, then tap' : '聽老師或按喇叭，再點出答案'); },
-    act: (st, a) => { if (a[0] === 'pick') { const t = order[st.r || 0]; if (+a[1] === t) { st.ok = t; return {ok: 1, after: 'next'}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; st.miss = (st.miss || 0) + 1; return {bad: 1}; }
-      if (a[0] === 'next') { st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; if (st.r >= order.length) return st.miss ? {pop: 1} : {win: 1}; return {speakNext: 1}; } }});
+    act: (st, a) => { if (a[0] === 'pick') { if (st.ok != null) return; const t = order[st.r || 0]; if (+a[1] === t) { st.ok = t; return {ok: 1, after: 'next'}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; st.miss = (st.miss || 0) + 1; return {bad: 1}; }
+      if (a[0] === 'next') { if (st.ok == null) return; st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; if (st.r >= order.length) return st.miss ? {pop: 1} : {win: 1}; return {speakNext: 1}; } }});
 
   // 5 第二種遊戲
   const g2 = game2(level, L, li, pool, key, hasImg);
@@ -129,12 +134,12 @@ function build(level, L, li, pool) {
   if (L.q) { const qo = shuffle(L.q.o.map((o, i) => i), rng(key + 'quiz'));
     add({kind: 'quiz', title: adult ? 'Quiz' : '動動腦', tool: 'hand', render: st => frame('quiz', adult ? 'Quiz' : '動動腦', `<div class="qz"><div class="qq">${ZT(L.q.qt, L.q.q)}</div>
       <div class="qo">${qo.map(i => `<button class="opt txt ${st.bad && st.bad[i] ? 'bad' : ''} ${st.ok && i === 0 ? 'good' : ''}" data-act="pick:${i}"><span>${ZT(L.q.ot && L.q.ot[i], L.q.o[i])}</span></button>`).join('')}</div></div>`, '選出正確的答案'),
-      act: (st, a) => { if (a[0] === 'pick') { if (+a[1] === 0) { st.ok = 1; return {win: 1, speak: L.q.o[0]}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; return {bad: 1}; } }}); }
+      act: (st, a) => { if (a[0] === 'pick') { if (st.ok) return; if (+a[1] === 0) { st.ok = 1; return {win: 1, speak: L.q.o[0]}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; return {bad: 1}; } }}); }
 
   // 7 句子排列
   const S0 = L.s.find(s => txt(s.t).replace(/[^㐀-鿿]/g, '').length >= 4 && !/[「」『』：]/.test(txt(s.t))); // 有引號的句子拆開會變怪（例：「打」字→打字），不拿來排
-  if (level.key !== 'k' && S0) { const segs = (S0.g && S0.g.length >= 3) ? S0.g : segment(txt(S0.t), W); const mix = shuffle(segs.map((_, i) => i), rng(key + 'build'));
-    const htok = S0.t.filter(x => /[\u3400-\u9fff]|[A-Za-z0-9]/.test(x[0])); let pos = 0; const stok = segs.map(g => { const t = htok.slice(pos, pos + g.length); pos += g.length; return t; });
+  if (level.key !== 'k' && S0) { const segs = GFIX[key] || (S0.g && S0.g.length ? S0.g : segment(txt(S0.t), W)); const mix = shuffle(segs.map((_, i) => i), rng(key + 'build'));
+    const htok = S0.t.filter(x => /[\u3400-\u9fff\u3105-\u3129]|[A-Za-z0-9]/.test(x[0])); let pos = 0; const stok = segs.map(g => { const t = htok.slice(pos, pos + g.length); pos += g.length; return t; });
     const TL = i => rb(stok[i]);
     if (segs.length >= 3) add({kind: 'build', title: adult ? 'Build the sentence' : '排排句子', tool: 'hand', render: st => { const used = st.u || [];
       return frame('build', adult ? 'Build the sentence' : '排排句子', `<div class="bd"><div class="bd-ans ${st.res || ''}">${used.length ? used.map((i, k) => `<button class="tile in" data-act="un:${k}">${TL(i)}</button>`).join('') : `<span class="ph">${adult ? 'Tap the blocks in order' : Z('點下面的字卡，排出正確的句子')}</span>`}</div>
@@ -235,8 +240,8 @@ function game2(level, L, li, pool, key, hasImg) {
   const choose = (title, hint, items) => ({kind: 'game', title, tool: 'hand', render: st => { const r = st.r || 0; if (r >= items.length) return doneBox(adult, !st.miss); const it = items[r];
       return frame('game', title, `<div class="gm"><div class="gm-q">${it.q}</div><span class="prog">${r + 1} / ${items.length}</span>
       <div class="opts txt n${it.o.length}">${it.o.map((o, i) => `<button class="opt txt ${st.bad && st.bad[i] ? 'bad' : ''} ${st.ok === i ? 'good' : ''}" data-act="pick:${i}"><span>${o}</span></button>`).join('')}</div></div>`, hint); },
-    act: (st, a) => { const it = items[st.r || 0]; if (a[0] === 'pick') { if (+a[1] === it.a) { st.ok = it.a; return {ok: 1, after: 'next', speak: it.say}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; st.miss = (st.miss || 0) + 1; return {bad: 1}; }
-      if (a[0] === 'next') { st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; return st.r >= items.length ? (st.miss ? {pop: 1} : {win: 1}) : {}; } }});
+    act: (st, a) => { const it = items[st.r || 0]; if (a[0] === 'pick') { if (!it || st.ok != null) return; if (+a[1] === it.a) { st.ok = it.a; return {ok: 1, after: 'next', speak: it.say}; } st.bad = st.bad || {}; st.bad[a[1]] = 1; st.miss = (st.miss || 0) + 1; return {bad: 1}; }
+      if (a[0] === 'next') { if (st.ok == null) return; st.r = (st.r || 0) + 1; st.bad = {}; st.ok = null; return st.r >= items.length ? (st.miss ? {pop: 1} : {win: 1}) : {}; } }});
   const mk = (q, right, wrong, say, seed) => { const o = shuffle([right, ...wrong], rng(seed)); return {q, o, a: o.indexOf(right), say}; };
   const r = rng(key + 'g2');
   const pic = w => w.i ? `<img src="${IM(w.i)}" alt="">` : '';

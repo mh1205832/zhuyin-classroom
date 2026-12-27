@@ -24,7 +24,7 @@
     night: {n: ['星空', 'ㄒㄧㄥ ㄎㄨㄥ'], c: (u, v) => star(u, v) < 0 ? [255, 218, 96] : hs(Math.floor(u * 38), Math.floor(v * 38)) > .985 ? [236, 236, 255] : mx([62, 54, 128], [116, 84, 178], (v + 1) / 2), m: [96, 76, 158]},
     tea: {n: ['抹茶', 'ㄇㄛˇ ㄔㄚˊ'], c: (u, v) => { const r = Math.hypot(u, v), a = Math.atan2(v, u); return Math.sin(r * 13 - a) > 0 ? [160, 200, 118] : [240, 244, 218]; }, m: [176, 206, 140]}};
   const SO = {
-    rose: {n: ['玫瑰', 'ㄇㄟˊ ㄍㄨㄟ˙'], a: '#FFC2D2', b: '#F287A6'}, lemon: {n: ['檸檬', 'ㄋㄧㄥˊ ㄇㄥˊ'], a: '#FFF0A0', b: '#F8CF3E'}, lav: {n: ['薰衣草', 'ㄒㄩㄣ ㄧ ㄘㄠˇ'], a: '#DCCBF8', b: '#A88BE0'}, milk: {n: ['牛奶', 'ㄋㄧㄡˊ ㄋㄞˇ'], a: '#FFFEFA', b: '#EADFCB'}, honey: {n: ['蜂蜜', 'ㄈㄥ ㄇㄧˋ'], a: '#FFDC90', b: '#EFA32E'}, mint: {n: ['薄荷', 'ㄅㄛˋ ㄏㄜˊ'], a: '#CDF3E4', b: '#6CC9AC'}};
+    rose: {n: ['玫瑰', 'ㄇㄟˊ ㄍㄨㄟ˙'], a: '#FFC2D2', b: '#F287A6'}, lemon: {n: ['檸檬', 'ㄋㄧㄥˊ ㄇㄥˊ'], a: '#FFF0A0', b: '#F8CF3E'}, lav: {n: ['薰衣草', 'ㄒㄩㄣ ㄧ ㄘㄠˇ'], a: '#DCCBF8', b: '#A88BE0'}, milk: {n: ['牛奶', 'ㄋㄧㄡˊ ㄋㄞˇ'], a: '#FFFEFA', b: '#EADFCB'}, honey: {n: ['蜂蜜', 'ㄈㄥ ㄇㄧˋ'], a: '#FFDC90', b: '#EFA32E'}, mint: {n: ['薄荷', 'ㄅㄛˋ ㄏㄜ˙'], a: '#CDF3E4', b: '#6CC9AC'}};
   const NC = 6, soapC = q => { const a = hex(q.a), b = hex(q.b); return (u, v) => { const w = Math.sin(u * 2.6 + v * 1.9 + vn(u * 2 + 7, v * 2 + 7) * 6.5); return mx(a, b, ss(-.25, .75, w) * .85); }; };
   const box = (u, v) => Math.pow(Math.pow(Math.abs(u), 14) + Math.pow(Math.abs(v), 14), 1 / 14);
 

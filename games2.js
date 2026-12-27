@@ -410,7 +410,7 @@
   /* 第三批（games3.js） */
   SUB.art = {name: '著色', en: 'Coloring', c: '#D0648A', g: []};
   SUB.think = {name: '動腦', en: 'Think', c: '#8A6BB0', g: []}; const K3 = {rnd, ri, shuffle, pick, range, T, im, zc, zw, ask, on, rounds, put, sayEn, say, speak};
-  SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
+  SUB.hot = {name: '熱門', en: 'Popular', c: '#D9486E', g: []}; SUB.act = {name: '反應', en: 'Action', c: '#C9622F', g: []}; SUB.duo = {name: '雙人', en: 'Together', c: '#8A5AD6', g: [], nolv: 1}; SUB.calm = {name: '療癒', en: 'Relax', c: '#4E8F9E', g: [], nolv: 1};
   Object.entries(window.GX3 || {}).forEach(([k, a]) => a.forEach(x => { IC[x.k] = window.EICO && EICO.M[x.i] ? `<span class="y-ic ei-t">${EICO.M[x.i]}</span>` : `<img src="${IM(x.i)}" class="y-ic" alt="" draggable="false">`; SUB[k].g.push([x.k, x.n, x.e, x.t, (stg, L) => x.fn(K3, stg, L), x.nc]); }));
   const LVN = [['簡單', 'Easy'], ['普通', 'Medium'], ['挑戰', 'Hard']];
 
@@ -429,7 +429,7 @@
   let tab = 'zy';
   function hub(box, renderZy) {
     const st = Games.kit.stars(); const L = getLv();
-    const tabs = [['zy', '注音', 'Zhuyin', '#D08A3E']].concat(Object.entries(SUB).map(([k, S]) => [k, S.name, S.en, S.c]));
+    const tabs = [['zy', '注音', 'Zhuyin', '#D08A3E']].concat(Object.entries(SUB).sort((a, b) => (b[0] === 'hot') - (a[0] === 'hot')).map(([k, S]) => [k, S.name, S.en, S.c]));
     box.innerHTML = `<div class="x-tabs" role="tablist">${tabs.map(([k, n, e, c]) => `<button role="tab" aria-selected="${k === tab}" data-tab2="${k}" style="--c:${c}"><b>${n}</b><small>${e}</small></button>`).join('')}</div><div class="x-hub"></div>`;
     box.onclick = e => { const t = e.target.closest('[data-tab2]'); if (t) { tab = t.dataset.tab2; hub(box, renderZy); } };
     const h = box.querySelector('.x-hub'); if (tab === 'zy') return renderZy(h);

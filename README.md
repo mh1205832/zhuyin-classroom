@@ -42,6 +42,7 @@
 - v305 `saymine.js`＋`zyword.js`：開口挑戰「自己出題」。讀音用教育部辭典自動標（注音、拼音都是台灣音，「一」「不」會變調），可手改。老師的清單存在 `zyxt_saylists`，同時寫進正在上課那位學生的 `sync/<編號>/say`。學生在上課時不能開編輯畫面（`__cpStu`）。
 - v305 清粉刺：下面有進度（擠、擦、冰敷）和「在哪裡？」，剩 6 個以下或停超過 6 秒會自動圈出來；毛孔只長在看得到的範圍，畫面變小會重排或扣掉。手機橫放的工具列改成不超出畫面。
 - v307 `body.js`＋`body3d.bin`：人體解剖桌（科學區第一個）。three.js r160（MIT，`three.min.js`，玩的時候才載入）。模型改自 BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 JP：磨順、簡化、頭放大腿縮短、外皮重做，`body3d.bin` 一樣用 CC BY-SA 2.1 JP；製作程式在 `tools/body/`（執行順序 build → brain → skin → skin2 → export）。切開的面是用背面塗平色做的，不用 stencil。
+- v308 熱門區（`hot.js` 共用的底＋`hot1～3.js`，24 種，各 3 級）：照 App Store 流行的玩法自己重做，名字和圖都是原創。加新遊戲用 `HOT.def(代號, 名字, 英文, 說明, 圖示, g => {...})`，`g.draw(dt)` 每格畫一次，`g.bot()` 給測試機器人用（回傳要點／拖的位置）。都是 canvas，上課自動同步。不會卡關：放不下、太滿、格子滿都會幫忙清。
 - 授權：`matter.min.js` 是 matter-js 0.20.0（MIT，liabru），輪流疊高才載入。台語用字和羅馬拼音來自教育部《臺灣台語常用詞辭典》（創用 CC 姓名標示-禁止改作 3.0 臺灣）。
 
 ## 一起上課（v276，`app.js` 的「一起上課」段落＋`coplay.css`）
@@ -53,4 +54,4 @@
 - YouTube：播放、暫停、快轉同步。
 - 白板筆跡分三層：教材頁、書（`bk`）、遊戲／影片／英文書（`ov`），互不影響。
 
-Updated 2026-12-27 v307.
+Updated 2026-12-27 v308.

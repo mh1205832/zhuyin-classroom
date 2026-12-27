@@ -422,7 +422,7 @@
 
   const LIST = []; Object.entries(SUB).forEach(([s, S]) => S.g.forEach(([k, name, en, tip, fn, nc]) => [1, 2, 3].forEach(L => LIST.push({nc, id: `x-${k}-${L}`, sub: s, L, g: {k: s, name: S.nolv ? S.name : LVN[L - 1][0], c: S.c, s: ''}, t: {k: 'x-' + k, name, en, tip}, icon: IC[k], run: stg => { size(stg); fn(stg, L); }}))));
   /* 尺寸：用舞台大小算，手機直橫、電腦、上課畫布都能剛好放滿 */
-  function size(stg) { const w = stg.clientWidth, h = stg.clientHeight, u = Math.min(w, h * 1.05, 820) / 100; stg.style.setProperty('--w', w / 100 + 'px'); stg.style.setProperty('--h', h / 100 + 'px'); stg.style.setProperty('--u', u + 'px'); stg.classList.toggle('low', h < 430); stg.classList.toggle('wide', w > h * 1.1); }
+  function size(stg) { const w = stg.clientWidth, h = stg.clientHeight, u = Math.min(w, h * 1.05, 820) / 100; stg.style.setProperty('--w', w / 100 + 'px'); stg.style.setProperty('--h', h / 100 + 'px'); stg.style.setProperty('--u', u + 'px'); stg.classList.toggle('low', h < 430); stg.classList.toggle('shrt', h >= 430 && h < 530 && h > w); stg.classList.toggle('wide', w > h * 1.1); }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const s = document.querySelector('#gameOv.on[data-game^="x-"] .go-stage'); if (s) size(s); }, 120); });
 
   /* ---------- 遊戲區首頁：科目分頁 ---------- */

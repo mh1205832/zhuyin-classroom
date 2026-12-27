@@ -16,11 +16,13 @@
     try { d.math = LS.get('math_' + name, {}); } catch (e) {}
     try { d.gstars = JSON.parse(localStorage.getItem('zyxt_gstars_' + name) || '{}'); } catch (e) {}
     try { if (window.QUEST) d.quest = QUEST.snap(name); } catch (e) {}
+    try { if (window.SAYX) d.say = SAYX.snap(name); } catch (e) {}
     d.t = Date.now(); return d;
   }
   async function push() {
     const name = nameNow(); if (!isStudent() || !name || pulled !== role() + '|' + name) return;
     try { if (window.PAINT) { const r = await fetch(`${DB}/${Z().rIdx(name)}/paint.json`); if (r.ok) PAINT.put(name, await r.json()); } } catch (e) {} // 別台裝置剛畫的先合併，才不會被蓋掉
+    try { if (window.SAYX) { const r = await fetch(`${DB}/${Z().rIdx(name)}/say.json`); if (r.ok) SAYX.put(name, await r.json()); } } catch (e) {} // 老師幫他出的題目
     if (nameNow() !== name) return;
     try { await fetch(url(Z().rIdx(name)), {method: 'PUT', body: JSON.stringify(snap(name))}); } catch (e) {}
   }
@@ -40,6 +42,7 @@
     if (d.books) { const b = LS.get('books_done_' + name, {}); Object.entries(d.books).forEach(([k, v]) => { if ((b[k] || 0) < v) { b[k] = v; ch = true; } }); LS.set('books_done_' + name, b); }
     if (d.math) { const m = LS.get('math_' + name, {}) || {}; m.stars = m.stars || {}; const ml = Array.isArray(m.log) ? m.log : arr(m.log); Object.entries(d.math.stars || {}).forEach(([k, v]) => { if ((m.stars[k] || 0) < v) { m.stars[k] = v; ch = true; } }); const ts = new Set(ml.map(r => r.t)); arr(d.math.log).forEach(r => { if (r && !ts.has(r.t)) { ml.push(r); ts.add(r.t); ch = true; } }); ml.sort((a, b) => (a.t || 0) - (b.t || 0)); m.log = ml.slice(-80); if (!m.lv && d.math.lv) { m.lv = d.math.lv; ch = true; } LS.set('math_' + name, m); }
     if (d.gstars) { try { const gk = 'zyxt_gstars_' + name, g = JSON.parse(localStorage.getItem(gk) || '{}'); Object.entries(d.gstars).forEach(([k, v]) => { if ((g[k] || 0) < v) g[k] = v; }); localStorage.setItem(gk, JSON.stringify(g)); } catch (e) {} }
+    if (d.say && window.SAYX) try { SAYX.put(name, d.say); } catch (e) {}
     if (d.paint && window.PAINT) try { PAINT.put(name, d.paint); } catch (e) {}
     if (ch) { LS.set('progress', progress); LS.set('records', records); try { Z().renderHome(); } catch (e) {} }
   }
@@ -48,6 +51,8 @@
     const key = role() + '|' + name;
     try { const r = await fetch(url(Z().rIdx(name))); const d = r.ok ? await r.json() : null; mergeIn(name, d); pulled = key; push(); } catch (e) { pulled = key; }
   }
+  /* 老師出的題目，放進這位學生的帳號 */
+  async function say(name, l) { const i = Z().rIdx(name); if (!(i >= 0)) return; try { const u = `${DB}/${i}/say.json`, r = await fetch(u); if (!r.ok) return; await fetch(u, {method: 'PUT', body: JSON.stringify(SAYX.merge(await r.json(), [l]))}); } catch (e) {} }
   async function teacherPull() {
     try { const r = await fetch(DB + '.json'); const all = r.ok ? await r.json() : null; if (!all) return;
       const T = Z().tProgGet(); let ch = false;
@@ -61,5 +66,5 @@
   setInterval(push, 60000);
   const o = window.sendProg; window.sendProg = function () { try { o.apply(this, arguments); } catch (e) {} pushSoon(); };
   window.addEventListener('pagehide', () => { try { push(); } catch (e) {} });
-  window.CLOUD = {push, pull, teacherPull};
+  window.CLOUD = {push, pull, teacherPull, say};
 })();

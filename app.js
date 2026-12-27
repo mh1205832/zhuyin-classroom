@@ -1364,7 +1364,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
       if (m.o === 'end') { if (view && !view.mine && view.v === m.v) { closeView(); sync(); } return true; }
       if (!view || view.mine || view.v !== m.v) return true; if (m.o === 'm') view.take(m); else if (m.o === 'cv') { if (m.b) view.jpg(m); } else if (m.o === 's') hear(m); else if (m.o === 'scr') scr(m); return true; }
     if (m.t === 'cpi') { if (m.e === 'ring') { if (view && view.v === m.v) ring(+m.x || 0, +m.y || 0); return true; } if (!host || !host.act || host.v !== m.v) return true;
-      if (m.e === 'click') { if (S.lockClick) return true; host.act(m); if (m.x) ring(+m.x || 0, +m.y || 0); } else if (m.e === 'ptr') { if (!S.lockClick || /up|cancel/.test(m.k)) host.ptr(m); } else if (m.e === 'scr') scr(m); else if (m.e === 'end') closeAll(false); return true; }
+      if (m.e === 'click') { if (S.lockClick) return true; window.__cpStu = 1; try { host.act(m); } finally { window.__cpStu = 0; } if (m.x) ring(+m.x || 0, +m.y || 0); } else if (m.e === 'ptr') { if (!S.lockClick || /up|cancel/.test(m.k)) host.ptr(m); } else if (m.e === 'scr') scr(m); else if (m.e === 'end') closeAll(false); return true; }
     if (m.t === 'cpr') { if (S.role !== 'teacher' || S.lockClick) return true; open(m.k, m.id); return true; }
     if (m.t === 'cps') { gotSave(m); return true; }
     if (/^xp/.test(m.t)) { xNet(m); return true; }

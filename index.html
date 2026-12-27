@@ -1864,7 +1864,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="evie-practice.js?v=243"></script>
 <script src="mapart.js?v=243"></script>
 <script>(function(){function f(){try{var t=document.querySelector('#room .tbar');var r=document.getElementById('room');if(!t||!r||r.classList.contains('hide')||!t.getClientRects().length)return;var b=Math.max(0,Math.round(innerHeight-t.getBoundingClientRect().top));if(b>40&&b<400)document.documentElement.style.setProperty('--ctlb',b+'px')}catch(e){}}setInterval(f,500);addEventListener('resize',f)})()</script>
-<script src="zychar.js?v=243"></script>
+<script src="zychar.js?v=292"></script>
 <script>window.MOMO_ART=[3];</script>
 <script src="sb2.js?v=286"></script>
 <script src="sb3.js?v=262"></script>
@@ -1888,5 +1888,19 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <link rel="stylesheet" href="quest.css?v=274">
 <script src="quest.js?v=282"></script>
 <script src="cloud.js?v=274"></script>
+<style>/* 選單角色：平常不動，選到的那個才動（v292） */
+.nav .zcn svg.zc,.nav .zcn svg.zc *{animation:none!important}
+#home .nav button{position:relative}
+@media (orientation:portrait),(max-width:760px){#home .nav button[aria-current=true]::after{position:absolute;left:50%;bottom:-3px;margin:0 0 0 -9px}#home .nav button[aria-current=true] .zcn{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:no-preference){
+.nav button[aria-current=true] .zcn svg.zc{transform-origin:50% 94%!important;animation:navHop .7s cubic-bezier(.3,.6,.4,1),navSway 1.8s ease-in-out .7s infinite!important}
+.nav button[aria-current=true] .zc-al{transform-origin:22px 52px;animation:navArmL .45s ease-in-out infinite alternate!important}
+.nav button[aria-current=true] .zc-ar{transform-origin:78px 52px;animation:navArmR .45s ease-in-out infinite alternate!important}
+.nav button[aria-current=true] .zc-eye{animation:zyBlink 3.2s infinite!important}}
+@keyframes navHop{0%,100%{transform:none}18%{transform:scale(1.12,.86)}50%{transform:translateY(-7px) scale(.95,1.06)}82%{transform:scale(1.07,.92)}}
+@keyframes navSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes navArmL{from{transform:rotate(-8deg)}to{transform:rotate(22deg)}}
+@keyframes navArmR{from{transform:rotate(8deg)}to{transform:rotate(-22deg)}}
+</style>
 </body>
 </html>

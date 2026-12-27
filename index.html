@@ -384,6 +384,7 @@ body.is-teacher #accJoinRoom{display:flex!important}
 <style>
 .dlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(20,22,40,.45);backdrop-filter:blur(3px)}
 .dlg .box{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:26px;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.tm-in{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0;font-weight:800;font-size:22px}.tm-in input{width:150px;padding:10px;text-align:center;font:800 44px var(--num);border:3px solid var(--line);border-radius:18px;background:#fff;color:var(--ink)}.tm-q{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dlg #tmE{color:#C62828;text-align:center;margin:10px 0 0;min-height:1.4em}
 .dlg h3{margin:0 0 6px;font-size:24px}
 .dlg p{margin:0 0 14px;color:var(--soft)}
 .lnk{display:grid;gap:6px;margin:12px 0;padding:14px;border-radius:16px;background:var(--paper)}
@@ -1761,7 +1762,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
           <button class="btn" id="tScore" style="flex:1 1 100%">評分與評語</button>
           <button class="btn" id="tFollow" aria-pressed="true" style="font-size:13px">學生跟隨</button>
           <button class="btn" id="tLock" style="font-size:13px">鎖住畫筆</button>
-          <button class="btn" id="tLockC" style="font-size:13px">鎖住點選</button><button class="btn" id="tTimer" style="font-size:13px">計時 3 分</button>
+          <button class="btn" id="tLockC" style="font-size:13px">鎖住點選</button><button class="btn" id="tTimer" style="font-size:13px">計時</button>
           <button class="btn" id="tLink" style="font-size:13px">分享連結</button>
         </div></div>
       <div class="panel tool"><h4>聊天</h4><div class="chat" id="chat"></div><form class="chatf" id="chatF"><input id="chatI" placeholder="打字…" autocomplete="off"><button class="btn" style="padding:0 12px">送出</button></form></div>
@@ -1914,7 +1915,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 <script src="mapspr.js?v=243"></script>
 <script src="mapspr2.js?v=243"></script>
 <script src="mapspr3.js?v=243"></script>
-<script src="app.js?v=328"></script>
+<script src="app.js?v=329"></script>
 <script src="adultui.js?v=243"></script>
 <script>(function(){var tb=document.querySelector('nav');function f(){if(tb)document.documentElement.style.setProperty('--tbh',(tb.offsetHeight||64)+'px');document.documentElement.style.setProperty('--tbw',(tb.offsetWidth||128)+'px')}f();addEventListener('resize',f);setInterval(f,1500)})();</script>
 <script>(function(){/* 閱讀館：iPad、電腦固定一個畫面；手機往下滑 */var h=document.documentElement;function f(){var b=document.getElementById('rdBox'),on=!!(b&&innerWidth>760&&innerHeight>520&&b.classList.contains('lb-box')&&b.getClientRects().length);if(on!==h.classList.contains('lb-lock')){h.classList.toggle('lb-lock',on);if(on)window.scrollTo(0,0);dispatchEvent(new Event('resize'))}}setInterval(f,300);f();document.addEventListener('click',function(){setTimeout(f,0)});document.addEventListener('touchmove',function(e){if(!h.classList.contains('lb-lock'))return;var t=e.target;if(t===h||t===document.body||(t.closest&&t.closest('#tabRead,header,nav')&&!t.closest('#rdOv,#elfAsk'))){if(e.cancelable)e.preventDefault()}},{passive:false})})();</script>

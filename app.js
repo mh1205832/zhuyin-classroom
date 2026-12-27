@@ -684,10 +684,17 @@ function lockBadge() { let b = $('#lockBadge'); if (!b) { $('#wrap').insertAdjac
   b.style.display = (S.role === 'student' && (S.lockClick || S.lock)) ? 'block' : 'none'; }
 $('#tLockC').onclick = () => {
   if (S.role === 'solo') { popCard(aImg('🙌'), '在家練習時不用鎖，線上課時才會鎖住學生'); return; } S.lockClick = !S.lockClick; $('#tLockC').setAttribute('aria-pressed', S.lockClick); $('#tLockC').textContent = S.lockClick ? '解鎖點選' : '鎖住點選'; net({t: 'lockc', v: S.lockClick}); };
-$('#tTimer').onclick = () => { S.timerEnd = S.timerEnd ? 0 : Date.now() + 180000; net({t: 'timer', end: S.timerEnd, left: S.timerEnd ? S.timerEnd - Date.now() : 0}); tick(); };
+/* 計時：老師自己輸入幾分鐘；計時中再按一次就停 */
+function startTimer(ms) { S.timerEnd = ms ? Date.now() + ms : 0; net({t: 'timer', end: S.timerEnd, left: ms}); tick(); }
+$('#tTimer').onclick = () => { if (S.timerEnd) return startTimer(0); const last = LS.get('timerMin', 3);
+  dlg(`<h3>要計時幾分鐘？</h3><form id="tmF"><label class="tm-in"><input id="tmI" type="number" inputmode="decimal" min="0.5" max="120" step="any" value="${last}" aria-label="幾分鐘"><span>分鐘</span></label><div class="tm-q">${[1, 3, 5, 10, 15].map(m => `<button type="button" class="btn" data-m="${m}">${m} 分</button>`).join('')}</div><p id="tmE" role="alert"></p><div class="acts"><button type="button" class="btn" data-close>取消</button><button class="btn pri">開始計時</button></div></form>`);
+  const f = $('#tmF'), i = $('#tmI'); i.focus(); i.select(); f.noValidate = true;
+  f.querySelector('.tm-q').onclick = e => { const b = e.target.closest('[data-m]'); if (b) i.value = b.dataset.m; };
+  f.onsubmit = e => { e.preventDefault(); const m = parseFloat(i.value); if (!(m >= .5 && m <= 120)) { $('#tmE').textContent = '請輸入 0.5 到 120 分鐘'; i.focus(); return; } LS.set('timerMin', m); $('#dlg').classList.add('hide'); startTimer(Math.round(m * 60000)); }; };
 $('#tLink').onclick = () => linkDialog(S.name, S.lv, S.n, S.role === 'solo');
-function tick() { const el = $('#timer'); if (!S.timerEnd) { el.classList.add('hide'); return; } const left = Math.max(0, S.timerEnd - Date.now()); el.classList.remove('hide');
-  el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`; if (!left) { S.timerEnd = 0; SFX.ding(); popCard(aImg('⭐'), '時間到！'); setTimeout(() => el.classList.add('hide'), 2000); return; } setTimeout(tick, 500); }
+let tickT = 0;
+function tick() { clearTimeout(tickT); const el = $('#timer'), tb = $('#tTimer'); if (tb) tb.textContent = S.timerEnd ? '停止計時' : '計時'; if (!S.timerEnd) { el.classList.add('hide'); return; } const left = Math.max(0, S.timerEnd - Date.now()); el.classList.remove('hide');
+  el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`; if (!left) { S.timerEnd = 0; SFX.ding(); popCard(aImg('⭐'), lvOf(S.lv).adult ? "Time's up!" : '時間到！'); if (tb) tb.textContent = '計時'; tickT = setTimeout(() => el.classList.add('hide'), 2000); return; } tickT = setTimeout(tick, 500); }
 $('#rLessons').onclick = () => { if (S.role === 'student' && S.follow) { popCard(aImg('🙌'), '老師會幫你選課喔'); return; } lessonDrawer(S.lv === 'doc' ? (S.prevLv || 'k') : S.lv); };
 function lessonDrawer(lk) { const L = lvOf(lk);
   $('#drTitle').textContent = '選擇課程'; $('#drawer').classList.remove('hide');

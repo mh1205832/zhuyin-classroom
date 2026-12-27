@@ -87,3 +87,4 @@
 
 Updated 2026-12-27 v326.
 - v330 注音故事補齊 37 本：`tools/zy/stories.txt`（文字）→ `node tools/zy/build.js` → `books_zy.js`；`zystory.js` 排畫面並接進閱讀館和大班課文；讀音照教育部，個別用 `tools/zy/fix.txt` 改；封面 `python3 tools/zy/cover.py`。
+- v331 `mkdoc.js` 老師自己做一課：打詞語、句子，自動帶注音（教育部）、圖、英文，用 `Slides.build` 變成一整課；存在裝置的「我的教材」（IndexedDB），上課用 `docM` 傳給學生；可匯出／匯入 .json。計時改成自己輸入分鐘。

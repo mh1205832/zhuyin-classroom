@@ -47,7 +47,7 @@ function theme(lv) {
   const r = document.documentElement.style; r.setProperty('--lv', lv.color); r.setProperty('--lvd', `color-mix(in srgb, ${lv.color} 72%, #000)`);
 }
 const prog = (name, lv) => ((progress[name] || {})[lv] || {});
-function markDone(name, lv, n, stars) { progress[name] = progress[name] || {}; const p = progress[name][lv] = progress[name][lv] || {};
+function markDone(name, lv, n, stars) { if (lv === 'doc') return; progress[name] = progress[name] || {}; const p = progress[name][lv] = progress[name][lv] || {};
   p[n] = Math.max(p[n] || 0, stars); LS.set('progress', progress); try { setTimeout(sendProg, 300); } catch (e) {} }
 
 /* ================= 首頁 ================= */
@@ -200,7 +200,7 @@ async function takeSnap() { const btn = $('#rSnap'); if (btn.disabled) return; b
     const c = await html2canvas(st, {useCORS: true, backgroundColor: '#ffffff', scale: 1, width: 1280, height: 800, logging: false, imageTimeout: 4000, onclone: d => { const s2 = d.getElementById('stage'); s2.style.transform = 'none'; s2.style.left = '0'; s2.style.top = '0'; } });
     const out = document.createElement('canvas'); out.width = 1024; out.height = 640; const ox = out.getContext('2d'); ox.drawImage(c, 0, 0, 1024, 640); try { ox.drawImage($('#ink'), 0, 0, 1024, 640); } catch (e) {} // 畫的內容再疊一次，確保一定拍得到
     const L = (lvOf(S.lv).lessons || [])[S.n] || {}; const name = S.name || (profiles[cur] || {}).name || '';
-    const it = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, lv: S.lv, n: S.n, page: S.page, title: `第 ${S.n + 1} 課・${L.title || ''}`, date: new Date().toLocaleString('zh-TW', {hour12: false}), img: out.toDataURL('image/jpeg', .82)};
+    const it = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, lv: S.lv, n: S.n, page: S.page, title: S.lv === 'doc' ? (DOC ? DOC.name : '教材') : `第 ${S.n + 1} 課・${L.title || ''}`, date: new Date().toLocaleString('zh-TW', {hour12: false}), img: out.toDataURL('image/jpeg', .82)};
     await snapTx('readwrite', s3 => s3.put(it)); popCard(aImg('📸'), `存到 ${name} 的作品集了！`);
   } catch (e) { console.error('snap', e); popCard(aImg('🤔'), '拍照失敗，請再按一次'); } finally { btn.disabled = false; } }
 $('#rSnap') && ($('#rSnap').onclick = takeSnap);
@@ -215,7 +215,7 @@ function renderRecords() {
   const pf = profiles[cur]; const rs = records.filter(r => r.name === pf.name).slice().reverse();
   $('#recWho').textContent = pf.name; renderSnaps();
   $('#rec').innerHTML = rs.length ? rs.map(r => { const lv = lvOf(r.lv); const L = lv.lessons[r.n] || {};
-    return `<div class="rc">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : '<span></span>'}<div><b>${esc(lv.name)} 第 ${r.n + 1} 課・${esc(L.title || '')}</b><div class="m">${esc(r.date)}・⭐ ${r.stars || 0}${r.stk && r.stk.length ? '・貼紙 ' + r.stk.length : ''}</div>
+    return `<div class="rc">${L.icon ? `<img src="${IM(L.icon)}" alt="">` : '<span></span>'}<div><b>${r.lv === 'doc' ? esc(r.tt || '老師的教材') : `${esc(lv.name)} 第 ${r.n + 1} 課・${esc(L.title || '')}`}</b><div class="m">${esc(r.date)}・⭐ ${r.stars || 0}${r.stk && r.stk.length ? '・貼紙 ' + r.stk.length : ''}</div>
     <div class="sc">${Object.entries(r.sc || {}).map(([k, v]) => `<span>${esc(k)} ${'★'.repeat(v)}${'☆'.repeat(5 - v)}</span>`).join('')}</div>${r.test != null ? `<div class="m">小考 ${r.test} 分</div>` : ''}${r.hw ? `<div class="m">作業：${esc(r.hw)}</div>` : ''}${r.cm ? `<div class="cm">「${esc(r.cm)}」</div>` : ''}</div><span></span></div>`; }).join('')
     : `<div class="empty">還沒有紀錄。上完課請老師按「評分與評語」，紀錄就會出現在這裡。</div>`;
 }
@@ -476,6 +476,7 @@ $('#slide').addEventListener('click', e => { const b = e.target.closest('[data-a
   if (a[0] === 'endStory' && window.Reading) { openClassBook(a[1]); return; }
   if (a[0] === 'endVid' && window.Videos) { const f = [...(lvOf(S.lv).lessons[S.n].focus || '')].find(c => /[ㄅ-ㄩ]/.test(c)); if (f) Videos.play(f); return; }
   if (a[0] === 'nextLesson' && S.role === 'student' && S.follow) { popCard(aImg('🙌'), lvOf(S.lv).adult ? 'Your teacher will take you there' : '老師會帶你去下一課喔'); return; }
+  if (a[0] === 'nextLesson' && S.lv === 'doc') { const b = S.back || [S.prevLv || 'k', 0]; loadLesson(b[0], b[1]); return; }
   if (a[0] === 'nextLesson') { const L = lvOf(S.lv); if (S.n < 39) loadLesson(S.lv, S.n + 1); else { const li = C.indexOf(L); if (C[li + 1]) loadLesson(C[li + 1].key, 0); } return; }
   applyAct(S.page, a, true);
 });
@@ -508,13 +509,13 @@ function scoreDlg() {
   const adult = lvOf(S.lv).adult; const cats = adult ? ['Pronunciation', 'Listening', 'Reading', 'Writing'] : ['發音', '認讀', '書寫', '專心'];
   const quick = adult ? ['Great pronunciation!', 'Watch your tones', 'Excellent effort', 'Practice the new words 3×', 'Very fluent today'] : ['發音很清楚', '聲調要再練習', '寫字好工整', '注意筆順', '上課很專心', '回家每天唸三遍', '進步好多！'];
   const sc = {};
-  dlg(`<h3>${adult ? 'Feedback' : '評分與評語'}・${esc(S.name)}</h3><p>${esc(lvOf(S.lv).name)} 第 ${S.n + 1} 課「${esc(lvOf(S.lv).lessons[S.n].title)}」${S.test != null ? `・小考 ${S.test} 分` : ''}</p>${S.hw ? `<div class="lnk"><b>學生作業</b><div style="font-family:var(--kai);font-size:18px">${esc(S.hw)}</div></div>` : ''}
+  dlg(`<h3>${adult ? 'Feedback' : '評分與評語'}・${esc(S.name)}</h3><p>${esc(lvOf(S.lv).name)} ${S.lv === 'doc' ? `「${esc(DOC ? DOC.name : '教材')}」` : `第 ${S.n + 1} 課「${esc(lvOf(S.lv).lessons[S.n].title)}」`}${S.test != null ? `・小考 ${S.test} 分` : ''}</p>${S.hw ? `<div class="lnk"><b>學生作業</b><div style="font-family:var(--kai);font-size:18px">${esc(S.hw)}</div></div>` : ''}
   <div class="score">${cats.map(c => `<div class="row"><b>${c}</b><div class="rate" data-c="${c}">${[1, 2, 3, 4, 5].map(i => `<button data-v="${i}">★</button>`).join('')}</div></div>`).join('')}</div>
   <div class="field"><b>${adult ? 'Comment' : '老師的話'}</b><div class="qc">${quick.map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><textarea id="cm" rows="3" placeholder="${adult ? 'Write a note…' : '寫給學生的話…'}"></textarea></div>
   <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="saveScore">${adult ? 'Save & send' : '送出評分'}</button></div>`);
   $('#dlgBox').onclick = e => { const r = e.target.closest('.rate button'); if (r) { const c = r.parentNode.dataset.c; sc[c] = +r.dataset.v; [...r.parentNode.children].forEach((b, i) => b.classList.toggle('on', i < sc[c])); SFX.pop(); }
     const q = e.target.closest('[data-q]'); if (q) { const t = $('#cm'); t.value = (t.value ? t.value + '，' : '') + q.dataset.q; }
-    if (e.target.id === 'saveScore') { const miss = cats.filter(c => !sc[c]); if (miss.length) { popCard(aImg('⭐'), adult ? 'Tap the stars first' : `請先幫「${miss[0]}」選星星`); SFX.boing(); return; } const rec = {name: S.name, lv: S.lv, n: S.n, date: new Date().toLocaleDateString('zh-TW'), sc, cm: $('#cm').value.trim(), stars: S.stars, stk: S.stk.slice(), test: S.test, hw: S.hw};
+    if (e.target.id === 'saveScore') { const miss = cats.filter(c => !sc[c]); if (miss.length) { popCard(aImg('⭐'), adult ? 'Tap the stars first' : `請先幫「${miss[0]}」選星星`); SFX.boing(); return; } const rec = {name: S.name, lv: S.lv, n: S.n, ...(S.lv === 'doc' ? {tt: DOC ? DOC.name : ''} : {}), date: new Date().toLocaleDateString('zh-TW'), sc, cm: $('#cm').value.trim(), stars: S.stars, stk: S.stk.slice(), test: S.test, hw: S.hw};
       saveRecord(rec); net({t: 'score', rec}); closeDlg(); praise('好棒！', true); } };
 }
 function saveRecord(rec) { records.push(rec); LS.set('records', records); markDone(rec.name, rec.lv, rec.n, Math.max(1, Math.round(avg(rec.sc)))); if (S.pages[S.page] && S.pages[S.page].kind === 'end') fillEnd(); }
@@ -663,8 +664,8 @@ $('#rZy').onclick = () => { const on = !document.body.classList.toggle('nozy'); 
 $('#rSnd').setAttribute('aria-pressed', sndOn); $('#rSnd').onclick = () => { sndOn = !sndOn; LS.set('snd', sndOn); $('#rSnd').setAttribute('aria-pressed', sndOn); if (!sndOn && window.speechSynthesis) speechSynthesis.cancel(); };
 /* 列印練字單：本課的生字＋詞語＋抄寫句子，A4，可存成 PDF */
 function printSheet(lk, n) { const L = lvOf(lk || S.lv); n = n == null ? S.n : n; const pool = L.lessons.flatMap(x => x.w).filter(w => w.t.some(t => t[1])); window.ADULT = L.adult;
-  const wp = Sl.build(L, L.lessons[n], n, pool).find(p => p.kind === 'write'); window.Worksheet && Worksheet.open(L, L.lessons[n], n, wp ? wp.items : [{t: L.lessons[n].focus.replace(/\s/g, '')}]); }
-$('#rPrint').onclick = () => { if (S.lv === 'doc') { popCard(aImg('🖨️'), '自訂教材請直接列印原本的 PDF'); return; } printSheet(); };
+  const X = (!lk && mkOf()) || L.lessons[n], wp = Sl.build(L, X, n, pool).find(p => p.kind === 'write'); window.Worksheet && Worksheet.open(L, X, n, wp ? wp.items : [{t: X.focus.replace(/\s/g, '')}]); }
+$('#rPrint').onclick = () => { if (S.lv === 'doc' && !mkOf()) { popCard(aImg('🖨️'), '自訂教材請直接列印原本的 PDF'); return; } printSheet(); };
 /* 全螢幕：支援的瀏覽器用真正全螢幕；iPhone Safari 等不支援時改用「專注模式」（藏起上方列與側欄） */
 function setFocus(on) { document.body.classList.toggle('focus', on); let x = $('#focusX'); if (!x) { document.body.insertAdjacentHTML('beforeend', '<button id="focusX" class="hide">✕ 離開專注模式</button>'); x = $('#focusX'); x.onclick = () => setFocus(false); }
   x.classList.toggle('hide', !on); const bb = $('#bigBtn'); if (bb) { bb.setAttribute('aria-pressed', on); bb.querySelector('.bt').textContent = on ? '縮小' : '放大'; } setTimeout(sizeStage, 30); }
@@ -698,11 +699,12 @@ function tick() { clearTimeout(tickT); const el = $('#timer'), tb = $('#tTimer')
 $('#rLessons').onclick = () => { if (S.role === 'student' && S.follow) { popCard(aImg('🙌'), '老師會幫你選課喔'); return; } lessonDrawer(S.lv === 'doc' ? (S.prevLv || 'k') : S.lv); };
 function lessonDrawer(lk) { const L = lvOf(lk);
   $('#drTitle').textContent = '選擇課程'; $('#drawer').classList.remove('hide');
-  $('#drBody').innerHTML = (isT() ? `<button class="btn" id="drDoc" style="width:100%;margin-bottom:10px"><svg class="ico"><use href="#i-upload"/></svg> 上傳新教材（PDF／圖片）</button><div id="drLib"></div>` : '') + `<div class="field"><select id="drLv">${C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
+  $('#drBody').innerHTML = (isT() ? `<button class="btn" id="drDoc" style="width:100%;margin-bottom:10px"><svg class="ico"><use href="#i-upload"/></svg> 上傳新教材（PDF／圖片）</button><button class="btn" id="drMake" style="width:100%;margin-bottom:10px"><svg class="ico"><use href="#i-pencil"/></svg> 自己做一課（打詞語和句子）</button><div id="drLib"></div>` : '') + `<div class="field"><select id="drLv">${C.map(l => `<option value="${l.key}" ${l.key === lk ? 'selected' : ''}>${esc(l.name)}・${esc(l.sub)}</option>`).join('')}</select></div>
   <div class="lp">${L.lessons.map((x, i) => `<button data-n="${i}" class="${prog(S.name, lk)[i] ? 'lp-done' : ''}" aria-current="${lk === S.lv && i === S.n}"><span class="n">${i + 1}</span>${x.icon ? `<img src="${IM(x.icon)}" alt="">` : ''}<span><b>${esc(x.title)}</b><br><small style="color:var(--soft)">${esc(x.focus)}</small></span>${prog(S.name, lk)[i] ? `<span class="okc" title="上過了">✓</span>` : ''}</button>`).join('')}</div>`;
   $('#drLv').onchange = e => lessonDrawer(e.target.value);
+  if ($('#drMake')) $('#drMake').onclick = () => { $('#drawer').classList.add('hide'); MKDOC.edit(); };
   if ($('#drDoc')) $('#drDoc').onclick = () => { $('#drawer').classList.add('hide'); pickDoc(); };
-  if (isT()) libList().then(ds => { const el = $('#drLib'); if (!el || !ds.length) return; el.innerHTML = `<div class="dl-h"><svg class="ico"><use href="#i-book"/></svg> 我的教材</div>` + ds.map(d => `<button class="dl-it" data-doc="${d.id}"><img src="${d.thumb}" alt=""><span><b>${esc(d.name)}</b><br><small>${d.n} 頁</small></span></button>`).join('');
+  if (isT()) libList().then(ds => { const el = $('#drLib'); if (!el || !ds.length) return; el.innerHTML = `<div class="dl-h"><svg class="ico"><use href="#i-book"/></svg> 我的教材</div>` + ds.map(d => `<button class="dl-it" data-doc="${d.id}"><img src="${d.thumb}" alt=""><span><b>${esc(d.name)}</b><br><small>${d.mk ? `老師做的課・${d.n} 個詞` : `${d.n} 頁`}</small></span></button>`).join('');
     el.onclick = e => { const b = e.target.closest('[data-doc]'); if (!b) return; $('#drawer').classList.add('hide'); openLibDoc(b.dataset.doc); }; });
   $('#drBody').querySelector('.lp').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('#drawer').classList.add('hide'); loadLesson(lk, +b.dataset.n); };
 }
@@ -769,12 +771,13 @@ function onMsg(m, c) { if (!m || typeof m !== 'object') return; if (window.CP &&
     case 'lv': { const it = live[m.id]; if (it && Array.isArray(m.a)) { it.p.push(...m.a); if (it.page === IP()) drawInk(); } break; }
     case 'pf': if (S.role === 'teacher' && m.name === S.name) { if (m.hero) LS.set('rd_name_' + m.name, m.hero); if (m.elf) LS.set('elfname', m.elf); } break;
     case 'state': if (window.CP) CP.closeAll(false); if (!okLesson(m.lv, m.n)) { setConn('課程版本不同，請雙方重新整理', false); break; } S.follow = m.follow; S.lock = m.lock; S.lockClick = m.lockClick; setTimeout(lockBadge, 0); if (m.lv !== S.lv || m.n !== S.n) loadLesson(m.lv, m.n, false); if (window.CP && CP.xApply) { CP.xApply(m.xp); CP.xOpen(!!m.openAdd); } S.ps = m.ps || {}; S.ink = m.ink || {}; S.stars = m.stars || 0; S.stk = m.stk || [];
-      $('#starN').textContent = S.stars; S.page = Math.max(0, Math.min((S.pages || [1]).length - 1, +m.page || 0)); document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerLeft != null ? (m.timerLeft > 0 ? Date.now() + m.timerLeft : 0) : m.timerEnd; tick(); if (m.lv !== 'doc') $('#rZy').setAttribute('aria-pressed', !m.nozy); break;
+      $('#starN').textContent = S.stars; S.want = m.lv === 'doc' && !DOC ? +m.page || 0 : 0; S.page = Math.max(0, Math.min((S.pages || [1]).length - 1, +m.page || 0)); document.body.classList.toggle('nozy', !!m.nozy); renderPage(); S.timerEnd = m.timerLeft != null ? (m.timerLeft > 0 ? Date.now() + m.timerLeft : 0) : m.timerEnd; tick(); if (m.lv !== 'doc') $('#rZy').setAttribute('aria-pressed', !m.nozy); break;
     case 'go': if (okLesson(m.lv, m.n)) loadLesson(m.lv, m.n, false, Math.max(0, +m.page || 0)); break;
     case 'zyrec': if (m.d && S.role !== 'teacher') recSave(m.d); break; // 麻糬也收老師的示範錄音當預設
     case 'docH': docIn[m.id] = {name: m.name, n: m.n, pages: [], got: 0}; break;
+    case 'docM': if (m.mk && m.mk.L && (!DOC || DOC.id !== m.id || DOC.v !== m.mk.v)) { DOC = {id: m.id, name: m.name, mk: m.mk, v: m.mk.v}; if (S.lv === 'doc') { const ps = S.ps, ink = S.ink; loadDocPages(S.n, false, S.want || S.page); S.want = 0; if (Object.keys(ps).length) { S.ps = ps; S.ink = ink; renderPage(); } } } break;
     case 'docP': { const d = docIn[m.id]; if (!d) break; if (!d.pages[m.i]) d.got++; d.pages[m.i] = m.d; if (S.lv === 'doc' && !DOC) { const w = $('.docpg.wait b'); if (w) w.textContent = `老師正在傳教材… ${d.got} / ${d.n}`; }
-      if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') loadDocPages(S.n, false, S.page); } break; }
+      if (d.got === d.n) { DOC = {id: m.id, name: d.name, pages: d.pages}; delete docIn[m.id]; if (S.lv === 'doc') { const ink = S.want ? S.ink : null; loadDocPages(S.n, false, S.want || S.page); S.want = 0; if (ink) { S.ink = ink; drawInk(); } } } break; }
     case 'pg': if (S.follow || S.role === 'teacher') go(m.page, false); break;
     case 'book': if (window.Reading && !(window.__clsBook === m.id && document.querySelector('#rdOv.on'))) { window.__clsBook = m.id; window.__rdPendingActs = []; window.__rdPend = null; if (window.CP) CP.closeAll(false); window.__clsBook = m.id; window.__rdRemote = 1; window.__rdHost = document.getElementById('stage'); window.__rdClass = 1; try { Reading.openBook(m.id); } catch (e) {} window.__rdRemote = 0; if (window.CP) { S.ink.bk = []; CP.sync(); } } break;
     case 'bpg': { const o = document.getElementById('rdOv'); if (o && o._go) { window.__rdApply = 1; try { o._go(m.p); } catch (e) {} finally { window.__rdApply = 0; } } else window.__rdPend = m.p; break; }
@@ -1003,15 +1006,16 @@ if (ZY_RESUME && ZY_RESUME.o && ROLE) setTimeout(() => { try { const o = {...ZY_
   (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place)); place(); })();
 /* ---- 老師自己的教材：上傳 PDF 或圖片，當成投影片上課（學生端同步） ---- */
 let DOC = null; const docIn = {};
-function docPagesOf(d) { return d.pages.map((src, i) => ({kind: 'doc', title: `第 ${i + 1} 頁`, tool: 'pen', render: () => `<div class="docpg"><img src="${src}" alt="第 ${i + 1} 頁"></div>`})); }
+const mkOf = () => S.lv === 'doc' && DOC && DOC.mk ? DOC.mk.L : null; // 老師自己做的課
+function docPagesOf(d) { if (d.mk) { const L = C.find(l => l.key === d.mk.lv) || C[0]; Object.assign(window.XIMG, d.mk.img || {}); window.ANN = L.adult ? 'py' : 'zy'; window.ADULT = !!L.adult; return Sl.build(L, d.mk.L, 900, L.lessons.flatMap(x => x.w).filter(w => w.t.some(t => t[1]))); } return d.pages.map((src, i) => ({kind: 'doc', title: `第 ${i + 1} 頁`, tool: 'pen', render: () => `<div class="docpg"><img src="${src}" alt="第 ${i + 1} 頁"></div>`})); }
 function loadDocPages(n, send, page) { closeClassBook();
-  if (S.lv !== 'doc') { S.prevLv = S.lv; S.prevN = S.n; } S.lv = 'doc'; S.n = n || 0;
+  if (S.lv !== 'doc') { S.prevLv = S.lv; S.prevN = S.n; S.back = [S.lv, S.n]; } S.lv = 'doc'; S.n = n || 0; if (DOC && DOC.mk) { S.prevLv = DOC.mk.lv; theme(lvOf('doc')); $('#rZy').textContent = lvOf('doc').adult ? 'Pīn' : 'ㄅ'; }
   S.pages = DOC ? docPagesOf(DOC) : [{kind: 'doc', title: '教材', tool: 'hand', render: () => `<div class="docpg wait"><b>老師正在傳教材…</b></div>`}];
   S.ps = {}; S.ink = {}; S.test = null; S.page = Math.min(page || 0, S.pages.length - 1);
-  $('#rTitle').textContent = DOC ? DOC.name : '老師的教材'; $('#rSub').textContent = DOC ? `自訂教材・${DOC.pages.length} 頁` : '自訂教材';
+  $('#rTitle').textContent = DOC ? DOC.name : '老師的教材'; $('#rSub').textContent = DOC ? DOC.mk ? (lvOf('doc').adult ? 'Made by your teacher' : '老師做的課') : `自訂教材・${DOC.pages.length} 頁` : '自訂教材';
   if (window.CP && CP.xLoad) CP.xLoad(page); renderPage(); if (send) { net({t: 'go', lv: 'doc', n: S.n, page: S.page}); if (window.CP && CP.xSend) CP.xSend(); }
 }
-function sendDoc(list) { if (!DOC) return; (list || conns).forEach(c => { try { c.send({t: 'docH', id: DOC.id, name: DOC.name, n: DOC.pages.length}); DOC.pages.forEach((d, i) => c.send({t: 'docP', id: DOC.id, i, d})); } catch (e) {} }); }
+function sendDoc(list) { if (!DOC) return; (list || conns).forEach(c => { try { if (DOC.mk) { c.send({t: 'docM', id: DOC.id, name: DOC.name, mk: DOC.mk}); return; } c.send({t: 'docH', id: DOC.id, name: DOC.name, n: DOC.pages.length}); DOC.pages.forEach((d, i) => c.send({t: 'docP', id: DOC.id, i, d})); } catch (e) {} }); }
 function loadPdfJs() { return window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); }; sc.onerror = no; document.head.appendChild(sc); }); }
 function pageToURL(draw, w, h) { const sc = Math.min(1400 / w, 900 / h, 2.2); const cv = document.createElement('canvas'); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); return Promise.resolve(draw(cx, sc, cv)).then(() => cv.toDataURL('image/jpeg', .74)); }
@@ -1019,8 +1023,9 @@ async function pdfToURLs(f, note) { const lib = await loadPdfJs(); const pdf = a
   for (let i = 1; i <= N; i++) { const p = await pdf.getPage(i); const v0 = p.getViewport({scale: 1}); outp.push(await pageToURL((cx, sc) => p.render({canvasContext: cx, viewport: p.getViewport({scale: sc})}).promise, v0.width, v0.height)); note(`${i} / ${N}`); }
   return outp; }
 async function imgToURL(f) { const u = URL.createObjectURL(f); const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; }); const r = await pageToURL((cx, sc, cv) => cx.drawImage(im, 0, 0, cv.width, cv.height), im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); return r; }
-function pickDoc(opts) { if (!opts && !isT()) return; const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.pdf,application/pdf,image/*,.ppt,.pptx,.key';
+function pickDoc(opts) { if (!opts && !isT()) return; const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.pdf,application/pdf,image/*,.json,application/json,.ppt,.pptx,.key';
   inp.onchange = async () => { const fs = [...inp.files]; if (!fs.length) return;
+    if (/\.json$/i.test(fs[0].name)) return MKDOC.load(fs[0]);
     if (fs.some(f => /\.(pptx?|key)$/i.test(f.name))) { dlg(`<h3>PPT 要先轉成 PDF</h3><p>瀏覽器沒辦法直接打開 PowerPoint／Keynote 檔。請先存成 PDF 再上傳：</p><ul style="text-align:left;line-height:1.9"><li>PowerPoint：檔案 → 另存新檔 → 檔案格式選「PDF」</li><li>Keynote：檔案 → 輸出至 → PDF</li><li>Google 簡報：檔案 → 下載 → PDF 文件</li><li>iPad：打開簡報 → 分享 → 列印 → 兩指放大預覽 → 分享 → 存成 PDF</li></ul><button class="btn" onclick="document.getElementById('dlg').classList.add('hide')">知道了</button>`); return; }
     const tip = document.createElement('div'); tip.className = 'doc-load'; tip.textContent = '讀取教材中…'; document.body.appendChild(tip);
     try { const pages = []; for (const f of fs) { if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) pages.push(...await pdfToURLs(f, t => { tip.textContent = `讀取教材中… ${t}`; })); else if (/^image\//.test(f.type)) pages.push(await imgToURL(f)); }
@@ -1032,6 +1037,7 @@ function pickDoc(opts) { if (!opts && !isT()) return; const inp = document.creat
     tip.remove(); };
   inp.click(); }
 $('#rDoc') && ($('#rDoc').onclick = pickDoc);
+window.MKAPI = {C, esc, libSave, renderLib, popCard, aImg, speak: t => speak(t), lv: () => S.lv === 'doc' ? S.prevLv || 'k' : S.lv, inClass: () => !$('#room').classList.contains('hide'), open: id => openLibDoc(id, $('#room').classList.contains('hide')), lvs: () => C.map(l => [l.key, l.name, !!l.adult])};
 window.GAPI = {stopSpeech: () => { clearTimeout(spkT); try { speechSynthesis.cancel(); } catch (e) {} try { document.querySelectorAll('audio').forEach(a => a.pause()); } catch (e) {} }, SFX, speak: t => speak(t), burst: n => burst(n), sImg, who: () => { const pf = profiles[cur] || {name: '', lv: 'k'}; const lv = lvOf(pf.lv || 'k'); const pr = prog(pf.name, lv.key); const nx = lv.lessons.findIndex((_, i) => !pr[i]); const done = Object.keys(pr).map(Number); return {name: pf.name, lv: lv.key, next: nx < 0 ? null : lv.lessons[nx], doneFocus: done.map(n => lv.lessons[n] && lv.lessons[n].focus)}; }};
 /* ---- 真人錄音：家長／老師錄 37 個注音，之後都播真人的聲音（上課時傳給學生） ---- */
 function recLoad() { try { return JSON.parse(localStorage.getItem('zyxt_rec') || '{}'); } catch (e) { return {}; } }
@@ -1077,19 +1083,19 @@ $('#eviePracticeBtn') && ($('#eviePracticeBtn').onclick = () => {
 /* ---------- 我的教材庫：上傳過的 PDF／圖片存在這台裝置（IndexedDB），之後上課直接打開 ---------- */
 function libDB() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no idb')); const r = indexedDB.open('zyxt_lib', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs', {keyPath: 'id'}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
 function libTx(mode, fn) { return libDB().then(db => new Promise((ok, no) => { const tx = db.transaction('docs', mode); const st = tx.objectStore('docs'); const out = fn(st); tx.oncomplete = () => ok(out && out.result !== undefined ? out.result : true); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error); })); }
-function libSave(d) { return libTx('readwrite', st => st.put({id: d.id, name: d.name, pages: d.pages, n: d.pages.length, thumb: d.pages[0], date: Date.now()})).then(() => true).catch(() => false); }
+function libSave(d) { return libTx('readwrite', st => st.put(d.mk ? {id: d.id, name: d.name, mk: d.mk, n: d.mk.L.w.length, thumb: d.thumb || '', date: Date.now()} : {id: d.id, name: d.name, pages: d.pages, n: d.pages.length, thumb: d.pages[0], date: Date.now()})).then(() => true).catch(() => false); }
 function libAll() { return libTx('readonly', st => st.getAll()).catch(() => []); }
 function libList() { return libAll().then(a => (a || []).sort((x, y) => y.date - x.date)); }
 function libGet(id) { return libTx('readonly', st => st.get(id)).catch(() => null); }
 function libDel(id) { return libTx('readwrite', st => st.delete(id)).catch(() => false); }
-function openLibDoc(id, solo) { libGet(id).then(d => { if (!d || !d.pages) return popCard(aImg('😵'), '找不到這份教材'); if (solo) enterRoom({role: 'solo', lv: homeLv, n: 0}); DOC = {id: d.id, name: d.name, pages: d.pages}; loadDocPages(0, true, 0); sendDoc(); }); }
+function openLibDoc(id, solo) { libGet(id).then(d => { if (!d || !(d.pages || d.mk)) return popCard(aImg('😵'), '找不到這份教材'); if (solo) enterRoom({role: 'solo', lv: homeLv, n: 0}); DOC = {id: d.id, name: d.name, pages: d.pages, mk: d.mk}; if (d.mk) sendDoc(); loadDocPages(0, true, 0); if (!d.mk) sendDoc(); }); }
 function renderLib() { const box = $('#libBox'); if (!box) return;
-  libList().then(ds => { box.innerHTML = `<button class="libcard add" id="libAdd"><span class="plus">＋</span><b>上傳教材</b><small>PDF・圖片（PPT 請先存成 PDF）</small></button>` +
-    ds.map(d => `<div class="libcard" data-id="${d.id}"><img src="${d.thumb}" alt=""><b>${esc(d.name)}</b><small>${d.n} 頁・${new Date(d.date).toLocaleDateString('zh-TW')}</small><div class="lb"><button class="btn" data-open="${d.id}">打開</button><button class="btn ghost" data-del="${d.id}" title="刪除" aria-label="刪除"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>`).join('');
-    $('#libAdd').onclick = () => pickDoc({saveOnly: true});
+  libList().then(ds => { box.innerHTML = `<button class="libcard add" id="libAdd"><span class="plus">＋</span><b>上傳教材</b><small>PDF・圖片（PPT 請先存成 PDF）</small></button><button class="libcard add" id="libMake"><span class="plus">＋</span><b>自己做一課</b><small>打詞語和句子，自動變成圖卡、遊戲、寫字、小考</small></button>` +
+    ds.map(d => `<div class="libcard" data-id="${d.id}"><img src="${d.thumb}" alt=""><b>${esc(d.name)}</b><small>${d.mk ? `${d.n} 個詞` : `${d.n} 頁`}・${new Date(d.date).toLocaleDateString('zh-TW')}</small><div class="lb"><button class="btn" data-open="${d.id}">打開</button>${d.mk ? `<button class="btn" data-edit="${d.id}">修改</button>` : ''}<button class="btn ghost" data-del="${d.id}" title="刪除" aria-label="刪除"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>`).join('');
+    $('#libAdd').onclick = () => pickDoc({saveOnly: true}); $('#libMake').onclick = () => MKDOC.edit();
     box.onclick = e => { const o = e.target.closest('[data-open]'), dl = e.target.closest('[data-del]');
-      if (o) openLibDoc(o.dataset.open, true);
-      if (dl) { const d = ds.find(x => x.id === dl.dataset.del); dlg(`<h3>刪除「${esc(d ? d.name : '')}」？</h3><p>刪除後就要重新上傳。</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" id="libNo">取消</button><button class="btn" id="libYes" style="background:#E5484D">刪除</button></div>`);
+      if (o) openLibDoc(o.dataset.open, true); const ed = e.target.closest('[data-edit]'); if (ed) MKDOC.edit(ds.find(x => x.id === ed.dataset.edit));
+      if (dl) { const d = ds.find(x => x.id === dl.dataset.del); dlg(`<h3>刪除「${esc(d ? d.name : '')}」？</h3><p>刪除後就找不回來了。</p><div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" id="libNo">取消</button><button class="btn" id="libYes" style="background:#E5484D">刪除</button></div>`);
         $('#libNo').onclick = () => $('#dlg').classList.add('hide'); $('#libYes').onclick = () => { $('#dlg').classList.add('hide'); libDel(dl.dataset.del).then(renderLib); }; } }; }); }
 renderLib();
 /* ---------- 清除學習紀錄 ---------- */

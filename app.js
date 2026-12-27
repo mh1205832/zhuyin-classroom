@@ -51,6 +51,7 @@ function markDone(name, lv, n, stars) { progress[name] = progress[name] || {}; c
   p[n] = Math.max(p[n] || 0, stars); LS.set('progress', progress); try { setTimeout(sendProg, 300); } catch (e) {} }
 
 /* ================= 首頁 ================= */
+window.__rh = () => renderHome();
 function renderHome() {
   const pf = profiles[cur]; const lv = lvOf(homeLv); theme(lv);
   const pr = prog(pf.name, lv.key); const next = lv.lessons.findIndex((_, i) => !pr[i]); const ni = next < 0 ? 0 : next; const L = lv.lessons[ni];
@@ -206,7 +207,7 @@ $('#rSnap') && ($('#rSnap').onclick = takeSnap);
 async function renderSnaps() { const box = $('#snapBox'); if (!box) return; const name = (profiles[cur] || {}).name;
   let all = []; try { all = (await snapTx('readonly', s3 => s3.getAll())) || []; } catch (e) {}
   const mine = all.filter(x => x.name === name).sort((a, b) => b.id.localeCompare(a.id));
-  box.innerHTML = mine.length ? mine.map(x => `<button class="snapc" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy"><b>${esc(x.title)}</b><small>${esc(x.date)}</small></button>`).join('') : '<div class="empty">還沒有作品。上課時按上方的 📷 相機按鈕，就會把那一頁存到這裡。</div>';
+  box.innerHTML = mine.length ? mine.map(x => `<button class="snapc" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy"><b>${esc(x.title)}</b><small>${esc(x.date)}</small></button>`).join('') : '<div class="empty">還沒有作品。上課時按上方的相機按鈕，就會把那一頁存到這裡。</div>';
   box.onclick = e => { const b = e.target.closest('.snapc'); if (!b) return; const x = mine.find(y => y.id === b.dataset.id); if (!x) return;
     dlg(`<h3>${esc(x.title)}</h3><p style="color:var(--soft)">${esc(x.date)}</p><img src="${x.img}" style="width:100%;border-radius:14px;margin:8px 0;border:1px solid var(--line)" alt=""><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn pri" href="${x.img}" download="${esc(x.name)}-${esc(x.title).replace(/[\\/:*?"<>|・ ]+/g, '-')}.jpg">⬇︎ 下載</a><button class="btn" id="snapDel">刪除</button><button class="btn ghost" data-close>關閉</button></div>`);
     $('#snapDel').onclick = async () => { if (!confirm('確定刪除這張作品？')) return; await snapTx('readwrite', s3 => s3.delete(x.id)); closeDlg(); renderSnaps(); }; }; }
@@ -1114,7 +1115,7 @@ $('#rGoLive') && ($('#rGoLive').onclick = () => { const p = profiles[cur] || {};
 function mediaDlg(first) { const ad = lvOf(S.lv).adult; const on = MED.mic || MED.cam;
   const title = first ? (S.role === 'teacher' ? '學生進來了！' : (ad ? 'Teacher is here!' : '老師來了！')) : (ad ? 'Camera & mic' : '鏡頭和麥克風');
   dlg(`<h3>${title}</h3><p>${ad ? 'Turn on your mic and camera so you can talk.' : '打開麥克風和鏡頭，就可以跟' + (S.role === 'teacher' ? '學生' : '老師') + '說話囉'}</p><div style="display:flex;flex-direction:column;gap:10px;align-items:center">
-    <button class="btn pri" id="medOn" style="font-size:22px;padding:14px 26px">🎤📷 ${ad ? 'Mic + camera' : '打開麥克風和鏡頭'}</button><button class="btn" id="medMic">🎤 ${ad ? 'Mic only' : '只開麥克風'}</button>${on ? `<button class="btn" id="medOff">🔇 ${ad ? 'Turn off' : '全部關掉'}</button>` : ''}<button class="btn ghost" data-close>${ad ? 'Not now' : '先不要'}</button></div>`);
+    <button class="btn pri" id="medOn" style="font-size:22px;padding:14px 26px">${ad ? 'Mic + camera' : '打開麥克風和鏡頭'}</button><button class="btn" id="medMic">🎤 ${ad ? 'Mic only' : '只開麥克風'}</button>${on ? `<button class="btn" id="medOff">🔇 ${ad ? 'Turn off' : '全部關掉'}</button>` : ''}<button class="btn ghost" data-close>${ad ? 'Not now' : '先不要'}</button></div>`);
   $('#medOn').onclick = () => { closeDlg(); setMedia(true, true); }; $('#medMic').onclick = () => { closeDlg(); setMedia(true, false); }; if ($('#medOff')) $('#medOff').onclick = () => { closeDlg(); setMedia(false, false); }; }
 $('#vLocal').addEventListener('click', () => { if (S.role !== 'solo') mediaDlg(false); });
 if ($('#rCam')) $('#rCam').onclick = () => { if (S.role !== 'solo') mediaDlg(false); };
@@ -1453,7 +1454,7 @@ window.__rdClose = () => { window.__clsBook = null; setTimeout(() => window.CP &
 })();
 }
 
-;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { if ($('#grid') && $('#grid').classList.contains('is-map') || n) renderHome(); } catch (e) {} } }, 250); }); })();
+;(function () { let w = isWide(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const n = isWide(); if (n !== w) { w = n; try { const q = document.querySelector('#grid'); if (q && q.getClientRects().length && (q.classList.contains('is-map') || n)) window.__rh(); } catch (e) {} } }, 250); }); })();
 
 ;(function () { const b = document.querySelector('.brand'); if (!b) return; b.style.cursor = 'pointer'; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.setAttribute('aria-label', 'Home'); const go = () => { const n = document.querySelector('.nav button[data-tab="course"]'); if (n) n.click(); try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (e) { window.scrollTo(0, 0); } }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; })();
 

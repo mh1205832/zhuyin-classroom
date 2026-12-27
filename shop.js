@@ -47,7 +47,7 @@
       lock = true; T().sfx('star'); root.querySelector('.bb-c').classList.add('ok'); T().say('謝謝，好好喝'); r++; T().later(() => r >= N ? T().finish(miss, N) : next(), 2200); }); }
 
   /* ================= 包水餃 ================= */
-  const FIL = [['高麗菜', 'ㄍㄠ ㄌㄧˊ ㄘㄞˋ', '1f96c', '#A9D67C'], ['韭菜', 'ㄐㄧㄡˇ ㄘㄞˋ', '', '#3F9A46'], ['豬肉', 'ㄓㄨ ㄖㄡˋ', '1f969', '#E98F8A'], ['蝦仁', 'ㄒㄧㄚ ㄖㄣˊ', '1f990', '#FFAF85'], ['玉米', 'ㄩˋ ㄇㄧˇ', '1f33d', '#FFD640']];
+  const FIL = [['高麗菜', 'ㄍㄠ ㄌㄧˊ ㄘㄞˋ', '1f96c', '#A9D67C'], ['韭菜', 'ㄐㄧㄡˇ ㄘㄞˋ', '', '#3F9A46'], ['豬肉', 'ㄓㄨ ㄖㄡˋ', '1f969', '#E98F8A'], ['蝦仁', 'ㄒㄧㄚ ㄖㄣˊ', '1f990', '#FFAF85'], ['玉米', 'ㄩˋ ㄇㄧ˙', '1f33d', '#FFD640']];
   function dump(K, stg, L) { const T = K.T, N = [3, 4, 5][L - 1], nf = [1, 2, 3][L - 1]; let k = 0, st = 'roll', v = 0, want = [], put = [], pin = 0, ang = 0, miss = 0, pots = [], tick = 0, flour = [], boil = 0, up = 0, done = false, tw = 0, dir = 0; const made = []; const o = mount(K, stg, 'cm-du', '<button class="cm-w" data-s></button>', '<p class="cm-tip"></p><div class="cm-tools du-f"></div>'); const tip = s => { o.bot.querySelector('p').textContent = s; }; let last = '';
     const head = (z, y, s) => { o.top.querySelector('.cm-w').innerHTML = word(K, z, y) + '<u>🔊</u>'; last = s || z; T().say(last); }, box = o.bot.querySelector('.du-f');
     const fillBtns = on => { box.innerHTML = on ? FIL.map((f, i) => `<button data-f="${i}">${f[2] ? `<img src="${pic(K, f[2]).src}" alt="">` : '<i class="jc"></i>'}${word(K, f[0], f[1])}</button>`).join('') : ''; };

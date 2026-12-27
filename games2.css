@@ -307,3 +307,6 @@ body:has(#labOv) .nav{display:none!important}
 
 .x-tabs button b{white-space:nowrap}@media (max-width:560px){#gzBox .x-tabs button b{letter-spacing:-.3px}}.cr-tel{width:min(58vw,230px);height:48px;border:2px solid #C9D3E6;border-radius:14px;font:700 22px/1 system-ui;text-align:center;letter-spacing:1px;background:#fff;color:#22263A}
 .cm.cm-lab .bd-m button{max-width:100%;height:auto;flex-wrap:wrap;white-space:normal}
+@media(min-width:561px) and (max-width:1399px){#gzBox .x-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}#gzBox .x-tabs button{min-height:54px;min-width:0;padding:2px}#gzBox .x-tabs button b{font-size:17px}}@media(min-width:561px) and (max-height:500px){#gzBox .x-tabs button{min-height:44px}#gzBox .x-tabs button b{font-size:15px}}
+.cm .sr-wy{gap:6px}.cm .sr-wy button{font-size:15px;min-height:42px;padding:4px 12px}.sr-wy[hidden],.sr-wy [hidden]{display:none!important}.dl-m{flex:none;gap:8px}.cm .dl-m button{min-height:40px;padding:3px 14px;font-size:15px}.low .dl-h>.cm-tip{display:none}.low .cm .dl-m button,.low .dl-h .dl-m button{min-height:32px;font-size:13px;padding:1px 10px}
+.low .cm-sr .cm-bot{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:6px}.low .cm-sr .sr-h{flex:1 1 100%;min-height:0;font-size:14px}.low .cm-sr .sr-ok{min-height:44px;min-width:130px;font-size:18px}

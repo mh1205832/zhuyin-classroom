@@ -68,3 +68,13 @@
 畫好了=Finished
 月亮出來笑瞇瞇=The smiling moon is out
 連線的元件沒有載入，請檢查網路，重新整理一次=The link tool did not load. Check your internet and refresh
+刮玻璃珠=Glass Scraper
+刮成一堆，找出藏起來的圖=Scrape them up and find the hidden picture
+按住刮刀，往上推=Hold the scraper and push up
+再刮一次，把霧刮乾淨=Scrape again to clear the fog
+點「下一個」，再刮一次=Tap Next to play again
+寶石=Gems
+圓珠=Marbles
+小珠子=Tiny beads
+玻璃棒=Glass sticks
+方塊=Tiles

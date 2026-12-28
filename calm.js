@@ -24,6 +24,7 @@
         /* 切玻璃：細細的脆裂聲，加上清亮的泛音 */ else if (k === 'glass') { const f = R(2300, 4300); for (let i = 0; i < 4; i++) { const z = t + R(0, .07); os(R(2600, 5600), 0, z, .001, R(.012, .035) * g, R(.02, .06)); ns('bandpass', R(2400, 3500), 2600, 6, z, .001, R(.2, .5) * g, .014); } if (Math.random() < .4) os(f, 0, t, .002, .012 * g, .5); }
         else if (k === 'glassoff') { const b = PEN[(n || 0) % 8]; [1, 2.01, 2.76, 5.4].forEach((m, i) => os(b * m, 0, t + i * .006, .003, [.1, .05, .035, .012][i] * g, [1.5, 1.1, .8, .5][i])); ns('bandpass', 3000, 2400, 3, t, .001, .5 * g, .03); }
         else if (k === 'clink') [1, 2.76, 5.4].forEach((m, i) => os(PEN[((n || 0) + 3) % 8] * m, 0, t, .002, [.075, .03, .01][i] * g, [.9, .6, .35][i]));
+        /* 刮玻璃珠的聲音在 bead.js */ else if (window.BEADSND && BEADSND[k]) BEADSND[k](a, t, pan, g, n || 0, V);
         else if (k === 'shatter') { for (let i = 0; i < 16; i++) { const z = t + Math.pow(Math.random(), 1.6) * .5, f = PEN[Math.random() * 8 | 0] * (Math.random() < .5 ? 2 : 4); os(f, 0, z, .001, R(.015, .05) * g, R(.12, .6)); } ns('highpass', 2200, 2000, .5, t, .002, .4 * g, .12); }
         /* 切肥皂：乾乾脆脆，喀滋喀滋 */ else if (k === 'soap') { const m = R(.85, 1.2); ns('bandpass', 1250 * m, 700 * m, 3.2, t, .002, .8 * g, .03); os(330 * m, 190 * m, t, .002, .1 * g, .04, 'triangle'); ns('bandpass', 2300 * m, 1500, 3, t + R(.02, .045), .002, .42 * g, .02); }
         else if (k === 'snap') { ns('bandpass', 900, 500, 2, t, .002, .9 * g, .06); os(240, 120, t, .003, .26 * g, .09, 'triangle'); }

@@ -321,3 +321,4 @@ body:has(#labOv) .nav{display:none!important}
 .sr-mic .sr-lv,.cm .sr-mic .sr-b{margin-left:auto;margin-right:auto}.sr-mic svg{display:block;margin:0 auto}
 
 .cm-bd .cm-chips i{width:26px;height:26px;background:center/contain no-repeat}.cm-bd .cm-chips i.gs-bar{width:44px}.cm-bd .cm-chips i.gs-tiny{background-size:9px;background-repeat:repeat;border-radius:5px;width:27px;height:27px}.cm-bd .cm-cv{position:relative}.gsc-w{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#fff;color:#22263A;border-radius:18px;padding:8px 22px;font-size:34px;font-weight:900;box-shadow:0 4px 14px #0004;pointer-events:none;animation:bdw .5s cubic-bezier(.3,1.6,.5,1)}@keyframes bdw{from{transform:translateX(-50%) scale(.4);opacity:0}}
+.bd-sn{align-items:center}.bd-sn>span{font-weight:800;font-size:15px;opacity:.75}

@@ -2,7 +2,7 @@
 (function () {
   /* ---------- 聲音（跟著網站的音效音量） ---------- */
   let ac = null, nb = null; const vol = () => { try { const v = +JSON.parse(localStorage.getItem('zyxt_sfxVol')); return v >= 5 && v <= 100 ? v / 100 : .8; } catch (e) { return .8; } };
-  const A = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ac; };
+  const A = () => { if (ac && ac.state === 'closed') ac = null; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ac; };
   const env = (g, t, a, p, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p * vol(), t + a); g.gain.exponentialRampToValueAtTime(.0005, t + a + d); };
   /* 共用出口：柔一點、加一點點房間的回音 */
   let bus = null; const out = () => { const a = A(); if (bus && bus.a === a) return bus.i; const i = a.createGain(), lp = a.createBiquadFilter(), cv = a.createConvolver(), w = a.createGain(), n = a.sampleRate * 1.7 | 0, b = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let k = 0; k < n; k++) { const t = k / n; y += ((Math.random() * 2 - 1) - y) * (.5 - .38 * t); d[k] = y * Math.pow(1 - t, 3.2); } } cv.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 7500; w.gain.value = .34; const cp = a.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.knee.value = 12; cp.attack.value = .004; cp.release.value = .16; i.connect(lp); lp.connect(cp); lp.connect(cv); cv.connect(w); w.connect(cp); const g = a.createGain(); g.gain.value = 1.9; cp.connect(g); g.connect(a.destination); bus = {a, i}; return i; };
@@ -232,5 +232,5 @@
   const g0 = (k, n, e, t, i, fn) => ({k, n, e, t, i, fn}); window.GX3 = window.GX3 || {};
   GX3.act = [g0('piano', '鋼琴方塊', 'Piano Tiles', '打在線上：點、按住、快速敲', '1f3b9', piano), g0('slice', '切水果', 'Fruit Slice', '聽中文，切對的水果', '1f349', slice), g0('stack', '疊疊樂', 'Stack Up', '疊高高，用中文數', '1f9f1', stack)];
   GX3.calm = [g0('squish', '捏捏樂', 'Squishies', '軟軟的，捏一捏', '1f95f', squish), g0('wrap', '泡泡紙', 'Bubble Wrap', '啵啵啵', '1fae7', wrap), g0('wash', '洗洗刷刷', 'Power Wash', '沖乾淨，猜是什麼', '1f6bf', wash), g0('pimple', '擠粉刺', 'Pore Cleaner', '撕鼻貼、夾粉刺', '1f443', pimple)];
-  window.CALM = {Z, SONGS, FR, SQ, mount, S, A, rr, nz, word, pic, pimg, clamp, lerp, ri, buzz, at};
+  window.CALM = {renew() { S.hush(); try { ac && ac.close(); } catch (e) {} ac = null; }, Z, SONGS, FR, SQ, mount, S, A, rr, nz, word, pic, pimg, clamp, lerp, ri, buzz, at};
 })();

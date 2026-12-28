@@ -78,3 +78,6 @@
 小珠子=Tiny beads
 玻璃棒=Glass sticks
 方塊=Tiles
+聲音=Sound
+沙沙脆脆=Crunchy
+玻璃叮叮=Glassy

@@ -55,9 +55,15 @@ window.LIANG = (() => { const M = /[2２二](\s*)(?=個|片|隻|顆|條|根|次|
   function next() { if (cur || !Q.length) return; const u = Q.shift(); cur = {u};
     const l = langOf(u), raw = u.__raw || u.text || ''; const seq = l && !(l === 'z' && dev()) && !(l === 'e' && /GB/i.test(u.lang)) ? resolve(raw, l) : null;
     if (seq) return clip(u, seq, l, raw); native(u); }
-  function native(u) { const c = cur; c.native = 1; let done = 0; const fin = () => { if (done) return; done = 1; clearTimeout(c.wd); if (cur === c) { cur = null; next(); } }; try { u.addEventListener('end', fin); u.addEventListener('error', fin); } catch (e) {}
+  /* iPhone 的系統語音偶爾會卡住：取消後馬上唸、或切過 App 之後，叫它唸卻沒有聲音也沒有錯誤。
+     所以取消後先等一下再唸；一秒多還沒開口就重來一次；再不行就改播錄音，不會整句沒聲音。 */
+  let cut = 0; const HN = ['onstart', 'onend', 'onerror', 'onboundary'];
+  function native(u, again) { const c = cur; c.native = 1; let done = 0; const fin = () => { if (done || c.re) return; done = 1; clearTimeout(c.wd); clearTimeout(c.w1); if (cur === c) { cur = null; next(); } }; try { u.addEventListener('end', fin); u.addEventListener('error', fin); } catch (e) {}
     if (/^zh/i.test(u.lang || '')) { const v = twV(); try { if (v) u.voice = v; u.lang = 'zh-TW'; u.rate = Math.max(u.rate < .55 ? .6 : .8, u.rate); } catch (e) {} } // 放太慢聲音會拖長變怪
-    c.wd = setTimeout(fin, 3000 + (u.text || '').length * 700); nat.speak(u); }
+    const on = () => { c.on = 1; clearTimeout(c.w1); }; try { u.addEventListener('start', on); u.addEventListener('boundary', on); } catch (e) {}
+    const stuck = () => { if (cur !== c || c.on || done) return; c.re = 1; clearTimeout(c.wd); const h = {}; HN.forEach(k => { h[k] = u[k]; u[k] = null; }); const U = window.SpeechSynthesisUtterance, n = new U(u.text); n.lang = u.lang; n.rate = u.rate; n.pitch = u.pitch; n.volume = u.volume; n.__raw = u.__raw; if (u.voice && !again) n.voice = u.voice; HN.forEach(k => { n[k] = h[k]; }); cur = {u: n}; cut = Date.now(); nat.cancel();
+      if (!again) return native(n, 1); const l = langOf(n), seq = l ? resolve(n.__raw || n.text || '', l) : null; if (seq) return clip(n, seq, l, n.__raw || n.text); cur = null; fire(n, 'end'); next(); };
+    const say = () => { if (cur !== c) return; c.wd = setTimeout(fin, 3000 + (u.text || '').length * 700); c.w1 = setTimeout(stuck, APPLE ? 1500 : 3000); try { if (ss.paused) ss.resume(); } catch (e) {} nat.speak(u); }; const w = 90 - (Date.now() - cut); APPLE && w > 0 ? setTimeout(say, w) : say(); }
   function clip(u, seq, l, raw) {
     const c = cur; let i = 0, base = 0, ord = 0, raf = 0; const rt = +u.rate || 1; const rate = rt < .5 ? .75 : rt < .6 ? .82 : (l === 'z' && window.ADULT ? 1.06 : 1);
     { let p = 0; seq.forEach(s => { const q = raw.indexOf(s.t.trim(), p); s.off = q < 0 ? p : q; s.t = s.t.trim(); p = s.off + s.t.length; }); }
@@ -75,7 +81,7 @@ window.LIANG = (() => { const M = /[2２二](\s*)(?=個|片|隻|顆|條|根|次|
     play();
   }
   ss.speak = u => { if (!u) return; if (/^zh/i.test(u.lang || '') || /[\u4e00-\u9fff]/.test(u.text || '')) try { const l = LIANG(u.text); if (l !== u.text) u.text = l; } catch (e) {} if (!String(u.text || '').trim()) { if (!cur && !Q.length) nat.speak(u); return; } Q.push(u); next(); };
-  ss.cancel = () => { Q = []; const c = cur; cur = null; if (c) { if (c.stop && !c.native) { c.stop(); setTimeout(() => fire(c.u, 'error', {error: 'canceled'}), 0); } clearTimeout(c.wd); } nat.cancel(); };
+  ss.cancel = () => { Q = []; const c = cur; cur = null; if (c) { if (c.stop && !c.native) { c.stop(); setTimeout(() => fire(c.u, 'error', {error: 'canceled'}), 0); } clearTimeout(c.wd); clearTimeout(c.w1); } if (natSpeaking() || natPending() || c && c.native) { cut = Date.now(); nat.cancel(); } };
   try { Object.defineProperty(ss, 'speaking', {configurable: true, get: () => !!cur || natSpeaking()}); Object.defineProperty(ss, 'pending', {configurable: true, get: () => Q.length > 0 || natPending()}); } catch (e) {}
   window.TTS = {dev, has: (t, l) => !(l === 'z' && dev()) && !!resolve(t, l), resolve, preload: (t, l) => { try { if (l === 'z' && dev()) return; const s = resolve(t, l); if (s) s.forEach(x => load(x.k, l)); } catch (e) {} }};
 })();

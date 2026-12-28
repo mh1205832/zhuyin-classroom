@@ -112,3 +112,8 @@
 多=Many
 拿著桿子，慢慢推過去=Hold the handle and push slowly
 拿著桿子，輕輕滑過去=Hold the handle and glide gently
+吸力=Suction
+震動=Vibration
+輕=Gentle
+強=Strong
+拿著手把，夾住大根的，慢慢拉=Hold the handle, grab a big one, pull slowly

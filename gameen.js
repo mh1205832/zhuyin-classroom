@@ -20,12 +20,12 @@
 用手指抹一抹，貼緊一點=Smooth it down with your finger
 貼上去=Stick it on
 白白的要先用手擠喔=Squeeze the white ones first
-等它乾=Let it dry…
+等它乾=Wait for it to dry
 等一下，讓它乾=Wait, let it dry
 看看背面！點一下丟掉=Look at the back! Tap to throw it away
 清潔溜溜，毛孔都不見了=Squeaky clean. The pores are gone!
 清潔溜溜=Squeaky clean
-先把鼻貼撕下來=Peel off the nose strip first
+先把鼻貼撕下來=Peel the strip off first
 來清粉刺囉=Time to clean some pores
 擠好多了，可以擦一擦=That is a lot. Time to wipe
 從左邊往右，慢慢撕下來 ➡=Peel slowly from left to right ➡
@@ -131,7 +131,7 @@
 按住大顆的不要放，等它自己出來=Hold the big one until it comes out
 鑷子=Tweezers
 夾住黑頭，慢慢往外拉=Grab the blackhead and pull slowly
-拖到想貼的地方，放開手就貼上=Drag it where you want and let go
+拖到想貼的地方，放開手就貼上=Drag it into place, then let go
 吸黑頭=Vacuum
 貼著皮膚滑過去，全部吸走=Slide along the skin to suck them up
 把擠出來的，輕輕擦掉=Gently wipe it away
@@ -155,7 +155,7 @@
 可以先敷熱毛巾，毛孔打開更好擠=Try the hot towel first
 都出來了！最後擦乾淨=All out! Now wipe it clean
 最後冰敷一下，毛孔會縮小=Use the ice pack to shrink the pores
-最後冰敷一下=Now use the ice pack
+最後冰敷一下=Now cool it down
 毛孔都乾淨了=The pores are clean
 完成=Done
 在哪裡=Where?
@@ -2170,6 +2170,28 @@ C臂機可以繞著病人轉，醫生在手術中就看得到骨頭=The C-arm tu
 聲音=Sound
 沙沙脆脆=Crunchy
 玻璃叮叮=Glassy
+擠痘痘=Pimple Pop
+臉頰、背，大顆會爆汁=Cheeks and back, big juicy ones
+立體鼻子，刮、鏟、撕鼻貼=A 3D nose: scrape, scoop and peel
+等一下，鼻子來了=One moment, here comes the nose…
+按住，慢慢推過去=Press and push slowly
+貼著皮膚，輕輕滑過去=Glide gently along the skin
+夾住大根的，慢慢拉出來=Grab a big one and pull slowly
+滑一滑，紅紅的會退，毛孔會縮小=Glide to calm the skin and shrink the pores
+粉刺圈=Loop tool
+震動鏟=Vibrating scoop
+近看=Close up
+整張臉=Whole face
+抹一抹，乾了再撕=Rub it, wait until dry, then peel
+乾了，從旁邊慢慢撕=Dry! Peel slowly from the side
+慢慢撕=Peel slowly
+收起來=Put away
+先收起來=Put it away first
+全部清完了！最後冰敷一下=All clean! Now cool it down
+鼻子變得滑滑的=Smooth as silk
+再來一次=Again
+少=Few
+多=Many
 小狐狸=Fox
 小狗=Puppy
 小貓=Kitten
@@ -2398,7 +2420,7 @@ C臂機可以繞著病人轉，醫生在手術中就看得到骨頭=The C-arm tu
     [`${N} ?([步層片塊下次排分針])`, (a, u) => `${n(a)} ${U[u][n(a) === 1 ? 0 : 1]}`], [`${N} ?[個顆條根隻張元點本把朵]`, a => `${n(a)}`], [`第 ?${N} ?個`, a => `No. ${n(a)}`], [`第 ?${N} ?關`, a => `Round ${n(a)}`], [`第 ?${N} ?組`, a => `Set ${n(a)}`], [`第 ?${N} ?排`, a => `Column ${n(a)}`], [`${N} ?比 ?${N}`, (a, b) => `${n(a)} to ${n(b)}`],
     ['(.+)還不夠喔', a => `Not enough ${pl(2, w(a))}`], ['(.+)太多了', a => `Too many ${pl(2, w(a))}`], [`這個${N}元，請付剛剛好`, a => `Pay exactly ${n(a)} dollars`], [`兩邊都是 ?${N} ?顆`, a => `Both sides have ${n(a)}!`], [`先分成 ?${N} ?份，一份是 ?${N} ?片`, (a, b) => `Split it into ${n(a)} parts. Each part is ${n(b)} slices`], [`一共切成 ?${N} ?片，要 ?${N} ?片`, (a, b) => `There are ${n(a)} slices. Take ${n(b)}`],
     ['其他的都是(.+)', a => `The others are ${w(a)}`], ['「(.+)」的下一個是什麼', a => `What comes after ${w(a)}?`], [`第 ?${N} ?顆：(.+)`, (a, b) => `No. ${n(a)}: ${s(b)}`], ['(.+)不吃(.+)', (a, b) => `${cap(pl(2, w(a)))} don’t eat ${w(b)}`], ['剩 ?' + N + ' ?[顆個]', a => `${n(a)} left`],
-    [`(?:哇，)?拔出 ?${N} ?根`, a => `${n(a)} pulled out!`], ['毛孔縮小 ?(\\d+)%', a => `Pores shrunk ${a}%`], [`一共清了 ?${N} ?[顆個]`, a => `${n(a)} cleared`], [`捏了 ?${N} ?下`, a => `Squeezed ${n(a)} times`], ['(.+)，好乾淨', a => `${s(a)}. So clean!`], ['(.+)，方塊碰到線再按', a => `${s(a)}. Tap when the tile hits the line`], [`連續 ?${N}`, a => `${n(a)} in a row`],
+    [`(?:哇，)?拔出 ?${N} ?根`, a => `${n(a)} pulled out!`], ['毛孔縮小 ?(\\d+)%', a => `Pores shrunk ${a}%`], [`一共清了 ?${N} ?[顆個根]`, a => `${n(a)} cleared`], [`黏起來 ?${N} ?根，轉轉看`, a => `${n(a)} stuck. Turn it around!`], [`黏起來 ?${N} ?根`, a => `${n(a)} stuck`], [`捏了 ?${N} ?下`, a => `Squeezed ${n(a)} times`], ['(.+)，好乾淨', a => `${s(a)}. So clean!`], ['(.+)，方塊碰到線再按', a => `${s(a)}. Tap when the tile hits the line`], [`連續 ?${N}`, a => `${n(a)} in a row`],
     [`疊了${N}層`, a => `You stacked ${n(a)}`], [`${N}層，好高喔`, a => `${n(a)} levels. So high!`], [`切了${N}片，好舒服`, a => `${n(a)} slices. So satisfying`], [`還有 ?${N} ?個沒擠，看圈圈`, a => `${n(a)} left. See the circles`], [`還有 ?${N} ?個沒擦掉，看圈圈`, a => `${n(a)} left to wipe. See the circles`], [`還有 ?${N} ?[個顆根]`, a => `${n(a)} left`], ['還有(.+)要擦掉', a => `Wipe the ${w(a)} too`],
     ['這是(.+)，要切(.+)', (a, b) => `That is ${an(w(a))}. Cut ${w(b)}`], ['這是(.+)，換(.+)', (a, b) => `That is ${an(w(a))}. ${s(b)}, your turn`], ['這是(.+)，再找找看', a => `That is ${an(w(a))}. Keep looking`], ['這是(.+)，後面沒有', a => `Not behind the ${w(a)}`], ['這是(.+)，會不見', a => `This is ${an(w(a))}. It breaks`], ['這是(.+)的蛋', a => `This is ${an(w(a))} egg`], ['這是(.+)的花', a => `This flower is ${w(a)}`], ['這是(.+)的', a => `This one is ${w(a)}`], ['這是(.+)', a => { const x = w(a); return `This is ${COL.test(x) ? x : an(x)}`; }],
     [`撈${N}條(.+)的金魚`, (a, b) => `Scoop ${n(a)} ${w(b)} goldfish`], [`撈${N}條(.+)的`, (a, b) => `Scoop ${n(a)} ${w(b)}`], [`一共撈了${N}條，好厲害`, a => `You scooped ${n(a)} fish. Amazing!`], ['，?加(.+)', a => `Add ${w(a)}`], ['我要一杯(.+?)的(.+?)，加(.+)', (a, b, c) => `I want a ${w(a)} ${w(b)} with ${[...c.matchAll(/[^，、和]+/g)].map(x => w(x[0])).join(' and ')}`], ['不對喔，我要(.+)', a => `No, I want ${w(a)}`], ['我要(.+)的頭髮', a => `I want ${w(a)} hair`], [`我要${N}[個片隻條](.+)`, (a, b) => `I want ${cnt(a, b)}`], ['我要(.+)', a => `I want ${w(a)}`],

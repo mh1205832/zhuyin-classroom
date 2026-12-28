@@ -110,3 +110,5 @@
 普通=Medium
 少=Few
 多=Many
+拿著桿子，慢慢推過去=Hold the handle and push slowly
+拿著桿子，輕輕滑過去=Hold the handle and glide gently

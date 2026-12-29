@@ -295,7 +295,7 @@
       next();
     }
   };
-  const APLAY = ['sayrun', 'charade', 'help', 'ear', 'soap', 'bead', 'sand', 'gfruit', 'boba', 'dump', 'fish', 'beat', 'pimple', 'squish', 'wrap', 'wash', 'psort', 'pmatch', 'pshoot', 'piano', 'stack', 'hockey', 'tower', 'drive', 'four', 'snake'];
+  const APLAY = ['sayrun', 'walk', 'charade', 'help', 'ear', 'soap', 'bead', 'sand', 'gfruit', 'boba', 'dump', 'fish', 'beat', 'pimple', 'squish', 'wrap', 'wash', 'psort', 'pmatch', 'pshoot', 'piano', 'stack', 'hockey', 'tower', 'drive', 'four', 'snake'];
   function renderAd(box) {
     const D = adData(); const st = LSG.get(); const total = D.games.reduce((a, g) => a + (st[g.id] || 0), 0);
     box.innerHTML = `<div class="gz-top"><b><svg class="ico"><use href="#i-game"/></svg> ${D.games.length} games <em class="gz-en">built from your Mandarin lessons</em></b><span>⭐ ${total} / ${D.games.length * 3}</span></div>` +

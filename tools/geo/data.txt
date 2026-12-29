@@ -1,0 +1,202 @@
+# @地圖  代號|中文|English|圖|小知識|Fact|首都|Capital        *＝圖釘（經度,緯度）  =＝介紹卡
+@tw
+基隆市|基隆市|Keelung|☔|常常下雨，叫做雨都|It rains so often it is called the Rain City
+台北市|台北市|Taipei|🏙️|台灣的首都，有台北一〇一|The capital of Taiwan, home of Taipei 101
+新北市|新北市|New Taipei|🏮|九份老街在這裡，平溪可以放天燈|Jiufen Old Street is here, and Pingxi has sky lanterns
+桃園市|桃園市|Taoyuan|✈️|台灣最大的機場在這裡|Taiwan's biggest airport is here
+新竹市|新竹市|Hsinchu City|💨|風很大，叫做風城|So windy it is called the Windy City
+新竹縣|新竹縣|Hsinchu County|🚂|可以坐小火車去內灣老街|Ride a little train to Neiwan Old Street
+苗栗縣|苗栗縣|Miaoli|🍓|大湖的草莓很有名|Famous for strawberries from Dahu
+台中市|台中市|Taichung|🥮|太陽餅很有名|Famous for sun cakes
+彰化縣|彰化縣|Changhua|🪷|八卦山上有一尊大佛|A giant Buddha sits on Bagua Mountain
+南投縣|南投縣|Nantou|🏞️|日月潭在這裡，是唯一不靠海的縣|Sun Moon Lake is here. It is the only county with no sea
+雲林縣|雲林縣|Yunlin|☕|古坑的咖啡很有名|Famous for coffee from Gukeng
+嘉義市|嘉義市|Chiayi City|🦃|火雞肉飯很好吃|Known for yummy turkey rice
+嘉義縣|嘉義縣|Chiayi County|🌅|阿里山可以看日出和小火車|See the sunrise and a mountain train at Alishan
+台南市|台南市|Tainan|🏯|台灣最老的城市，古蹟很多|Taiwan's oldest city, full of historic sites
+高雄市|高雄市|Kaohsiung|🚢|有台灣最大的港口|It has Taiwan's biggest harbor
+屏東縣|屏東縣|Pingtung|🏖️|墾丁的海很漂亮，在台灣最南邊|Kenting's beaches are at the southern tip of Taiwan
+宜蘭縣|宜蘭縣|Yilan|♨️|礁溪可以泡溫泉|Soak in the hot springs at Jiaoxi
+花蓮縣|花蓮縣|Hualien|⛰️|太魯閣有很高很高的峽谷|Taroko Gorge has very tall cliffs
+台東縣|台東縣|Taitung|🎈|夏天有好多熱氣球|Lots of hot air balloons in summer
+澎湖縣|澎湖縣|Penghu|🎆|有很多小島，夏天會放煙火|Many small islands, with fireworks in summer
+金門縣|金門縣|Kinmen|🦁|有很多風獅爺，幫大家擋風|Stone wind lions guard people from the wind
+連江縣|連江縣|Lienchiang (Matsu)|🌊|就是馬祖，海水晚上會發藍光|Also called Matsu. The sea glows blue at night
+=🍠|台灣的形狀像一條番薯|Taiwan is shaped like a sweet potato
+=🌊|台灣是一座島，四面都是海|Taiwan is an island with sea all around
+=🏔️|最高的山是玉山|The highest mountain is Yushan (Jade Mountain)
+=🐻|台灣黑熊的胸口有白色的V|The Formosan black bear has a white V on its chest
+=🥭|台灣的水果又多又甜|Taiwan has lots of sweet fruit
+=🧋|珍珠奶茶是台灣人發明的|Bubble tea was invented in Taiwan
+=🗺️|台灣一共有二十二個縣市|Taiwan has 22 cities and counties
+@co
+AS|亞洲|Asia|🐼|最大的洲，台灣在這裡|The biggest continent. Taiwan is here
+EU|歐洲|Europe|🏰|有很多國家，英國和法國在這裡|Many countries, like the UK and France
+AF|非洲|Africa|🦒|有獅子、大象和長頸鹿|Home to lions, elephants and giraffes
+NA|北美洲|North America|🗽|美國和加拿大在這裡|The USA and Canada are here
+SA|南美洲|South America|🦜|有很大的亞馬遜雨林|It has the huge Amazon rainforest
+OC|大洋洲|Oceania|🦘|澳洲和紐西蘭在這裡|Australia and New Zealand are here
+AN|南極洲|Antarctica|🐧|最冷的地方，有很多企鵝|The coldest place, with many penguins
+*-150,5|太平洋|Pacific Ocean|🐋|世界上最大的海洋|The biggest ocean in the world
+*-35,28|大西洋|Atlantic Ocean|🚢|在美國和歐洲的中間|Between America and Europe
+*78,-22|印度洋|Indian Ocean|🐠|在印度的南邊|South of India
+*-10,81|北極海|Arctic Ocean|🐻‍❄️|在最北邊，有北極熊|At the very top, with polar bears
+=🌏|地球有七大洲、五大洋|Earth has seven continents and five oceans
+=🌊|地球大部分都是海|Most of Earth is covered by ocean
+=🏔️|世界最高的山是聖母峰|The highest mountain in the world is Mount Everest
+=🪆|最大的國家是俄羅斯|The biggest country is Russia
+=⛪|最小的國家是梵蒂岡|The smallest country is Vatican City
+=🗣️|世界上的人說很多不同的話|People around the world speak many languages
+@wd
+158|台灣|Taiwan|tw|有高高的山，還有很多好吃的|Tall mountains and lots of yummy food|台北|Taipei
+392|日本|Japan|jp|有富士山，春天有櫻花|Mount Fuji, and cherry blossoms in spring|東京|Tokyo
+410|韓國|South Korea|kr|大家都愛吃泡菜|Everyone loves kimchi|首爾|Seoul
+156|中國|China|cn|有大貓熊，還有很長的長城|Giant pandas and a very long wall|北京|Beijing
+356|印度|India|in|有白色的泰姬瑪哈陵|Home of the white Taj Mahal|新德里|New Delhi
+764|泰國|Thailand|th|有大象，還有酸酸辣辣的湯|Elephants, and hot and sour soup|曼谷|Bangkok
+704|越南|Vietnam|vn|大家都愛吃河粉|Everyone loves pho noodles|河內|Hanoi
+608|菲律賓|Philippines|ph|有七千多個小島|More than 7,000 islands|馬尼拉|Manila
+360|印尼|Indonesia|id|有很多小島和火山|Many islands and volcanoes|雅加達|Jakarta
+458|馬來西亞|Malaysia|my|有很高的雙子星塔|It has very tall twin towers|吉隆坡|Kuala Lumpur
+702|新加坡|Singapore|sg|國家很小，有會噴水的魚尾獅|A tiny country with a water-spouting Merlion|新加坡|Singapore
+496|蒙古|Mongolia|mn|有大草原，很多人會騎馬|Big grasslands, and many people ride horses|烏蘭巴托|Ulaanbaatar
+682|沙烏地阿拉伯|Saudi Arabia|sa|有很大的沙漠和駱駝|A huge desert with camels|利雅德|Riyadh
+792|土耳其|Turkey|tr|在亞洲和歐洲的中間|Between Asia and Europe|安卡拉|Ankara
+826|英國|United Kingdom|gb|有大笨鐘和紅色的雙層巴士|Big Ben and red double-decker buses|倫敦|London
+250|法國|France|fr|有艾菲爾鐵塔和長長的麵包|The Eiffel Tower and long bread|巴黎|Paris
+276|德國|Germany|de|有很多城堡和香腸|Many castles and sausages|柏林|Berlin
+380|義大利|Italy|it|形狀像一隻靴子，披薩很好吃|Shaped like a boot, with great pizza|羅馬|Rome
+724|西班牙|Spain|es|佛朗明哥舞很有名|Famous for flamenco dancing|馬德里|Madrid
+620|葡萄牙|Portugal|pt|蛋塔很有名|Famous for egg tarts|里斯本|Lisbon
+528|荷蘭|Netherlands|nl|有風車和鬱金香|Windmills and tulips|阿姆斯特丹|Amsterdam
+756|瑞士|Switzerland|ch|有高高的雪山和巧克力|Snowy mountains and chocolate|伯恩|Bern
+300|希臘|Greece|gr|有很古老的神殿|Very old temples|雅典|Athens
+752|瑞典|Sweden|se|有很多森林和湖|Lots of forests and lakes|斯德哥爾摩|Stockholm
+578|挪威|Norway|no|冬天可以看到極光|See the northern lights in winter|奧斯陸|Oslo
+246|芬蘭|Finland|fi|聖誕老人村在這裡|Santa Claus Village is here|赫爾辛基|Helsinki
+616|波蘭|Poland|pl|波蘭也有好吃的餃子|Poland has yummy dumplings too|華沙|Warsaw
+643|俄羅斯|Russia|ru|世界上最大的國家|The biggest country in the world|莫斯科|Moscow
+804|烏克蘭|Ukraine|ua|種了好多向日葵|Lots of sunflowers grow here|基輔|Kyiv
+352|冰島|Iceland|is|有冰河，也有火山|It has both glaciers and volcanoes|雷克雅維克|Reykjavik
+372|愛爾蘭|Ireland|ie|到處都是綠綠的草地|Green grass everywhere|都柏林|Dublin
+040|奧地利|Austria|at|音樂家莫札特的故鄉|Home of the musician Mozart|維也納|Vienna
+208|丹麥|Denmark|dk|樂高積木從這裡來|Lego bricks come from here|哥本哈根|Copenhagen
+840|美國|United States|us|有五十個州|It has fifty states|華盛頓特區|Washington, D.C.
+124|加拿大|Canada|ca|有楓葉和甜甜的楓糖|Maple leaves and sweet maple syrup|渥太華|Ottawa
+484|墨西哥|Mexico|mx|有塔可餅和仙人掌|Tacos and cactuses|墨西哥城|Mexico City
+192|古巴|Cuba|cu|路上有很多老爺車|Lots of old cars on the streets|哈瓦那|Havana
+591|巴拿馬|Panama|pa|有一條給大船走的運河|A canal for big ships|巴拿馬城|Panama City
+076|巴西|Brazil|br|很會踢足球，有亞馬遜雨林|Great at soccer, with the Amazon rainforest|巴西利亞|Brasília
+032|阿根廷|Argentina|ar|大家喜歡跳探戈|People love to dance the tango|布宜諾斯艾利斯|Buenos Aires
+152|智利|Chile|cl|又長又瘦的國家|A long and skinny country|聖地牙哥|Santiago
+604|秘魯|Peru|pe|高山上有古城，還有羊駝|An ancient city in the mountains, and alpacas|利馬|Lima
+170|哥倫比亞|Colombia|co|種了很多咖啡|Lots of coffee grows here|波哥大|Bogotá
+818|埃及|Egypt|eg|有很大的金字塔|It has giant pyramids|開羅|Cairo
+710|南非|South Africa|za|可以看到獅子，也可以看到企鵝|You can see lions and penguins|普利托利亞|Pretoria
+404|肯亞|Kenya|ke|大草原上有獅子和長頸鹿|Lions and giraffes on the grassland|奈洛比|Nairobi
+834|坦尚尼亞|Tanzania|tz|有非洲最高的山|It has Africa's highest mountain|杜篤瑪|Dodoma
+566|奈及利亞|Nigeria|ng|非洲人口最多的國家|The country with the most people in Africa|阿布札|Abuja
+450|馬達加斯加|Madagascar|mg|是一座大島，有狐猴|A big island with lemurs|安塔那那利佛|Antananarivo
+504|摩洛哥|Morocco|ma|有沙漠和漂亮的市集|A desert and beautiful markets|拉巴特|Rabat
+036|澳洲|Australia|au|有袋鼠和無尾熊|Kangaroos and koalas|坎培拉|Canberra
+598|巴布亞紐幾內亞|Papua New Guinea|pg|有好多漂亮的天堂鳥|Lots of beautiful birds of paradise|莫士比港|Port Moresby
+242|斐濟|Fiji|fj|海很藍，珊瑚很漂亮|Blue sea and pretty coral|蘇瓦|Suva
+554|紐西蘭|New Zealand|nz|有很多綿羊和奇異鳥|Lots of sheep and kiwi birds|威靈頓|Wellington
+@us
+01|阿拉巴馬州|Alabama|🚀|這裡做過送人上月球的火箭|Rockets that sent people to the Moon were built here|蒙哥馬利|Montgomery
+02|阿拉斯加州|Alaska|🐻‍❄️|美國最大的州，很冷很冷|The biggest state, and very cold|朱諾|Juneau
+04|亞利桑那州|Arizona|🏜️|有很深的大峽谷|Home of the deep Grand Canyon|鳳凰城|Phoenix
+05|阿肯色州|Arkansas|💎|有一個公園可以挖鑽石|One park lets you dig for diamonds|小岩城|Little Rock
+06|加州|California|🌉|有好萊塢和金門大橋|Hollywood and the Golden Gate Bridge|沙加緬度|Sacramento
+08|科羅拉多州|Colorado|⛷️|山很高，冬天可以滑雪|High mountains, great for skiing|丹佛|Denver
+09|康乃狄克州|Connecticut|🍂|秋天的樹葉很漂亮|Beautiful leaves in fall|哈特福|Hartford
+10|德拉瓦州|Delaware|🥇|美國的第一個州|The first state of the USA|多佛|Dover
+12|佛羅里達州|Florida|🐊|陽光很多，有鱷魚和柳橙|Lots of sunshine, alligators and oranges|塔拉哈西|Tallahassee
+13|喬治亞州|Georgia|🍑|水蜜桃很有名|Famous for peaches|亞特蘭大|Atlanta
+15|夏威夷州|Hawaii|🌺|海上的火山島，可以衝浪|Volcano islands where you can surf|檀香山|Honolulu
+16|愛達荷州|Idaho|🥔|種了很多馬鈴薯|Lots of potatoes grow here|波夕|Boise
+17|伊利諾州|Illinois|🍕|芝加哥的厚片披薩很有名|Famous for Chicago deep-dish pizza|春田|Springfield
+18|印第安納州|Indiana|🏎️|有很有名的賽車|Famous for car racing|印第安納波利斯|Indianapolis
+19|愛荷華州|Iowa|🌽|玉米種得最多|It grows the most corn|第蒙|Des Moines
+20|堪薩斯州|Kansas|🌾|種了很多小麥|Lots of wheat grows here|托皮卡|Topeka
+21|肯塔基州|Kentucky|🐎|賽馬很有名|Famous for horse racing|法蘭克福|Frankfort
+22|路易斯安那州|Louisiana|🎷|爵士樂從這裡開始|Jazz music started here|巴頓魯治|Baton Rouge
+23|緬因州|Maine|🦞|龍蝦很有名|Famous for lobsters|奧古斯塔|Augusta
+24|馬里蘭州|Maryland|🦀|大家喜歡吃螃蟹|People love to eat crabs|安納波利斯|Annapolis
+25|麻薩諸塞州|Massachusetts|🎓|波士頓在這裡，有很老的大學|Boston is here, with very old universities|波士頓|Boston
+26|密西根州|Michigan|🚗|做很多汽車，旁邊有五大湖|Makes many cars, next to the Great Lakes|蘭辛|Lansing
+27|明尼蘇達州|Minnesota|🛶|有一萬多個湖|It has more than 10,000 lakes|聖保羅|Saint Paul
+28|密西西比州|Mississippi|🏞️|名字和大河一樣|It shares its name with a big river|傑克森|Jackson
+29|密蘇里州|Missouri|🏙️|有一座好高的大拱門|It has a very tall arch|傑佛遜城|Jefferson City
+30|蒙大拿州|Montana|🐻|有灰熊和冰河國家公園|Grizzly bears and Glacier National Park|海倫娜|Helena
+31|內布拉斯加州|Nebraska|🐦|春天會飛來好多好多鶴|Huge flocks of cranes come in spring|林肯|Lincoln
+32|內華達州|Nevada|🌃|拉斯維加斯晚上好亮|Las Vegas shines bright at night|卡森城|Carson City
+33|新罕布夏州|New Hampshire|⛄|有白山，冬天會下雪|The White Mountains, with snow in winter|康科德|Concord
+34|紐澤西州|New Jersey|🎡|海邊有長長的木板路|Long boardwalks by the sea|特倫頓|Trenton
+35|新墨西哥州|New Mexico|🎈|秋天的天空有好多熱氣球|Hot air balloons fill the sky in fall|聖塔菲|Santa Fe
+36|紐約州|New York|🗽|有自由女神像|Home of the Statue of Liberty|奧巴尼|Albany
+37|北卡羅來納州|North Carolina|✈️|第一架飛機在這裡飛起來|The first airplane flew here|洛利|Raleigh
+38|北達科他州|North Dakota|🦬|可以看到野牛|You can see bison here|俾斯麥|Bismarck
+39|俄亥俄州|Ohio|👨‍🚀|很多太空人從這裡來|Many astronauts come from here|哥倫布|Columbus
+40|奧克拉荷馬州|Oklahoma|🌪️|春天常常有龍捲風|Tornadoes often come in spring|奧克拉荷馬市|Oklahoma City
+41|奧勒岡州|Oregon|🌋|有一個很藍很藍的火山口湖|A very blue lake inside a volcano|塞勒姆|Salem
+42|賓夕法尼亞州|Pennsylvania|🔔|自由鐘在這裡|The Liberty Bell is here|哈里斯堡|Harrisburg
+44|羅德島州|Rhode Island|⛵|美國最小的州|The smallest state|普洛威頓斯|Providence
+45|南卡羅來納州|South Carolina|🌴|有沙灘和棕櫚樹|Beaches and palm trees|哥倫比亞|Columbia
+46|南達科他州|South Dakota|🗿|山上刻了四個總統的臉|Four presidents' faces are carved on a mountain|皮爾|Pierre
+47|田納西州|Tennessee|🎸|鄉村音樂很有名|Famous for country music|納許維爾|Nashville
+48|德州|Texas|🤠|地方很大，有牛仔和烤肉|Very big, with cowboys and barbecue|奧斯汀|Austin
+49|猶他州|Utah|🏜️|有紅色的石頭拱門|It has red rock arches|鹽湖城|Salt Lake City
+50|佛蒙特州|Vermont|🍁|楓糖漿做得最多|It makes the most maple syrup|蒙彼利埃|Montpelier
+51|維吉尼亞州|Virginia|🏡|第一個總統的家在這裡|The first president's home is here|里奇蒙|Richmond
+53|華盛頓州|Washington|🍎|蘋果很有名|Famous for apples|奧林匹亞|Olympia
+54|西維吉尼亞州|West Virginia|⛰️|到處都是山|Mountains everywhere|查爾斯頓|Charleston
+55|威斯康辛州|Wisconsin|🧀|起司很有名|Famous for cheese|麥迪遜|Madison
+56|懷俄明州|Wyoming|♨️|黃石公園的熱水會噴得好高|Hot water shoots up high in Yellowstone|夏安|Cheyenne
+*-77.04,38.9|華盛頓特區|Washington, D.C.|🏛️|美國的首都，白宮在這裡|The capital of the USA. The White House is here
+=⭐|美國有五十個州，國旗上有五十顆星|50 states, and 50 stars on the flag
+=🏛️|首都是華盛頓特區|The capital is Washington, D.C.
+=🦅|國鳥是白頭海鵰|The national bird is the bald eagle
+=🎆|七月四日是國慶日，會放煙火|July 4th is Independence Day, with fireworks
+=🦃|感恩節要吃火雞|People eat turkey on Thanksgiving
+=🏞️|美國有很多國家公園|The USA has many national parks
+@fl
+*-84.28,30.44|塔拉哈西|Tallahassee|🏛️|佛羅里達州的首府|The capital of Florida
+*-81.66,30.33|傑克遜維爾|Jacksonville|🏙️|佛羅里達人口最多的城市|The city with the most people in Florida
+*-81.31,29.9|聖奧古斯丁|St. Augustine|🏰|很老的城市，有石頭做的城堡|A very old city with a stone fort
+*-81.38,28.54|奧蘭多|Orlando|🎢|有好多好玩的主題樂園|Lots of fun theme parks
+*-80.65,28.57|甘迺迪太空中心|Kennedy Space Center|🚀|火箭從這裡飛上太空|Rockets fly to space from here
+*-82.46,27.95|坦帕|Tampa|🌉|有海灣和長長的橋|A bay with long bridges
+*-80.83,26.95|歐基求碧湖|Lake Okeechobee|🎣|佛羅里達最大的湖|The biggest lake in Florida
+*-81.79,26.14|那不勒斯|Naples|🐚|沙灘很漂亮，可以撿貝殼|Beautiful beaches where you can find shells
+*-80.19,25.76|邁阿密|Miami|🏖️|很熱鬧，很多人會說西班牙話|Lively, and many people speak Spanish
+*-80.9,25.35|大沼澤國家公園|Everglades|🐊|濕濕的草原，有鱷魚和海牛|Wet grassland with alligators and manatees
+*-81.78,24.55|基威斯特|Key West|🌅|很南邊的小島，夕陽很美|A far-south island with pretty sunsets
+=☀️|佛羅里達叫做陽光之州|Florida is called the Sunshine State
+=🗺️|形狀像一隻長長的手指頭|It is shaped like a long finger
+=🍊|柳橙很多，柳橙汁很有名|Lots of oranges, and famous orange juice
+=🐊|池塘裡可能有鱷魚，不可以靠近|Ponds may have alligators. Keep away
+=🌿|海牛游得很慢，喜歡吃水草|Manatees swim slowly and eat water plants
+=🐆|州的代表動物是佛羅里達山獅|The state animal is the Florida panther
+=🌀|夏天和秋天會有颶風|Hurricanes can come in summer and fall
+=🌡️|冬天也不太冷，不會下雪|Winters are mild with almost no snow
+@uk
+ENG|英格蘭|England|gb-eng|倫敦在這裡，足球很有名|London is here, and soccer is famous
+SCT|蘇格蘭|Scotland|gb-sct|男生也會穿格子裙，還會吹風笛|Men wear kilts too, and people play bagpipes
+WLS|威爾斯|Wales|gb-wls|旗子上有一條紅色的龍|There is a red dragon on the flag
+NIR|北愛爾蘭|Northern Ireland|gb-nir|海邊有好多六角形的石頭|Many six-sided rocks by the sea
+*-0.12,51.5|倫敦|London|🕰️|英國的首都，有大笨鐘|The capital of the UK, with Big Ben
+*-3.19,55.95|愛丁堡|Edinburgh|🏰|蘇格蘭的首府，有古老的城堡|The capital of Scotland, with an old castle
+*-3.18,51.48|卡地夫|Cardiff|🐉|威爾斯的首府|The capital of Wales
+*-5.93,54.6|貝爾法斯特|Belfast|🚢|鐵達尼號在這裡做的|The Titanic was built here
+*-2.98,53.41|利物浦|Liverpool|🎸|披頭四合唱團從這裡來|The Beatles came from here
+*0.12,52.2|劍橋|Cambridge|🎓|有很老很老的大學|It has a very old university
+*-1.83,51.18|巨石陣|Stonehenge|🗿|四千多年前排的大石頭|Giant stones set up over 4,000 years ago
+*-4.45,57.3|尼斯湖|Loch Ness|🦕|傳說湖裡有水怪|People tell stories of a lake monster
+=🧩|英國是四個地方合起來的|The UK is made of four parts
+=👑|英國有國王|The UK has a king
+=🫖|下午喝茶、吃點心|Afternoon tea with snacks
+=🚌|雙層巴士有兩層，是紅色的|Double-decker buses are red
+=🚗|車子靠左邊開|Cars drive on the left
+=🐟|炸魚薯條很有名|Fish and chips are famous
+=☔|常常下雨，要帶傘|It often rains, so bring an umbrella

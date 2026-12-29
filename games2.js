@@ -406,6 +406,7 @@
     math: {name: '數學', en: 'Math', c: '#C97B4A', g: [['shop', '豆豆水果攤', 'Fruit Shop', '客人要幾個？放進籃子', shop], ['frog', '青蛙跳荷葉', 'Frog Hop', '猜猜青蛙會跳到哪裡', frog], ['pairs', '泡泡湊湊看', 'Bubble Pairs', '兩顆泡泡合起來剛剛好', pairs], ['merge', '數字合體', 'Number Merge', '滑一滑，一樣的數字會合體', merge], ['balance', '平衡天平', 'Balance It', '讓兩邊一樣重', balance]]},
     en: {name: '英文', en: 'English', c: '#4F7FB5', g: [['rocket', '拼字火箭', 'Spelling Rocket', '拼對字，火箭飛上月球', rocket], ['fishing', '字母釣魚池', 'Word Fishing', '釣起對的那條魚', fishing], ['wsearch', '找字尋寶', 'Word Search', '英文字藏在格子裡', wsearch], ['train', '句子小火車', 'Sentence Train', '把車廂照順序接好', train], ['magic', '一字變變變', 'Word Magic', '換一個字母，變成別的東西', magic]]},
     zh: {name: '中文', en: 'Chinese', c: '#B5607A', g: [['reels', '注音拉霸機', 'Zhuyin Spinner', '轉一轉，拼出注音', reels], ['ancient', '古字連連看', 'Ancient Words', '三千年前的字長這樣', ancient], ['combine', '合體字工廠', 'Word Builder', '兩個字合成一個新字', combine], ['measure', '量詞大分類', 'Counting Words', '一隻、一朵、一輛', measure], ['seek', '聽聽找找', 'Listen & Find', '聽一聽，把它找出來', seek]]},
+    geo: {name: '地圖', en: 'Maps', c: '#3F8FA8', g: []},
     sci: {name: '自然', en: 'Science', c: '#5B8F6A', g: [['feed', '動物吃什麼', 'Feed the Animals', '幫肚子餓的動物找食物', feed], ['floats', '浮起來沉下去', 'Float or Sink', '先猜猜看，再放進水裡', floats], ['life', '長大變變變', 'Life Cycles', '照長大的順序排', life], ['space', '太空找行星', 'Planet Hunt', '認識太陽系的行星', space], ['circuit', '小電工', 'Light the Bulb', '接好電線，燈泡就會亮', circuit]]}};
   const LABS = {math: [['number-play', '認識數目', 'Number Play'], ['make-a-ten', '湊到 10', 'Make a Ten']], sci: [['balloons-and-static-electricity', '氣球和靜電', 'Balloons & Static'], ['energy-skate-park-basics', '能量滑板場', 'Skate Park']]};
   /* 第三批（games3.js） */
@@ -431,7 +432,7 @@
   let tab = 'zy';
   function hub(box, renderZy) {
     const st = Games.kit.stars(); const L = getLv();
-    const tabs = [['zy', '注音', 'Zhuyin', '#D08A3E']].concat(Object.entries(SUB).sort((a, b) => ['life', 'safe', 'doc', 'hot', 'write'].indexOf(b[0]) - ['life', 'safe', 'doc', 'hot', 'write'].indexOf(a[0])).map(([k, S]) => [k, S.name, S.en, S.c]));
+    const tabs = [['zy', '注音', 'Zhuyin', '#D08A3E']].concat(Object.entries(SUB).sort((a, b) => ['geo', 'life', 'safe', 'doc', 'hot', 'write'].indexOf(b[0]) - ['geo', 'life', 'safe', 'doc', 'hot', 'write'].indexOf(a[0])).map(([k, S]) => [k, S.name, S.en, S.c]));
     box.innerHTML = `<div class="x-tabs" role="tablist">${tabs.map(([k, n, e, c]) => `<button role="tab" aria-selected="${k === tab}" data-tab2="${k}" style="--c:${c}"><b>${n}</b><small>${e}</small></button>`).join('')}</div><div class="x-hub"></div>`;
     box.onclick = e => { const t = e.target.closest('[data-tab2]'); if (t) { tab = t.dataset.tab2; hub(box, renderZy); } };
     const h = box.querySelector('.x-hub'); if (tab === 'zy') return renderZy(h);

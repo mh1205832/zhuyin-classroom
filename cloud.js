@@ -16,6 +16,7 @@
     try { d.math = LS.get('math_' + name, {}); } catch (e) {}
     try { d.hz = JSON.parse(localStorage.getItem('zyxt_hz_' + name) || '{}'); const m = localStorage.getItem('zyxt_hzme_' + name); if (m) d.hzme = JSON.parse(m); } catch (e) {}
     try { d.gstars = JSON.parse(localStorage.getItem('zyxt_gstars_' + name) || '{}'); } catch (e) {}
+    try { if (window.GEOM) d.geo = GEOM.snap(name); } catch (e) {}
     try { if (window.QUEST) d.quest = QUEST.snap(name); } catch (e) {}
     try { if (window.SAYX) d.say = SAYX.snap(name); } catch (e) {}
     d.t = Date.now(); return d;
@@ -23,6 +24,7 @@
   async function push() {
     const name = nameNow(); if (!isStudent() || !name || pulled !== role() + '|' + name) return;
     try { if (window.PAINT) { const r = await fetch(`${DB}/${Z().rIdx(name)}/paint.json`); if (r.ok) PAINT.put(name, await r.json()); } } catch (e) {} // 別台裝置剛畫的先合併，才不會被蓋掉
+    try { if (window.GEOM) { const r = await fetch(`${DB}/${Z().rIdx(name)}/geo.json`); if (r.ok) GEOM.put(name, await r.json()); } } catch (e) {} // 地圖去過的地方
     try { if (window.SAYX) { const r = await fetch(`${DB}/${Z().rIdx(name)}/say.json`); if (r.ok) SAYX.put(name, await r.json()); } } catch (e) {} // 老師幫他出的題目
     if (nameNow() !== name) return;
     try { await fetch(url(Z().rIdx(name)), {method: 'PUT', body: JSON.stringify(snap(name))}); } catch (e) {}
@@ -45,6 +47,7 @@
     if (d.hz) { try { const hk = 'zyxt_hz_' + name, h = JSON.parse(localStorage.getItem(hk) || '{}'); Object.entries(d.hz).forEach(([k, v]) => { if (Array.isArray(v) && (!h[k] || h[k][2] < v[2])) h[k] = [Math.max(v[0], h[k] ? h[k][0] : 0), v[1], v[2]]; }); localStorage.setItem(hk, JSON.stringify(h)); if (d.hzme && !localStorage.getItem('zyxt_hzme_' + name)) localStorage.setItem('zyxt_hzme_' + name, JSON.stringify(d.hzme)); } catch (e) {} }
     if (d.gstars) { try { const gk = 'zyxt_gstars_' + name, g = JSON.parse(localStorage.getItem(gk) || '{}'); Object.entries(d.gstars).forEach(([k, v]) => { if ((g[k] || 0) < v) g[k] = v; }); localStorage.setItem(gk, JSON.stringify(g)); } catch (e) {} }
     if (d.say && window.SAYX) try { SAYX.put(name, d.say); } catch (e) {}
+    if (d.geo && window.GEOM) try { GEOM.put(name, d.geo); } catch (e) {}
     if (d.paint && window.PAINT) try { PAINT.put(name, d.paint); } catch (e) {}
     if (ch) { LS.set('progress', progress); LS.set('records', records); try { Z().renderHome(); } catch (e) {} }
   }
